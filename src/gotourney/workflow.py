@@ -576,7 +576,7 @@ def create_tournament(directory: Path, name: str, rounds: int = 5, language: str
         directory.mkdir(parents=True, exist_ok=True)
         write_template(directory, name or directory.resolve().name, rounds, language)
         cfg = load_config(directory)
-        save_players(directory, [], cfg.tournament.rounds, cfg.registration.extra_fields)
+        save_players(directory, [], cfg.round_columns, cfg.registration.extra_fields)
     except (ConfigError, TableError, OSError) as e:
         raise Problem("create", str(e)) from None
     if not (directory / TRANSLATION_FILE).exists():
@@ -667,7 +667,7 @@ def load_registration(directory: Path):
 
     try:
         cfg = load_config(directory)
-        return cfg, load_players(directory, cfg.tournament.rounds, cfg.registration.extra_fields)
+        return cfg, load_players(directory, cfg.round_columns, cfg.registration.extra_fields)
     except (ConfigError, TableError) as e:
         raise Problem("load", str(e)) from None
 
@@ -736,7 +736,7 @@ def save_player(directory: Path, data: PlayerData, player_id: int | None = None)
     others = [p for p in pl.players if p.id != player_id]
     player = _player_from_data(cfg, others, data, old)
     players = others + [player]
-    save_players(directory, players, cfg.tournament.rounds, merge_fields(pl.extra_fields, player.extra),
+    save_players(directory, players, cfg.round_columns, merge_fields(pl.extra_fields, player.extra),
                  pl.unfinished)
     issues = [i for i in check_players(players, cfg) if f"ID {player.id} (" in i.message]
     return player, issues
@@ -783,7 +783,7 @@ def save_player_table(directory: Path, changes: dict[int, PlayerData], new: dict
     written = changed + added
     if written:
         # rows typed in by hand stay so unless changed here
-        save_players(directory, players, cfg.tournament.rounds,
+        save_players(directory, players, cfg.round_columns,
                      merge_fields(pl.extra_fields, *(p.extra for p in written)), pl.unfinished)
     ids = {p.id for p in written}
     issues = [i for i in check_players(players, cfg) if any(f"ID {pid} (" in i.message for pid in ids)]
@@ -810,7 +810,7 @@ def remove_player(directory: Path, player_id: int):
         if any(player_id in g.players() for g in rg.games):
             raise Problem("in_round", f"{player.name} plays in round {r} and cannot be removed. Unregister them "
                           f"from later rounds instead.", {"round": r, "name": player.name})
-    save_players(directory, [p for p in pl.players if p.id != player_id], cfg.tournament.rounds, pl.extra_fields,
+    save_players(directory, [p for p in pl.players if p.id != player_id], cfg.round_columns, pl.extra_fields,
                  pl.unfinished)
     return player
 
@@ -828,7 +828,7 @@ def sync_player_columns(directory: Path) -> bool:
     if is_open_elsewhere(path):
         return False
     cfg, pl = load_registration(directory)
-    save_players(directory, pl.players, cfg.tournament.rounds, pl.extra_fields, pl.unfinished)
+    save_players(directory, pl.players, cfg.round_columns, pl.extra_fields, pl.unfinished)
     return True
 
 # ---------------------------------------------------------------- players entered by hand
@@ -873,7 +873,7 @@ def complete_players(directory: Path, index, choices: dict[int, str] | None = No
     if done:
         check_writable(Path(directory) / PLAYERS_FILE)
         backup(directory, "before_completing_players")
-        save_players(directory, pl.players, cfg.tournament.rounds, pl.extra_fields,      # rows changed in place;
+        save_players(directory, pl.players, cfg.round_columns, pl.extra_fields,      # rows changed in place;
                      [(rp.line, rp.player) for rp in left])                             # the rest stays as it was
     return CompletionOutcome(done, left)
 
@@ -897,7 +897,7 @@ def save_new_ids(directory: Path, t: Tournament) -> None:
         return
     check_writable(Path(directory) / PLAYERS_FILE)
     cfg, pl = load_registration(directory)          # the same IDs as in t: they follow the order of the rows
-    save_players(directory, pl.players, cfg.tournament.rounds, pl.extra_fields)
+    save_players(directory, pl.players, cfg.round_columns, pl.extra_fields)
     t.unfinished = 0
 
 

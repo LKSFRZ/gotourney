@@ -1,0 +1,128 @@
+"""Free play: games.csv, rounds made from the games, TGoR and prizes."""
+import pytest
+
+from gotourney.awards import compute_awards
+from gotourney.config import load_config, write_template
+from gotourney.freeplay import (FreeGame, Looking, load_games, load_looking, round_numbers, save_games,
+                                save_looking)
+from gotourney.models import Game, Player, Result
+from gotourney.players import save_players
+from gotourney.rank import Rank
+from gotourney.rating import RatedGame, rate_round
+from gotourney.table import TableError, read_table, write_table
+from gotourney.tournament import Tournament, TournamentError
+from gotourney.wall import h9_text, read_wall_list, write_wall_list
+
+W, B = Result.WHITE_WINS, Result.BLACK_WINS
+
+
+@pytest.fixture
+def free(tmp_path):
+    """A free play tournament with players of the given GoRs."""
+    def make(gors, **prize):
+        write_template(tmp_path, "Side", language="en", format="free")
+        if prize:
+            toml = tmp_path / "tournament.toml"
+            text = toml.read_text(encoding="utf-8")
+            toml.write_text(text.replace("min_games = 3", f"min_games = {prize['min_games']}"), encoding="utf-8")
+        ps = [Player(i, f"P{i}", "X", Rank.from_gor(g), float(g)) for i, g in enumerate(gors, start=1)]
+        save_players(tmp_path, ps, 0, [])
+        return tmp_path
+    return make
+
+
+def games(*specs):
+    """(white, black, result) -> FreeGame list numbered 1, 2, ..."""
+    return [FreeGame(n, "2027-01-08 10:00", Game(n, w, b, 0, 6.5, res, True))
+            for n, (w, b, res) in enumerate(specs, start=1)]
+
+
+def labels(n):
+    return {i: f"P{i}" for i in range(1, n + 1)}
+
+
+def test_the_template_and_settings_of_free_play(free):
+    d = free([2000, 1900])
+    cfg = load_config(d)
+    assert cfg.free and cfg.round_columns == 0
+    assert [(p.type, p.min_games) for p in cfg.awards.prizes] == [("best_in_group", 3), ("place", 3)]
+    assert not any(c.startswith("R1") for c in read_table(d / "players.csv").header)
+    other = d / "rounds"
+    other.mkdir()
+    write_template(other, "Main", 5)
+    cfg = load_config(other)
+    assert not cfg.free and cfg.round_columns == 5 and cfg.awards.prizes[0].type == "wins"
+
+
+def test_each_game_goes_into_the_round_after_the_latest_round_of_either_player():
+    log = games((1, 2, W), (3, 4, W), (1, 3, W), (2, 4, B), (1, 2, None), (5, 6, W), (6, 3, W))
+    assert round_numbers(log) == {1: 1, 2: 1, 3: 2, 4: 2, 5: 3, 6: 1, 7: 3}
+
+
+def test_tgor_is_computed_game_by_game_and_running_games_are_not_rated(free):
+    d = free([2000, 1900, 1800, 1700])
+    save_games(d, games((1, 2, W), (3, 4, B), (1, 3, W), (2, 4, None)), labels(4))
+    t = Tournament.load(d)
+    assert t.cfg.tournament.rounds == 2 and t.last_round == 2
+    assert [len(t.rounds[r].games) for r in (1, 2)] == [2, 2]
+    k = t.cfg.rating.k_factor
+    after1 = rate_round(dict(t.start), [RatedGame(1, 2, 0, 1.0), RatedGame(3, 4, 0, 0.0)], k)
+    after2 = rate_round(after1, [RatedGame(1, 3, 0, 1.0)], k)
+    assert t.final_ratings() == pytest.approx(after2)
+    assert t.warnings == []                                   # a running game is no warning
+    assert len(load_games(d).running) == 1
+
+
+def test_the_standings_wall_list_and_h9_use_the_rounds_made_from_the_games(free):
+    d = free([2000, 1900, 1800, 1700])
+    save_games(d, games((1, 2, W), (3, 4, B), (1, 3, W), (2, 4, W), (1, 2, B)), labels(4))
+    t = Tournament.load(d)
+    write_wall_list(t)
+    wall = read_table(d / "wall_list.csv")
+    assert [c for c in wall.header if c[:1] == "R" and c[1:].isdigit()] == ["R1", "R2", "R3"]
+    rows = {r.text("Surname"): r for r in wall.rows}
+    assert rows["P3"].text("R3") == "0="                     # no game in round 3
+    lines, _ = read_wall_list(d)
+    h9 = h9_text(load_config(d), lines)
+    assert [len(ln.results) for ln in lines] == [3, 3, 3, 3] and "P3 X" in h9
+
+
+def test_place_prizes_count_only_players_with_enough_games(free):
+    d = free([2400, 2000, 1900, 1800], min_games=2)
+    # player 1 is the strongest but plays only one game
+    save_games(d, games((1, 2, W), (2, 3, W), (3, 4, W), (2, 4, W), (3, 2, B)), labels(4))
+    t = Tournament.load(d)
+    played = {pid: sum(h.counts_as_played for h in t.history[pid]) for pid in t.players}
+    assert played == {1: 1, 2: 4, 3: 3, 4: 2}
+    awards, _ = compute_awards(t)
+    places = {a.place: a.player for a in awards}
+    eligible = [p for p in sorted(t.players, key=lambda p: -t.final_ratings()[p]) if played[p] >= 2]
+    assert places == {1: eligible[0], 2: eligible[1], 3: eligible[2]}
+    assert 1 not in places.values()
+
+
+def test_games_csv_keeps_the_order_and_names_mistakes(free):
+    d = free([2000, 1900, 1800])
+    path = d / "games.csv"
+    cols = ["Game", "White ID", "Black ID", "White win", "Draw", "Black win", "Handicap", "Komi"]
+    write_table(path, cols, [[2, 1, 3, "", "", "x", 0, 6.5], [None, 2, 3, "", "", "", None, None],
+                             [1, 1, 2, "x", "", "", 0, 6.5]])
+    log = load_games(d)
+    assert [(g.number, g.game.white, g.game.black) for g in log.games] == [(1, 1, 2), (2, 1, 3), (3, 2, 3)]
+    assert log.missing_handicap == {3} and [g.number for g in log.running] == [3]
+    write_table(path, cols, [[1, 1, 2, "x", "", "", 0, 6.5], [1, 2, None, "", "", "", 0, 6.5],
+                             [1, 3, 1, "", "", "", 0, 6.5]])
+    with pytest.raises(TableError) as e:
+        load_games(d)
+    assert "games.csv, row 3: give the IDs of both players" in str(e.value)
+    assert "games.csv, row 4: game 1 is already in row 2" in str(e.value)
+    write_table(path, cols, [[1, 1, 9, "x", "", "", 0, 6.5]])
+    with pytest.raises(TournamentError, match="games.csv, game 1: unknown player ID 9"):
+        Tournament.load(d)
+
+
+def test_the_looking_list_is_kept_in_a_file(free):
+    d = free([2000, 1900, 1800])
+    assert load_looking(d) == []
+    save_looking(d, [Looking(3, "10:05"), Looking(1, "10:07")], labels(3))
+    assert load_looking(d) == [Looking(3, "10:05"), Looking(1, "10:07")]

@@ -78,22 +78,25 @@ def compute_awards(t: Tournament, tr: Translator | None = None) -> tuple[list[Aw
     def games(pid: int) -> int:
         return sum(1 for h in t.history[pid] if h.counts_as_played)
 
-    def make(prize: Prize, pid: int, n: int, group: str = "", group_label: str = "") -> Award:
-        values = {"place": place_of[pid], "ordinal": tr.ordinal(place_of[pid]),
+    def make(prize: Prize, pid: int, n: int, group: str = "", group_label: str = "", place: int = 0) -> Award:
+        place = place or place_of[pid]
+        values = {"place": place, "ordinal": tr.ordinal(place),
                   "wins": format_wins(t.wins(pid)), "games": games(pid), "group": group_label, "n": n}
         title = prize.title.format(**values) if prize.title else tr.t(f"prize_{prize.type}", **values)
-        return Award(title, pid, place_of[pid], t.wins(pid), games(pid),
+        return Award(title, pid, place, t.wins(pid), games(pid),
                      final[pid] - t.start[pid], group, prize.type, t.performance(pid))
 
     def eligible(prize: Prize, pid: int) -> bool:
-        return not (prize.exclusive and pid in awarded)
+        return not (prize.exclusive and pid in awarded) and games(pid) >= prize.min_games
 
     for i, prize in enumerate(t.cfg.awards.prizes, start=1):
         found: list[Award] = []
         if prize.type == "place":
+            # with min_games, the places are counted among the players with enough games
+            ranked = [pid for pid in order if games(pid) >= prize.min_games]
             for place in prize.places:
-                if place <= len(order) and eligible(prize, order[place - 1]):
-                    found.append(make(prize, order[place - 1], len(found) + 1))
+                if place <= len(ranked) and eligible(prize, ranked[place - 1]):
+                    found.append(make(prize, ranked[place - 1], len(found) + 1, place=place))
         elif prize.type == "wins":
             for pid in order:
                 if t.wins(pid) >= prize.min_wins and eligible(prize, pid):

@@ -158,12 +158,23 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
 - Accessibility and small laptop screens. Code signing. Intel Mac builds.
 - **No McMahon mode** (2026-12-20, user's decision): established free McMahon programs exist, and
   gotourney's point is TGoR.
-- **Free play format, for a later version** (2026-12-20): no rounds; players pair themselves and
-  play as many games as they can. TGoR fits it, since each game moves the rating by how surprising
-  the result was. Ideas so far: a game log (`games.csv`: start time, players, handicap, komi,
-  result, status) instead of round files; a live page that shows handicap and colours from the
-  current TGoR when two free players start, and takes the result later; games rated one after
-  another in starting order. Open: rematches, a minimum number of games for prizes, how the event
-  ends, whether the program suggests opponents, and whether the EGD accepts such events (`.h9`
-  lists games by round). Might be wanted as a side tournament at the January 2027 event, but
-  not before v1.1 has been used there.
+- **Free play format** (2026-12-20, wanted as a side tournament at the January 2027 event; last
+  year's was run in OpenGotha with as many rounds as needed to fit all games). No rounds to pair;
+  players come to the TD when they are looking for a game, play anyone and play as many games as
+  they like. Decisions:
+  - Same `tournament.toml`, `tournament.format = "free"` (default `"rounds"`); `tournament.rounds`
+    is ignored. All other sections apply unchanged. The format is chosen when the tournament is
+    created.
+  - The record is `games.csv`, one row per game in starting order (game number, start time,
+    players, handicap, komi, result marks). Running games have no result yet. `looking.csv` lists the
+    players who have asked the TD for a game; a player leaves it when a game starts.
+  - Rounds are derived, not stored: each game goes into the round after the latest round of either
+    player, so every player has at most one game per round and keeps the order of their games.
+    TGoR is then computed exactly as in the round format, and standings, wall list and `.h9` work
+    unchanged. Before each game, a player's TGoR is the one after all of their earlier games, which
+    is what the handicap at the start is computed from (stored per game).
+  - Ranking by TGoR. Prizes get `min_games` (also usable in the round format); place prizes count
+    only players with enough games. Rematches are allowed but never suggested.
+  - The program suggests opponents (blossom matching over the looking players, no rematches,
+    pairing rules apply), but the players decide.
+  - players.csv has no R columns in this format.

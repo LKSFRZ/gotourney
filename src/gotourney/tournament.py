@@ -50,6 +50,7 @@ class Tournament:
     warnings: list[str] = field(default_factory=list)
     unfinished: int = 0                             # rows of players.csv entered by hand (ID not saved yet)
     unrated: list[Player] = field(default_factory=list)   # no rank and no GoR yet: cannot be paired
+    game_log: "GameLog | None" = None               # free play: games.csv (the rounds are made from it)
 
     # ------------------------------------------------------------ loading
 
@@ -60,7 +61,7 @@ class Tournament:
         given by ``names_allowed_in_round`` (the round being paired); elsewhere they are an error."""
         directory = Path(directory)
         cfg = cfg or load_config(directory)
-        pl = load_players(directory, cfg.tournament.rounds, cfg.registration.extra_fields)
+        pl = load_players(directory, cfg.round_columns, cfg.registration.extra_fields)
         players = {p.id: p for p in pl.players}
         warnings = list(pl.warnings)
         errors = []
@@ -74,7 +75,16 @@ class Tournament:
         bar = cfg.rating.top_bar
         start = {pid: (min(g, bar) if bar is not None else g) for pid, g in start_gor.items()}
         rounds: dict[int, RoundGames] = {}
-        for r in range(1, cfg.tournament.rounds + 1):
+        game_log = None
+        if cfg.free:
+            from .freeplay import derive_rounds, load_games
+            try:
+                game_log = load_games(directory, cfg.handicap.komi_even)
+                rounds = derive_rounds(game_log)
+            except TableError as e:
+                errors.append(str(e))
+            cfg.tournament.rounds = len(rounds)       # in free play the rounds are made from the games
+        for r in range(1, (0 if cfg.free else cfg.tournament.rounds) + 1):
             if not round_file(directory, r).exists():
                 continue
             try:
@@ -86,12 +96,13 @@ class Tournament:
                 rows = ", ".join(str(u.line) for u in rg.unresolved)
                 errors.append(f"{rg.path.name}, row(s) {rows}: players given by name, not ID. "
                               f"Run 'gotourney pair {r}' to look them up.")
+            what = "game" if cfg.free else "board"
             for g in rg.games:
                 for pid in g.players():
                     if pid not in players:
-                        errors.append(f"{rg.path.name}, board {g.board}: unknown player ID {pid}")
+                        errors.append(f"{rg.path.name}, {what} {g.board}: unknown player ID {pid}")
                     elif pid not in start_gor:
-                        errors.append(f"{rg.path.name}, board {g.board}: player {pid} ({players[pid].name}) "
+                        errors.append(f"{rg.path.name}, {what} {g.board}: player {pid} ({players[pid].name}) "
                                       f"has neither GoR nor rank")
         # players without a rating take no part until their rank is entered (they are listed in ``unrated``)
         for p in unrated:
@@ -103,7 +114,8 @@ class Tournament:
             missing = sorted(set(range(1, existing[-1] + 1)) - set(existing))
             raise TournamentError(f"round file(s) missing for round(s) {', '.join(map(str, missing))}")
         t = cls(directory, cfg, players, rounds, start, [dict(start)], start_gor=start_gor,
-                extra_fields=pl.extra_fields, warnings=warnings, unfinished=len(pl.unfinished), unrated=unrated)
+                extra_fields=pl.extra_fields, warnings=warnings, unfinished=len(pl.unfinished), unrated=unrated,
+                game_log=game_log)
         t._compute()
         return t
 
@@ -116,7 +128,7 @@ class Tournament:
             missing = 0
             for g in rg.games:
                 for pid in g.players():
-                    if not self.players[pid].plays(r):
+                    if not self.cfg.free and not self.players[pid].plays(r):
                         self.warnings.append(f"round {r}, board {g.board}: {self.name(pid)} is not "
                                              f"registered for round {r}")
                 self._add_history(r, g)
@@ -124,7 +136,7 @@ class Tournament:
                     missing += 1
                 elif g.result.white_score is not None:
                     rated.append(RatedGame(g.white, g.black, g.handicap, g.result.white_score))
-            if missing:
+            if missing and not self.cfg.free:          # in free play: games still running
                 self.warnings.append(f"round {r}: {missing} result(s) missing")
             ratings = rate_round(ratings, rated, self.cfg.rating.k_factor)
             self.ratings.append(dict(ratings))

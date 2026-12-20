@@ -21,7 +21,7 @@ dates   = []                 # DT, e.g. ["2026-09-26", "2026-09-27"]
 class   = "A"                # CL
 time    = 60                 # TM, main thinking time in minutes (per player)
 comment = ""                 # CM, e.g. "(submitted by ...)"
-rounds  = {rounds}                 # number of rounds; R1..Rn columns in players.csv follow this
+{rounds_line}
 
 [game]
 rules        = "japanese"     # "japanese", "chinese" or "aga"
@@ -107,23 +107,33 @@ extra_fields = ["Fee paid", "Age group"]    # additional player data (columns in
 #   title     = slide heading; placeholders {{place}} {{ordinal}} {{wins}} {{games}} {{group}} {{n}}
 #               (without a title, a default in the output language is used)
 #   exclusive = true    skip players who already got an earlier prize
+#   min_games = 3       only players with at least this many games played (for "place": the
+#                       places are counted among these players only)
 [awards]
 title_slide = true           # first slide with tournament name, place and dates
 
-[[awards.prizes]]
-type     = "wins"
-min_wins = {rounds}
-
+{first_prize}
 [[awards.prizes]]
 type   = "best_in_group"
 field  = "Age group"
 values = ["U7", "U11", "U15"]
 title  = "{best_child}"
-
+{min_games_line}
 [[awards.prizes]]
 type   = "place"
 places = [3, 2, 1]
+{min_games_line}"""
+
+FORMATS = ("rounds", "free")
+ROUNDS_LINE = ("rounds  = {rounds}                 # number of rounds; R1..Rn columns in players.csv follow this\n"
+               "format  = \"rounds\"           # \"rounds\": paired rounds; \"free\": free play (cannot be changed later)")
+FREE_LINE = ("format  = \"free\"             # free play: players pair themselves, rounds are made from the games\n"
+             "                             # (cannot be changed later)")
+WINS_PRIZE = """[[awards.prizes]]
+type     = "wins"
+min_wins = {rounds}
 """
+FREE_MIN_GAMES = "min_games = 3\n"
 
 PRIZE_TYPES = ("place", "wins", "best_in_group", "rating_gain", "performance")
 PRIZE_PLACEHOLDERS = ("place", "ordinal", "wins", "games", "group", "n")
@@ -165,6 +175,7 @@ class TournamentInfo:
     time: int = 60
     comment: str = ""
     rounds: int = 5
+    format: str = "rounds"                      # one of FORMATS
 
 
 DEFAULT_TOP_BAR = 2300.0     # 3 dan
@@ -242,6 +253,7 @@ class Prize:
     title: str = ""                             # "" = default title in the output language
     places: list[int] = field(default_factory=list)
     min_wins: float = 0.0
+    min_games: int = 0                          # only players with at least this many games played
     group_field: str = ""                       # TOML key: field
     values: list[str] = field(default_factory=list)
     groups: list[list[str]] = field(default_factory=list)
@@ -253,12 +265,12 @@ class Prize:
         return self.groups or ([self.values] if self.values else [])
 
 
-def default_prizes(rounds: int, extra_fields=()) -> list[Prize]:
+def default_prizes(rounds: int, extra_fields=(), free: bool = False) -> list[Prize]:
     """Prizes used when [awards] has none; the age group prize only if that field exists."""
-    prizes = [Prize("wins", min_wins=float(rounds))]
+    prizes = [] if free else [Prize("wins", min_wins=float(rounds))]
     if "age group" in {f.strip().lower() for f in extra_fields}:
         prizes.append(Prize("best_in_group", group_field="Age group", values=["U7", "U11", "U15"]))
-    return prizes + [Prize("place", places=[3, 2, 1])]
+    return prizes + [Prize("place", places=[3, 2, 1], min_games=3 if free else 0)]
 
 
 @dataclass
@@ -283,6 +295,16 @@ class Config:
     awards: AwardSettings = field(default_factory=AwardSettings)
     output: OutputSettings = field(default_factory=OutputSettings)
     game: GameSettings = field(default_factory=GameSettings)
+
+    @property
+    def free(self) -> bool:
+        """Free play: players pair themselves; the rounds are made from the games (see freeplay.py)."""
+        return self.tournament.format == "free"
+
+    @property
+    def round_columns(self) -> int:
+        """The number of R1..Rn columns in players.csv (none in free play)."""
+        return 0 if self.free else self.tournament.rounds
 
 
 def _get(section: dict, key: str, typ, default, where: str):
@@ -381,7 +403,7 @@ def _groups(raw, where: str) -> list[list[str]]:
     return groups
 
 
-def _awards(a: dict, rounds: int, extra_fields=()) -> AwardSettings:
+def _awards(a: dict, rounds: int, extra_fields=(), free: bool = False) -> AwardSettings:
     if not isinstance(a, dict):
         raise ConfigError("awards: expected a table [awards]")
     unknown = set(a) - {"title_slide", "prizes"}
@@ -392,7 +414,7 @@ def _awards(a: dict, rounds: int, extra_fields=()) -> AwardSettings:
         raise ConfigError("awards.title_slide: expected true or false")
     raw = a.get("prizes")
     if raw is None:
-        return AwardSettings(title_slide, default_prizes(rounds, extra_fields))
+        return AwardSettings(title_slide, default_prizes(rounds, extra_fields, free))
     if not isinstance(raw, list):
         raise ConfigError("awards.prizes: write each prize as an [[awards.prizes]] table")
     prizes = []
@@ -400,7 +422,7 @@ def _awards(a: dict, rounds: int, extra_fields=()) -> AwardSettings:
         where = f"awards.prizes (prize {i})"
         if not isinstance(p, dict):
             raise ConfigError(f"{where}: expected a table")
-        unknown = set(p) - {"type", "title", "places", "min_wins", "field", "values", "groups",
+        unknown = set(p) - {"type", "title", "places", "min_wins", "min_games", "field", "values", "groups",
                             "count", "exclusive"}
         if unknown:
             raise ConfigError(f"{where}: unknown key(s) {', '.join(sorted(unknown))}")
@@ -418,6 +440,10 @@ def _awards(a: dict, rounds: int, extra_fields=()) -> AwardSettings:
         if not isinstance(count, int) or isinstance(count, bool) or count < 1:
             raise ConfigError(f"{where}: count must be a whole number of at least 1")
         prize.count = count
+        min_games = p.get("min_games", 0)
+        if not isinstance(min_games, int) or isinstance(min_games, bool) or min_games < 0:
+            raise ConfigError(f"{where}: min_games must be a whole number (0 = no minimum)")
+        prize.min_games = min_games
         if typ == "place":
             places = p.get("places")
             if (not isinstance(places, list) or not places
@@ -485,6 +511,7 @@ def parse_config(data: dict) -> Config:
             time=_get(t, "time", int, 60, "tournament"),
             comment=_get(t, "comment", str, "", "tournament"),
             rounds=_get(t, "rounds", int, 5, "tournament"),
+            format=_format(t),
         ),
         rating=RatingSettings(k_factor=_get(r, "k_factor", float, 3.0, "rating"),
                               top_bar=_top_bar(r.get("top_bar", DEFAULT_TOP_BAR))),
@@ -505,12 +532,20 @@ def parse_config(data: dict) -> Config:
             extra_fields=extra_fields,
             field_values=_field_values(g),
         ),
-        awards=_awards(data.get("awards", {}), _get(t, "rounds", int, 5, "tournament"), extra_fields),
+        awards=_awards(data.get("awards", {}), _get(t, "rounds", int, 5, "tournament"), extra_fields,
+                       _format(t) == "free"),
         output=_output(data.get("output", {})),
         game=_game(data.get("game", {})),
     )
     _validate(cfg)
     return cfg
+
+
+def _format(t: dict) -> str:
+    value = _get(t, "format", str, "rounds", "tournament").strip().lower()
+    if value not in FORMATS:
+        raise ConfigError(f"tournament.format must be one of {', '.join(FORMATS)}")
+    return value
 
 
 def _pair_by(p: dict) -> str:
@@ -549,7 +584,7 @@ def _game(g: dict) -> GameSettings:
 
 
 def _validate(cfg: Config) -> None:
-    if cfg.tournament.rounds < 1:
+    if cfg.tournament.rounds < 1 and not cfg.free:
         raise ConfigError("tournament.rounds must be at least 1")
     if not 0 <= cfg.handicap.reduction <= 9:
         raise ConfigError("handicap.reduction must be between 0 and 9")
@@ -611,14 +646,21 @@ def load_config(directory: Path) -> Config:
         raise ConfigError(f"{path}: {e}") from e
 
 
-def write_template(directory: Path, name: str, rounds: int = 5, language: str = "en") -> Path:
+def write_template(directory: Path, name: str, rounds: int = 5, language: str = "en",
+                   format: str = "rounds") -> Path:
     from .i18n import TEXTS, normalize_language
-    if rounds < 1:
+    if format not in FORMATS:
+        raise ConfigError(f"format must be one of {', '.join(FORMATS)}")
+    free = format == "free"
+    if rounds < 1 and not free:
         raise ConfigError("the number of rounds must be at least 1")
     lang = normalize_language(language)
     if lang not in TEXTS:
         raise ConfigError(f"language {language!r} is not supported here (use en, de or fr)")
     path = Path(directory) / CONFIG_FILE
-    path.write_text(TEMPLATE.format(name=name.replace('"', "'"), rounds=rounds, language=lang,
+    path.write_text(TEMPLATE.format(name=name.replace('"', "'"), language=lang,
+                                    rounds_line=FREE_LINE if free else ROUNDS_LINE.format(rounds=rounds),
+                                    first_prize="" if free else WINS_PRIZE.format(rounds=rounds),
+                                    min_games_line=FREE_MIN_GAMES if free else "",
                                     best_child=TEXTS[lang]["example_best_child"]), encoding="utf-8")
     return path

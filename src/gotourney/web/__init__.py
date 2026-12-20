@@ -526,13 +526,13 @@ def create_app(directory: Path | None = None) -> Flask:
     def empty_row(cfg) -> dict:
         """The values of the empty line for a new player."""
         return {"surname": "", "first_name": "", "rank": "", "gor": "", "pin": "", "country": "", "club": "",
-                "extra": {}, "rounds": set(range(1, cfg.tournament.rounds + 1)), "joker": False, "notes": "",
+                "extra": {}, "rounds": set(range(1, cfg.round_columns + 1)), "joker": False, "notes": "",
                 "egd_gor": "", "egd_last_tournament": ""}
 
     def players_in_rounds(d: Path, cfg) -> set[int]:
         """Players who appear in a round file (they cannot be removed)."""
         ids: set[int] = set()
-        for r in range(1, cfg.tournament.rounds + 1):
+        for r in range(1, cfg.round_columns + 1):
             if round_file(d, r).exists():
                 try:
                     ids |= {pid for g in load_round(d, r, cfg.handicap.komi_even).games for pid in g.players()}
@@ -565,7 +565,7 @@ def create_app(directory: Path | None = None) -> Flask:
                                stamp=players_stamp(d), in_rounds=players_in_rounds(d, cfg),
                                hand_rows=hand_rows, not_in_egd=NOT_IN_EGD, hand_ids={p.id for _, p in pl.unfinished},
                                hand_ready=sum(1 for rp in hand_rows if rp.action in ("egd", "choose")),
-                               rounds=range(1, cfg.tournament.rounds + 1), egd_status=app.config["EGD"].status(),
+                               rounds=range(1, cfg.round_columns + 1), egd_status=app.config["EGD"].status(),
                                locked=workflow.is_open_elsewhere(d / "players.csv"),
                                folder_version=folder_version(d)), status
 
@@ -619,7 +619,7 @@ def create_app(directory: Path | None = None) -> Flask:
         new_keys = sorted((x for x in keys if re.fullmatch(r"new\d+", x)), key=lambda x: int(x[3:]))
 
         def row_values(k: str) -> dict:
-            rounds = {r for r in range(1, cfg.tournament.rounds + 1) if f.get(f"{k}round_{r}")}
+            rounds = {r for r in range(1, cfg.round_columns + 1) if f.get(f"{k}round_{r}")}
             extra = {name: f.get(f"{k}extra_{i}", "") for i, name in enumerate(pl.extra_fields)}
             return {"surname": f.get(k + "surname", ""), "first_name": f.get(k + "first_name", ""),
                     "rank": f.get(k + "rank", ""), "gor": f.get(k + "gor", ""), "pin": f.get(k + "pin", ""),

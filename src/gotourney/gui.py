@@ -38,7 +38,7 @@ class RegistrationApp:
         self.dir = Path(directory)
         self.path = self.dir / PLAYERS_FILE
         self.cfg = cfg
-        self.rounds = cfg.tournament.rounds
+        self.rounds = cfg.round_columns
         self.index: egd.PlayerIndex | None = None
         self.players: list[Player] = []
         self.results: list[egd.EGDPlayer] = []

@@ -65,7 +65,7 @@ def show_warnings(t: Tournament, skip: tuple[str, ...] = ()) -> None:
 def load(directory: Path) -> tuple[Config, PlayerList]:
     try:
         cfg = load_config(directory)
-        players = load_players(directory, cfg.tournament.rounds, cfg.registration.extra_fields)
+        players = load_players(directory, cfg.round_columns, cfg.registration.extra_fields)
     except (ConfigError, TableError) as e:
         fail(str(e))
     for w in players.warnings:
@@ -193,7 +193,7 @@ def players_add(
     try:
         player = new_player(
             pl.players, surname=surname, first_name=first_name, rank=rank, gor=gor, pin=pin,
-            country=country, club=club, rounds=parse_rounds(rounds, cfg.tournament.rounds),
+            country=country, club=club, rounds=parse_rounds(rounds, cfg.round_columns),
             joker=joker, notes=notes,
         )
     except (RegistrationError, RankError) as e:
@@ -202,7 +202,7 @@ def players_add(
         player.egd_gor = float(egd_player.gor)
         player.egd_last_tournament = egd_player.last_appearance
     player.extra = extra_data
-    save_players(directory, pl.players + [player], cfg.tournament.rounds, pl.extra_fields, pl.unfinished)
+    save_players(directory, pl.players + [player], cfg.round_columns, pl.extra_fields, pl.unfinished)
     rounds_text = ",".join(map(str, sorted(player.rounds))) or "none"
     typer.echo(f"Added ID {player.id}: {player.name}, {player.rank}, GoR {player.gor:.0f}, "
                f"rounds {rounds_text}{', joker' if player.joker else ''}.")
@@ -218,7 +218,7 @@ def players_add(
 def players_list(directory: Path = typer.Option(Path("."), "--dir", "-d", help=DIR_HELP)) -> None:
     """Show the registered players."""
     cfg, pl = load(directory)
-    n = cfg.tournament.rounds
+    n = cfg.round_columns
     typer.echo(f"{'ID':>3}  {'Name':<28} {'Rank':>4} {'GoR':>5}  {'Club':<6} {'Rounds':<{max(n, 6)}}  Joker")
     for p in sorted(pl.players, key=lambda p: p.id):
         try:
@@ -443,7 +443,7 @@ def players_sync(
             changed += 1
             typer.echo(f"ID {p.id} {p.name}: " + "; ".join(changes))
     if changed:
-        save_players(directory, pl.players, cfg.tournament.rounds, pl.extra_fields, pl.unfinished)
+        save_players(directory, pl.players, cfg.round_columns, pl.extra_fields, pl.unfinished)
     typer.echo(f"{changed} player(s) updated.")
     if frozen:
         typer.echo("Round 1 is already paired: starting GoRs were not changed.")

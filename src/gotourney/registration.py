@@ -151,7 +151,7 @@ def check_players(players: list[Player], cfg: Config, today: dt.date | None = No
         if above:
             info(f"top bar {bar:.0f}: {len(above)} player(s) start with TGoR {bar:.0f} "
                  f"({', '.join(p.name for p in above[:6])}{', ...' if len(above) > 6 else ''})")
-    for r in range(1, cfg.tournament.rounds + 1):
+    for r in range(1, cfg.round_columns + 1):
         playing = [p for p in players if p.plays(r)]
         if len(playing) % 2 == 1:
             jokers = [p for p in playing if p.joker]
