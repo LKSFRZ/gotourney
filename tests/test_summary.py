@@ -23,9 +23,10 @@ def test_summary_uses_the_settings():
     text = text_of(cfg)
     assert "2 times as fast" in text and "2400 (4d)" in text and "minus 1" in text
     assert "below 600 (15k)" in text and "Komi: 7.5" in text and "after round 6" in text
-    assert "Same Club: avoided" in text
+    assert "Same club: avoided" in text
     de = text_of(cfg, "de")
     assert "Komi: 7,5" in de and "2-mal so schnell" in de
+    assert "Gleiche Angabe bei Klub: wird möglichst vermieden" in de and "Club" not in de
 
 
 def test_summary_leaves_out_what_is_switched_off():

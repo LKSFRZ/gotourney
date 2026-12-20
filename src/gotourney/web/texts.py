@@ -261,6 +261,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_pin": "EGD PIN",
         "pl_country": "Country",
         "pl_club": "Club",
+        "field_club": "Club", "field_country": "Country", "field_rank": "Rank",
         "pl_joker": "Joker (may sit out rounds with an odd number of players)",
         "pl_rounds": "Plays in rounds",
         "pl_all": "all",
@@ -417,7 +418,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "doc_standings_title": "Tabelle nach Runde {r}",
         "doc_no_rounds": "Es wurde noch keine Runde ausgelost.",
         "doc_start_list": "Startliste (nach Start-TGoR)",
-        "doc_col_place": "Platz", "doc_col_name": "Name", "doc_col_rank": "Rang", "doc_col_club": "Verein",
+        "doc_col_place": "Platz", "doc_col_name": "Name", "doc_col_rank": "Rang", "doc_col_club": "Klub",
         "doc_col_tgor": "TGoR", "doc_col_wins": "Siege",
         "doc_create": "Erstellen", "doc_update": "Neu erstellen",
         "doc_made": "erstellt {time}",
@@ -600,7 +601,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_gor_help": "Startwertung. Leer: aus dem Rang übernommen.",
         "pl_pin": "EGD-PIN",
         "pl_country": "Land",
-        "pl_club": "Verein",
+        "pl_club": "Klub",
+        "field_club": "Klub", "field_country": "Land", "field_rank": "Rang",
         "pl_joker": "Joker (darf in Runden mit ungerader Spielerzahl aussetzen)",
         "pl_rounds": "Spielt in den Runden",
         "pl_all": "alle",
@@ -671,7 +673,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "pc_col_typed": "Eingetragen",
         "pc_done": "{name} vervollständigt (ID {id}): {changes}",
         "pc_duplicate": "Schon angemeldet als {other}. Löschen Sie diese Zeile in players.ods.",
-        "pc_intro": "Diese Spieler wurden von Hand in players.ods eingetragen – zum Beispiel nur ein Name oder eine EGD-PIN. Die EGD kennt sie: Das Programm ergänzt Name in EGD-Schreibweise, Land, Verein, Rang, GoR und EGD-PIN. Was Sie eingetragen haben (z. B. Rang, Verein, Runden, Zusatzangaben), bleibt erhalten. Alles Weitere lässt sich wie bei jedem Spieler im Formular ergänzen.",
+        "pc_intro": "Diese Spieler wurden von Hand in players.ods eingetragen – zum Beispiel nur ein Name oder eine EGD-PIN. Die EGD kennt sie: Das Programm ergänzt Name in EGD-Schreibweise, Land, Klub, Rang, GoR und EGD-PIN. Was Sie eingetragen haben (z. B. Rang, Klub, Runden, Zusatzangaben), bleibt erhalten. Alles Weitere lässt sich wie bei jedem Spieler im Formular ergänzen.",
         "pc_left": "{n} von Hand eingetragene Zeile(n) brauchen noch Aufmerksamkeit (siehe Spieler).",
         "pc_not_in_egd": "nicht in der EGD (Rang aus players.ods)",
         "pc_title": "Aus der EGD ergänzbar ({n})",
@@ -693,3 +695,9 @@ def text(lang: str, key: str, **values) -> str:
         return raw.format(**values)
     except (KeyError, IndexError):
         return raw
+
+
+def field_label(lang: str, name: str) -> str:
+    """Name of a player column on the pages: Club, Country, Rank translated, extra fields as they are."""
+    key = name.strip().lower()
+    return text(lang, "field_" + key) if key in ("club", "country", "rank") else name

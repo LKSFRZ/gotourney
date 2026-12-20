@@ -36,7 +36,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 
 [tool.setuptools.package-data]
 gotourney = ["data/*.csv", "data/*.png", "data/fonts/*", "data/docs/*", "web/templates/*.html", "web/templates/help/*.html", "web/static/*"]

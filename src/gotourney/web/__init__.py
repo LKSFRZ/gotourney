@@ -23,7 +23,7 @@ from flask import (Flask, abort, flash, jsonify, redirect, render_template, requ
 from .. import __version__, egd, workflow
 from ..config import CONFIG_FILE
 from ..summary import SUMMARY_FILE
-from .texts import LANGUAGES, text
+from .texts import LANGUAGES, field_label, text
 
 DOWNLOADABLE = {".pdf", ".ods", ".h9", ".toml", ".csv"}
 
@@ -202,6 +202,7 @@ def create_app(directory: Path | None = None) -> Flask:
         l = lang()
         from ..i18n import builtin
         return {"t": lambda key, **kw: text(l, key, **kw), "lang": l, "languages": LANGUAGES,
+                "field_label": lambda f: field_label(l, f),
                 "csrf": app.config["CSRF"], "version": __version__, "has_tournament": tdir() is not None,
                 "tournament_name": tournament_name(),
                 "dates": lambda ds: builtin(l).date_range(list(ds))}

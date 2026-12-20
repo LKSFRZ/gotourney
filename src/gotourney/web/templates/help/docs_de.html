@@ -96,12 +96,12 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <h3>Auslosung</h3>
   <p>Der <b>Zufallsstartwert</b> legt alle Zufallsentscheidungen fest (Farben, Joker, Gleichstände): Gleicher Wert ergibt
     gleiche Auslosung.</p>
-  <p><b>Auslosungsregeln</b> beziehen sich auf eine Spalte – Club, Country, Rank oder eine zusätzliche Angabe – und wirken
+  <p><b>Auslosungsregeln</b> beziehen sich auf eine Spalte – Klub, Land, Rang oder eine zusätzliche Angabe – und wirken
     auf eine von vier Arten:</p>
   <table class="info">
     <thead><tr><th>Regel</th><th>Wirkung</th></tr></thead>
     <tr><td>gleichen Wert vermeiden</td><td>Ein Paar mit gleichem Wert zählt, als lägen die Spieler <i>Punkte</i> weiter
-      auseinander. Beispiel: Club, 150 Punkte (Standard).</td></tr>
+      auseinander. Beispiel: Klub, 150 Punkte (Standard).</td></tr>
     <tr><td>gleichen Wert bevorzugen</td><td>Ein Paar mit verschiedenen Werten zählt <i>Punkte</i> weiter auseinander.
       Beispiel: Altersklasse, damit Kinder bevorzugt gegen Kinder spielen.</td></tr>
     <tr><td>nie gleicher Wert</td><td>Solche Paare werden nie gebildet (z. B. Mitglieder einer Familie).</td></tr>
@@ -140,7 +140,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
       (<code>becker a</code>, <code>anna beck</code>) oder die EGD-PIN. Umlaute können Sie als <code>ue</code>, <code>u</code>
       oder <code>ü</code> tippen. Spieler mit der Maus oder den Pfeiltasten und Enter wählen – das Formular wird ausgefüllt,
       mit der aktuellen GoR aus der EGD.</li>
-    <li><b>Prüfen</b> Sie Rang, GoR und Verein. Hinweise erscheinen, wenn die GoR veraltet sein könnte, nicht zum Rang
+    <li><b>Prüfen</b> Sie Rang, GoR und Klub. Hinweise erscheinen, wenn die GoR veraltet sein könnte, nicht zum Rang
       passt oder der Spieler schon angemeldet ist.</li>
     <li><b>Runden:</b> die Runden abwählen, die der Spieler verpasst. <b>Joker:</b> ankreuzen, wenn der Spieler bei
       ungerader Spielerzahl aussetzen darf.</li>
@@ -166,7 +166,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     anderen ausgelost; ihre IDs kommen bei der nächsten Änderung in die Datei, spätestens beim Auslosen der nächsten Runde.</p>
   <ul>
     <li><b>Die EGD kennt sie</b> (eine PIN, ein Name, der genau zu einem EGD-Spieler passt, oder mehrere zur Auswahl): Der
-      Kasten <i>Aus der EGD ergänzbar</i> zeigt, was ergänzt wird – Name in EGD-Schreibweise, Land, Verein, Rang, GoR,
+      Kasten <i>Aus der EGD ergänzbar</i> zeigt, was ergänzt wird – Name in EGD-Schreibweise, Land, Klub, Rang, GoR,
       EGD-PIN. <span class="btnlike">Spieler vervollständigen</span> erledigt das; Ihre Eingaben bleiben erhalten.</li>
     <li><b>Alles andere</b>: den Spieler in der Liste anklicken und das Formular ergänzen. Bei einem Spieler ohne EGD-PIN
       ist die EGD-Suche schon mit dem Namen gefüllt – Sie wählen dort einfach den richtigen Spieler.</li>
@@ -242,7 +242,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     <li><b>Turniersystem (1 Seite)</b> – <code>tournament_system.pdf</code>: die Regeln dieses Turniers in Kürze, mit
       seinen Einstellungen, zum Aushängen neben der Auslosung. Auch auf der Seite <i>Turniersystem</i>.</li>
     <li><b>Siegerehrung</b> – <code>awards.pdf</code>, Folien im Format 16:9 mit den Preisträgern. Öffnen und im Vollbild
-      zeigen. Vereinskürzel werden als Vereinsnamen ausgeschrieben.</li>
+      zeigen. Klubkürzel werden als Klubnamen ausgeschrieben.</li>
   </ul>
   <h3>Sicherungen</h3>
   <p>Vor jeder Auslosung und jedem Rundenstart werden alle Turnierdateien als Zip-Datei im Ordner <code>backups</code>
@@ -255,7 +255,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <table class="info">
     <thead><tr><th>Datei</th><th>Inhalt</th></tr></thead>
     <tr><td><code>tournament.toml</code></td><td>Einstellungen</td></tr>
-    <tr><td><code>players.ods</code></td><td>Angemeldete Spieler: ID, Name, Rang, GoR, Verein, Runden, Joker, zusätzliche Angaben</td></tr>
+    <tr><td><code>players.ods</code></td><td>Angemeldete Spieler: ID, Name, Rang, GoR, Klub, Runden, Joker, zusätzliche Angaben</td></tr>
     <tr><td><code>round_1.ods</code>, …</td><td>Auslosung und Ergebnisse jeder Runde</td></tr>
     <tr><td><code>round_1.pdf</code>, <code>round_1_alphabetical.pdf</code></td><td>Auslosungen zum Drucken</td></tr>
     <tr><td><code>standings.ods</code>, <code>standings.pdf</code></td><td>Tabelle mit der TGoR nach jeder Runde</td></tr>
@@ -263,7 +263,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     <tr><td><code>*.h9</code></td><td>Ergebnisdatei für die EGD</td></tr>
     <tr><td><code>awards.pdf</code></td><td>Folien für die Siegerehrung</td></tr>
     <tr><td><code>translation.toml</code></td><td>Texte für die Sprache <i>eigene</i></td></tr>
-    <tr><td><code>clubs.csv</code> (freiwillig)</td><td>Zusätzliche oder korrigierte Vereinsnamen: <code>Kürzel,Name</code></td></tr>
+    <tr><td><code>clubs.csv</code> (freiwillig)</td><td>Zusätzliche oder korrigierte Klubnamen: <code>Kürzel,Name</code></td></tr>
     <tr><td><code>backups/</code></td><td>Automatische Sicherungen</td></tr>
   </table>
   <p>Wenn Sie eine Datei in LibreOffice ändern: beim Speichern das <b>.ods-Format behalten</b> und die Datei danach

@@ -521,7 +521,8 @@ def test_system_page_uses_the_tournament_settings(make_tournament, language, wor
     for w in words:
         assert w in html
     assert "2.5" in html and "2200 (2d)" in html          # k-factor and top bar of this tournament
-    assert "Club" in html and "150" in html               # the default club rule
+    club = {"en": "Club", "de": "Klub"}[language]
+    assert f"<b>{club}</b>" in html and "150" in html      # the default club rule, field name translated
     # without a tournament: the defaults
     app, c = client_for(None)
     html = page(c.get("/system"))
@@ -657,3 +658,15 @@ def test_players_page_tells_the_script_who_is_being_edited(make_tournament):
     html = page(c.get("/players?edit=2"))
     assert 'data-edit-name="Binder Em"' in html and 'data-edit-pin="20750807"' in html
     assert 'data-edit-name=""' in page(c.get("/players"))           # new player: nothing to protect
+
+
+def test_german_pages_say_klub(make_tournament):
+    d = make_tournament([(2000,), (1990,)], rounds=3)
+    app, c = client_for(d)
+    c.get("/lang/de")
+    html = page(c.get("/settings"))
+    # the dropdown shows the German name but keeps the column name as value
+    assert '<option value="Club" selected>Klub</option>' in html
+    for path in ("/settings", "/players", "/system", "/documents"):
+        html = page(c.get(path))
+        assert "Verein" not in html, path

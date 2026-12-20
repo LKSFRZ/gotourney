@@ -126,7 +126,7 @@ new rating        r'  = r + k · con · (S − SE)
   <h3>Pairing rules of this tournament</h3>
   <ul>
     {% for rule in cfg.pairing.rules %}
-      <li><b>{{ rule.field }}</b>: {{ t("rt_" ~ rule.type) }}{% if not rule.hard %} – a pair with the same value counts as if
+      <li><b>{{ field_label(rule.field) }}</b>: {{ t("rt_" ~ rule.type) }}{% if not rule.hard %} – a pair with the same value counts as if
         the players were <b>{{ "%g"|format(rule.points) }} points</b> further apart{% endif %}{% if rule.all_groups %}
         (groups: {% for g in rule.all_groups %}{{ g|join(", ") }}{% if not loop.last %} | {% endif %}{% endfor %}){% endif %}.</li>
     {% endfor %}

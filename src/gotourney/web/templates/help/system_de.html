@@ -128,12 +128,12 @@ neue Wertung         r'  = r + k · con · (S − SE)
   <h3>Auslosungsregeln dieses Turniers</h3>
   <ul>
     {% for rule in cfg.pairing.rules %}
-      <li><b>{{ rule.field }}</b>: {{ t("rt_" ~ rule.type) }}{% if not rule.hard %} – ein Paar mit gleichem Wert zählt, als
+      <li><b>{{ field_label(rule.field) }}</b>: {{ t("rt_" ~ rule.type) }}{% if not rule.hard %} – ein Paar mit gleichem Wert zählt, als
         lägen die Spieler <b>{{ "%g"|format(rule.points) }} Punkte</b> weiter auseinander{% endif %}{% if rule.all_groups %}
         (Gruppen: {% for g in rule.all_groups %}{{ g|join(", ") }}{% if not loop.last %} | {% endif %}{% endfor %}){% endif %}.</li>
     {% endfor %}
   </ul>
-  <p>Spieler desselben Vereins treffen also nur aufeinander, wenn die Alternative ein deutlich größerer
+  <p>Spieler desselben Klubs treffen also nur aufeinander, wenn die Alternative ein deutlich größerer
     Wertungsunterschied wäre.</p>
   {% endif %}
   <h3>Farben und Bretter</h3>

@@ -87,7 +87,7 @@
   gewertet.</li>
   <li><b>Auslosung:</b> Die Spieler werden mit dem Blossom-Algorithmus so gepaart, dass die TGoR-Unterschiede
   möglichst klein sind. Zwei Spieler treffen bei der automatischen Auslosung nie zweimal aufeinander, und
-  Paarungen aus demselben Verein werden nach Möglichkeit vermieden.</li>
+  Paarungen aus demselben Klub werden nach Möglichkeit vermieden.</li>
   <li><b>Vorgabe:</b> Standardmäßig wird mit <b>voller Vorgabe</b> gespielt, ein Stein pro volle 100 TGoR-Punkte
   Unterschied. Eine Reduzierung („voll minus N“) kann eingestellt werden. Für die Vorgabe zählen Wertungen
   unter einer Untergrenze (Standard 20 Kyu) als diese Untergrenze. Die Spieler können für ihre Partie
@@ -271,7 +271,7 @@ anmelden:</p>
   <tr><td><code>komi_even</code></td><td>6.5</td><td>Komi in Partien ohne Vorgabe: 6.5, 7 oder 7.5 (chinesische Regeln).</td></tr>
   <tr><td><code>komi_handicap</code></td><td>0.5</td><td>Komi in Vorgabepartien.</td></tr>
   <tr><td colspan="3"><b>[pairing]</b></td></tr>
-  <tr><td><code>[[pairing.rules]]</code></td><td>Club, avoid_same, 150</td><td>Auslosungsregeln (siehe 6.4). Standardmäßig ist nur die Vereinsregel aktiv: Paarungen aus demselben Verein zählen, als wäre ihr TGoR-Unterschied 150 Punkte größer.</td></tr>
+  <tr><td><code>[[pairing.rules]]</code></td><td>Club, avoid_same, 150</td><td>Auslosungsregeln (siehe 6.4). Standardmäßig ist nur die Klubregel aktiv: Paarungen aus demselben Klub zählen, als wäre ihr TGoR-Unterschied 150 Punkte größer.</td></tr>
   <tr><td><code>random_seed</code></td><td>12345</td><td>Startwert für Zufallsentscheidungen (Farben, Wahl des Jokers, Losentscheid am Ende). Derselbe Startwert ergibt immer dasselbe Ergebnis.</td></tr>
   <tr><td colspan="3"><b>[registration]</b></td></tr>
   <tr><td><code>gor_outdated_years</code></td><td>5</td><td>Warnen, wenn das letzte EGD-Turnier eines Spielers länger her ist.</td></tr>
@@ -328,7 +328,7 @@ mit <code>--classic</code>.</p>
   gleich behandelt (<i>„Müller“</i> findet <i>Mueller</i>). Ziffern suchen nach der EGD-PIN. Bereits
   angemeldete Spieler sind mit <i>(registered)</i> markiert.</li>
   <li><b>Spieler auswählen:</b> <b>↓</b> und <b>Enter</b> drücken oder doppelklicken. <b>Enter</b> im
-  Suchfeld übernimmt den ersten Treffer. Das Formular wird mit Name, Rang, GoR, PIN, Land und Verein
+  Suchfeld übernimmt den ersten Treffer. Das Formular wird mit Name, Rang, GoR, PIN, Land und Klub
   gefüllt. Danach holt das Fenster die aktuellen Daten des Spielers live aus der EGD und aktualisiert den
   GoR, falls er sich geändert hat.</li>
   <li><b>Formular prüfen und ergänzen:</b> Runden abwählen, die der Spieler nicht spielt, <b>Joker</b>
@@ -380,7 +380,7 @@ Vorrang vor den EGD-Daten.</p>
   <tr><td>Surname, First name</td><td>Nachname, Vorname wie in der EGD.</td></tr>
   <tr><td>Rank</td><td>Angegebener Rang (<code>5k</code>, <code>1d</code>, …).</td></tr>
   <tr><td>GoR</td><td><b>Start-TGoR.</b> Aus der EGD oder aus dem Rang. Sie dürfen ihn überschreiben.</td></tr>
-  <tr><td>EGD PIN, Country, Club</td><td>EGD-Daten. Der Verein wird für die Vereinsregel der Auslosung verwendet.</td></tr>
+  <tr><td>EGD PIN, Country, Club</td><td>EGD-Daten. Der Klub wird für die Klubregel der Auslosung verwendet.</td></tr>
   <tr><td>Joker</td><td><code>x</code> = darf in Runden mit ungerader Spielerzahl aussetzen.</td></tr>
   <tr><td>R1 … Rn</td><td><code>x</code> = spielt diese Runde. Leer = spielt nicht.</td></tr>
   <tr><td>EGD GoR, Last EGD tournament</td><td>Nur zur Information: GoR und letztes Turnier in der EGD am Anmeldetag.</td></tr>
@@ -412,7 +412,7 @@ Runde nicht spielt, behält seine TGoR unverändert.</p>
 <pre>gotourney players sync              # live aus der EGD
 gotourney players sync --offline    # nur aus der heruntergeladenen Spielerliste</pre>
 <p>Holt die aktuellen EGD-Daten aller angemeldeten Spieler und meldet, was sich geändert hat: Name, Land,
-Verein, EGD-GoR und letztes Turnier. Der angegebene Rang wird nie geändert. Die GoR-Spalte (Start-TGoR) wird
+Klub, EGD-GoR und letztes Turnier. Der angegebene Rang wird nie geändert. Die GoR-Spalte (Start-TGoR) wird
 nur gefüllt, wenn sie leer ist, damit Ihre Korrekturen nie überschrieben werden. Sobald Runde 1 ausgelost
 ist, stehen die Start-GoRs fest.</p>
 
@@ -421,7 +421,7 @@ ist, stehen die Start-GoRs fest.</p>
 gotourney players complete --offline    # nur aus der heruntergeladenen Spielerliste</pre>
 <p>Zeilen, die ohne ID in <code>players.ods</code> eingetragen wurden – etwa nur eine EGD-PIN oder nur ein Name –,
 werden vervollständigt: Zeilen mit PIN oder mit einem Namen, der genau zu einem EGD-Spieler passt, bekommen die
-EGD-Daten (Name in EGD-Schreibweise, Land, Verein, Rang, GoR, letztes Turnier). Passen mehrere EGD-Spieler, zeigt
+EGD-Daten (Name in EGD-Schreibweise, Land, Klub, Rang, GoR, letztes Turnier). Passen mehrere EGD-Spieler, zeigt
 der Befehl sie an und Sie wählen. Nur leere Zellen werden gefüllt. Leere Rundenzellen bedeuten in solchen Zeilen
 „spielt mit“; <code>-</code> heißt: diese Runde nicht. Zeilen ohne ID sind trotzdem Spieler: Sie bekommen die
 nächsten freien IDs (spätestens beim Auslosen der nächsten Runde in die Datei geschrieben) und werden wie alle
@@ -548,7 +548,7 @@ Joker oder paaren Sie einen Nachzügler von Hand gegen einen Spieler, der noch n
   bittet Sie, einen zu bestimmen.</li>
   <li><b>Kosten einer Paarung:</b> Jede mögliche Paarung bekommt die Kosten
   <code>(|TGoR-Unterschied| + Punkte der zutreffenden Auslosungsregeln)²</code> (siehe 6.4; standardmäßig
-  150 Punkte für zwei Spieler desselben Vereins). Paarungen, die in diesem Turnier schon gespielt haben (auch
+  150 Punkte für zwei Spieler desselben Klubs). Paarungen, die in diesem Turnier schon gespielt haben (auch
   kampflos), und durch eine Regel verbotene Paarungen sind ausgeschlossen.</li>
   <li><b>Optimale Auslosung:</b> Der Blossom-Algorithmus (Maximum Weight Matching) wählt die Auslosung mit
   den kleinsten Gesamtkosten. Durch das Quadrieren werden mehrere mittlere Unterschiede einer einzelnen sehr
@@ -560,7 +560,7 @@ Joker oder paaren Sie einen Nachzügler von Hand gegen einen Spieler, der noch n
 
 <h3>6.4 Auslosungsregeln</h3>
 <p>Auslosungsregeln verwenden die Spielerspalten, um bestimmte Paarungen teurer oder unmöglich zu machen.
-Sie stehen in <code>tournament.toml</code>. Ein neues Turnier hat eine aktive Regel, die Vereinsregel; die
+Sie stehen in <code>tournament.toml</code>. Ein neues Turnier hat eine aktive Regel, die Klubregel; die
 übrigen Beispiele in der Datei sind auskommentiert (aus):</p>
 <pre>[[pairing.rules]]
 field  = "Club"
@@ -585,11 +585,11 @@ points = 150
 </table>
 <ul>
   <li><b>Leere Zellen:</b> Bei <code>avoid_same</code> und <code>forbid_same</code> gilt eine leere Zelle nie
-  als „gleich“ (zwei Spieler ohne Verein sind nicht im selben Verein). Bei <code>prefer_same</code> und
+  als „gleich“ (zwei Spieler ohne Klub sind nicht im selben Klub). Bei <code>prefer_same</code> und
   <code>require_same</code> gelten zwei leere Zellen als gleicher Wert (zwei Erwachsene ohne Altersklasse).</li>
   <li><b>Gruppen bei avoid_same / forbid_same:</b> Die Regel gilt dann nur innerhalb einer Gruppe, und Werte einer
-  Gruppe gelten als gleich. <code>groups = [["HH", "HHA"]]</code> beim Feld Club behandelt die beiden Vereine
-  als einen und ignoriert alle anderen Vereine.</li>
+  Gruppe gelten als gleich. <code>groups = [["HH", "HHA"]]</code> beim Feld Klub (<code>Club</code>) behandelt die beiden Klubs
+  als einen und ignoriert alle anderen Klubs.</li>
   <li>Werte werden ohne Rücksicht auf Groß-/Kleinschreibung und umgebende Leerzeichen verglichen.</li>
   <li><b>Wie viele Punkte?</b> Die Punkte werden zum TGoR-Unterschied addiert; 200 Punkte bedeuten also „ein
   Kind gegen einen Erwachsenen ist so schlecht wie 200 Punkte Unterschied“. Ein höherer Wert macht die Regel
@@ -713,7 +713,7 @@ ihn ein):</p>
 <pre class="wide"> 1 Becker Anna           5d DE  Mus   4  2480  2412  5+/b    6+/w    3+/w2   2+/w    4-/w     |12345678</pre>
 <ul>
   <li>Platz, Name (Leerzeichen innerhalb eines Namensteils werden zu <code>_</code>, z. B.
-  <code>van_den_Berg</code>), Rang, Land (<code>XX</code>, wenn unbekannt), Verein (<code>XXXX</code>, wenn
+  <code>van_den_Berg</code>), Rang, Land (<code>XX</code>, wenn unbekannt), Klub (<code>XXXX</code>, wenn
   keiner). Namen werden wie in der EGD geschrieben.</li>
   <li>Siege (Jigo = ½), Start-GoR (der echte GoR, nicht durch die Obergrenze begrenzt), End-TGoR. Es gibt
   keine McMahon-Spalten.</li>
@@ -727,7 +727,7 @@ ihn ein):</p>
 <pre>gotourney awards                 # schreibt awards.pdf
 gotourney awards -o siegerehrung.pdf</pre>
 <p>Erstellt eine Präsentation (PDF im Format 16:9, für einen Beamer) mit einer Titelfolie und einer Folie pro
-Preisträger: der Preis, Name, Rang, Verein und Land des Spielers sowie Platz, Siege und TGoR. Zeigen Sie sie
+Preisträger: der Preis, Name, Rang, Klub und Land des Spielers sowie Platz, Siege und TGoR. Zeigen Sie sie
 im Vollbildmodus eines beliebigen PDF-Betrachters. Der Befehl listet die Preisträger auch im Terminal auf.
 Vorher müssen alle Ergebnisse eingetragen sein.</p>
 <p>Die Preise stehen im Abschnitt <code>[awards]</code> von <code>tournament.toml</code>. Die Folien folgen der
@@ -768,13 +768,13 @@ places = [3, 2, 1]</pre>
   <li>Ein Preis, für den sich niemand qualifiziert (z. B. weil niemand alle Partien gewonnen hat), wird mit
   einem Hinweis übersprungen.</li>
   <li>„Bester“ heißt bestplatziert in der Endtabelle, also höchste End-TGoR.</li>
-  <li><b>Vereinsnamen:</b> Die Folien zeigen statt des EGD-Kürzels den vollen Vereinsnamen, sofern er bekannt
+  <li><b>Klubnamen:</b> Die Folien zeigen statt des EGD-Kürzels den vollen Klubnamen, sofern er bekannt
   ist, z. B. <i>Köln</i> für <code>K</code> oder <i>Badischer Go-Verein e. V., Klub Karlsruhe</i> für
-  <code>BGV1</code>. Die Liste mit etwa 500 Vereinen in Deutschland, der Schweiz, Großbritannien und Luxemburg
-  wird mit dem Werkzeug geliefert (übernommen aus der Clubnamen-Liste des Karlsruher Go-Turnierhandbuchs,
-  <code>info.go361.eu/wiki/EGD-Clubnamen</code>). Unbekannte Vereine behalten ihr Kürzel. Um Vereine zu
+  <code>BGV1</code>. Die Liste mit etwa 500 Klubs in Deutschland, der Schweiz, Großbritannien und Luxemburg
+  wird mit dem Werkzeug geliefert (übernommen aus der Klubnamen-Liste des Karlsruher Go-Turnierhandbuchs,
+  <code>info.go361.eu/wiki/EGD-Clubnamen</code>). Unbekannte Klubs behalten ihr Kürzel. Um Klubs zu
   ergänzen oder zu korrigieren, z. B. französische, legen Sie eine <code>clubs.csv</code> in den Turnierordner:
-<pre># meine Vereine
+<pre># meine Klubs
 country,code,name
 FR,67SE,Strasbourg - Collège Saint-Étienne
 DE,K,Go-Club Köln</pre>

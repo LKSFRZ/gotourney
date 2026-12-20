@@ -27,6 +27,12 @@ def _number(value: float, tr: Translator) -> str:
     return text.replace(".", ",") if tr.language in ("de", "fr") else text
 
 
+def field_name(name: str, tr: Translator) -> str:
+    """Name of a player column in the language of the printouts (Club -> Klub); extra fields as they are."""
+    key = name.strip().lower()
+    return tr.t("field_" + key) if key in ("club", "country", "rank") else name
+
+
 def _rating(value: float, tr: Translator) -> str:
     return f"{_number(value, tr)} ({Rank.from_gor(value)})"
 
@@ -62,7 +68,7 @@ def summary_sections(cfg: Config, tr: Translator) -> list[tuple[str, list[str]]]
               tr.t("sys_example", rating=_rating(2000, tr), gain=f"{gain:.0f}", loss=f"{-loss:.0f}")]
     pairing = [tr.t("sys_pairing")]
     for rule in cfg.pairing.rules:
-        pairing.append(tr.t("sys_rule_" + rule.type, field=rule.field, points=_number(rule.points, tr)))
+        pairing.append(tr.t("sys_rule_" + rule.type, field=field_name(rule.field, tr), points=_number(rule.points, tr)))
     h = cfg.handicap
     handicap = [tr.t("sys_handicap_reduced", reduction=h.reduction) if h.reduction else tr.t("sys_handicap")]
     if h.floor is not None:
