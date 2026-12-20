@@ -153,7 +153,6 @@ TEXTS: dict[str, dict[str, str]] = {
         "st_pair_by_help": "What the pairing keeps as small as possible. Handicap, colours and board order always follow the "
                            "current TGoR. Can be changed between rounds; each pairing uses the setting of that moment.",
         "st_pb_tgor": "current TGoR (standard)", "st_pb_start": "start TGoR",
-        "st_pb_cross": "TGoR against the opponent's start TGoR",
         "st_rules": "Pairing rules",
         "st_rules_help": "Each rule makes some pairs more expensive or impossible. Values: one group, e.g. "
                          "'U7, U11, U15'; several groups separated by |, e.g. 'U7, U11 | U15, U19'.",
@@ -497,7 +496,6 @@ TEXTS: dict[str, dict[str, str]] = {
                            "nach der aktuellen TGoR. Kann zwischen den Runden geändert werden; jede Auslosung nimmt die "
                            "Einstellung dieses Moments.",
         "st_pb_tgor": "aktueller TGoR (Standard)", "st_pb_start": "Start-TGoR",
-        "st_pb_cross": "TGoR gegen die Start-TGoR des Gegners",
         "st_rules": "Auslosungsregeln",
         "st_rules_help": "Jede Regel macht bestimmte Paarungen teurer oder unmöglich. Werte: eine Gruppe, z. B. "
                          "'U7, U11, U15'; mehrere Gruppen mit | getrennt, z. B. 'U7, U11 | U15, U19'.",

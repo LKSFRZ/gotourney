@@ -127,12 +127,6 @@ neue Wertung         r'  = r + k · con · (S − SE)
   {% if cfg.pairing.pair_by == "start" %}
   <p>In diesem Turnier zählt der Unterschied der <b>Start-TGoR</b> (der GoR bei der Anmeldung, begrenzt durch die
     Obergrenze), nicht der aktuellen TGoR. Vorgabe, Farben und Brettreihenfolge richten sich weiter nach der aktuellen TGoR.</p>
-  {% elif cfg.pairing.pair_by == "cross" %}
-  <p>In diesem Turnier wird die <b>aktuelle TGoR jedes Spielers mit der Start-TGoR des Gegners verglichen</b>: Der
-    Unterschied eines Paares ist √(((TGoR<sub>A</sub> − Start<sub>B</sub>)² + (TGoR<sub>B</sub> − Start<sub>A</sub>)²) / 2).
-    In Runde 1 ist das derselbe Wert wie der TGoR-Unterschied. Im Ergebnis werden die Spieler nach dem Mittel aus
-    Start- und aktueller TGoR verglichen, und zwei Spieler, die beide Punkte gewonnen (oder beide verloren) haben,
-    gelten als weiter voneinander entfernt. Vorgabe, Farben und Brettreihenfolge richten sich weiter nach der aktuellen TGoR.</p>
   {% endif %}
   {% if cfg.pairing.rules %}
   <h3>Auslosungsregeln dieses Turniers</h3>

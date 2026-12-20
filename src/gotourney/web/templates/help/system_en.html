@@ -125,12 +125,6 @@ new rating        r'  = r + k · con · (S − SE)
   {% if cfg.pairing.pair_by == "start" %}
   <p>In this tournament the difference is taken between the players' <b>start TGoR</b> (their GoR at registration,
     capped at the top bar), not their current TGoR. Handicap, colours and board order still follow the current TGoR.</p>
-  {% elif cfg.pairing.pair_by == "cross" %}
-  <p>In this tournament each player's <b>current TGoR is compared with the opponent's start TGoR</b>: the difference
-    of a pair is √(((TGoR<sub>A</sub> − Start<sub>B</sub>)² + (TGoR<sub>B</sub> − Start<sub>A</sub>)²) / 2). In round 1
-    this is the same as the TGoR difference. In effect, players are compared by the average of start and current
-    TGoR, and two players who both gained (or both lost) points count as further apart.
-    Handicap, colours and board order still follow the current TGoR.</p>
   {% endif %}
   {% if cfg.pairing.rules %}
   <h3>Pairing rules of this tournament</h3>

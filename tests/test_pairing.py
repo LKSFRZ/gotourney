@@ -30,11 +30,8 @@ def test_pair_difference():
     # A started at 2000 and is now 2100, B started at 2100 and is now 2000
     assert pair_difference("tgor", 2100, 2000, 2000, 2100) == 100
     assert pair_difference("start", 2100, 2000, 2000, 2100) == 100
-    assert pair_difference("cross", 2100, 2000, 2000, 2100) == 0
-    # cross: ((TGoR_A - GoR_B)^2 + (TGoR_B - GoR_A)^2) / 2, squared by pair_cost
-    assert pair_cost(pair_difference("cross", 2050, 1900, 2000, 2000)) == pytest.approx((50 ** 2 + 100 ** 2) / 2)
     # round 1 (TGoR = GoR): all three are the same
-    assert {pair_difference(m, 2000, 1880, 2000, 1880) for m in ("tgor", "start", "cross")} == {120}
+    assert {pair_difference(m, 2000, 1880, 2000, 1880) for m in ("tgor", "start")} == {120}
 
 
 def write_results(t, r, games, results):
@@ -185,7 +182,7 @@ def _matchings(players):
             yield [(a, b)] + m
 
 
-@pytest.mark.parametrize("pair_by", ["tgor", "start", "cross"])
+@pytest.mark.parametrize("pair_by", ["tgor", "start"])
 def test_pair_by_minimises_its_own_cost(make_tournament, pair_by):
     d = make_tournament([(2000,), (1960,), (1900,), (1850,), (1800,), (1700,)], rounds=2,
                         k_factor=6, pair_by=f'"{pair_by}"')
@@ -215,7 +212,7 @@ def test_pair_by_changes_the_pairing(make_tournament):
         write_results(t, 1, games, [Result.BLACK_WINS if t.start[g.white] > t.start[g.black]
                                     else Result.WHITE_WINS for g in games])
         return {frozenset(g.players()) for g in pair_round(Tournament.load(d), 2).games}
-    assert len({frozenset(round_2(m)) for m in ("tgor", "start", "cross")}) >= 2
+    assert round_2("tgor") != round_2("start")
 
 
 def test_pair_by_setting_is_checked(make_tournament):
@@ -225,7 +222,7 @@ def test_pair_by_setting_is_checked(make_tournament):
         Tournament.load(d)
 
 
-@pytest.mark.parametrize("pair_by", ["start", "cross"])
+@pytest.mark.parametrize("pair_by", ["start"])
 def test_start_value_is_capped_at_the_top_bar(make_tournament, pair_by):
     # 2543 starts at the bar (2300): in round 1 every mode sees him 3 points from the 2297 player
     d = make_tournament([(2543,), (2297,), (2000,), (1990,)], pair_by=f'"{pair_by}"')

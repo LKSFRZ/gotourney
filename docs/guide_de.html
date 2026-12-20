@@ -272,7 +272,7 @@ anmelden:</p>
   <tr><td><code>komi_handicap</code></td><td>0.5</td><td>Komi in Vorgabepartien.</td></tr>
   <tr><td colspan="3"><b>[pairing]</b></td></tr>
   <tr><td><code>[[pairing.rules]]</code></td><td>Club, avoid_same, 150</td><td>Auslosungsregeln (siehe 6.4). Standardmäßig ist nur die Klubregel aktiv: Paarungen aus demselben Klub zählen, als wäre ihr TGoR-Unterschied 150 Punkte größer.</td></tr>
-  <tr><td><code>pair_by</code></td><td>"tgor"</td><td>Was „nächster Gegner“ bei der Auslosung bedeutet (siehe 6.3): <code>tgor</code> = aktuelle TGoR, <code>start</code> = Start-TGoR, <code>cross</code> = TGoR jedes Spielers gegen die Start-TGoR des Gegners. Kann zwischen den Runden geändert werden.</td></tr>
+  <tr><td><code>pair_by</code></td><td>"tgor"</td><td>Was „nächster Gegner“ bei der Auslosung bedeutet (siehe 6.3): <code>tgor</code> = aktuelle TGoR, <code>start</code> = Start-TGoR. Kann zwischen den Runden geändert werden.</td></tr>
   <tr><td><code>random_seed</code></td><td>12345</td><td>Startwert für Zufallsentscheidungen (Farben, Wahl des Jokers, Losentscheid am Ende). Derselbe Startwert ergibt immer dasselbe Ergebnis.</td></tr>
   <tr><td colspan="3"><b>[registration]</b></td></tr>
   <tr><td><code>gor_outdated_years</code></td><td>5</td><td>Warnen, wenn das letzte EGD-Turnier eines Spielers länger her ist.</td></tr>
@@ -554,15 +554,6 @@ Joker oder paaren Sie einen Nachzügler von Hand gegen einen Spieler, der noch n
     <li><code>tgor</code> (Standard): <code>|TGoR<sub>A</sub> − TGoR<sub>B</sub>|</code>, die aktuellen Turnierwertungen.</li>
     <li><code>start</code>: <code>|Start<sub>A</sub> − Start<sub>B</sub>|</code>, die Start-TGoR (der GoR, begrenzt durch
     die Obergrenze). Ergebnisse ändern nicht, wer wem nahe ist; nur das Verbot von Wiederholungspaarungen.</li>
-    <li><code>cross</code>: <code>√(((TGoR<sub>A</sub> − Start<sub>B</sub>)² + (TGoR<sub>B</sub> − Start<sub>A</sub>)²) / 2)</code>,
-    die aktuelle TGoR jedes Spielers gegen die Start-TGoR des Gegners. Ohne Regelpunkte sind die Kosten
-    <code>((TGoR<sub>A</sub> − Start<sub>B</sub>)² + (TGoR<sub>B</sub> − Start<sub>A</sub>)²) / 2</code>. In Runde 1 ist das
-    dasselbe wie <code>tgor</code>. Beispiel: A ist bei 2000 gestartet und steht jetzt bei 2100, B ist bei 2100
-    gestartet und steht jetzt bei 2000: Unterschied 0, eine ideale Paarung. Im Ergebnis vergleicht es die Spieler
-    nach dem Mittel aus Start- und aktueller TGoR, und zwei Spieler, die beide gewonnen (oder beide verloren)
-    haben, gelten als weiter entfernt: Der quadrierte Unterschied ist
-    <code>(M<sub>A</sub> − M<sub>B</sub>)² + ((D<sub>A</sub> + D<sub>B</sub>) / 2)²</code> mit M = (Start + TGoR) / 2 und
-    D = TGoR − Start.</li>
   </ul>
   Vorgabe, Farben und Brettreihenfolge richten sich immer nach der aktuellen TGoR. Paarungen, die in diesem Turnier schon gespielt haben (auch
   kampflos), und durch eine Regel verbotene Paarungen sind ausgeschlossen.</li>

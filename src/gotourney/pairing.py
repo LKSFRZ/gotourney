@@ -46,25 +46,16 @@ def handicap_for(cfg: Config, rating_a: float, rating_b: float) -> int:
 def pair_difference(pair_by: str, tgor_a: float, tgor_b: float, start_a: float, start_b: float) -> float:
     """How far apart two players are for the pairing (setting pairing.pair_by).
 
-    ``start`` is the start TGoR: the GoR capped at the top bar.
-    tgor:  |TGoR_A - TGoR_B|                          (current tournament ratings)
-    start: |Start_A - Start_B|
-    cross: sqrt(((TGoR_A - Start_B)^2 + (TGoR_B - Start_A)^2) / 2)
-           each player's current TGoR against the other's start TGoR; in round 1 (TGoR = start)
-           the same as tgor. Equal to sqrt((M_A - M_B)^2 + ((D_A + D_B) / 2)^2) with M = (Start + TGoR) / 2
-           and D = TGoR - Start: the average of start and current rating, plus a penalty when both
-           players moved the same way.
+    tgor:  |TGoR_A - TGoR_B|      (current tournament ratings)
+    start: |Start_A - Start_B|    (start TGoR: the GoR capped at the top bar)
     """
     if pair_by == "start":
         return abs(start_a - start_b)
-    if pair_by == "cross":
-        return math.sqrt(((tgor_a - start_b) ** 2 + (tgor_b - start_a) ** 2) / 2)
     return abs(tgor_a - tgor_b)
 
 
 def pair_cost(difference: float, extra_points: float = 0.0) -> float:
-    """Cost of a pair: (difference + points of the rules that apply) squared. With pair_by = "cross"
-    and no rule points this is ((TGoR_A - Start_B)^2 + (TGoR_B - Start_A)^2) / 2."""
+    """Cost of a pair: (difference + points of the rules that apply) squared."""
     return (difference + extra_points) ** 2
 
 

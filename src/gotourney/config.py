@@ -50,8 +50,7 @@ komi_handicap = 0.5
 [pairing]
 random_seed  = 12345         # colour choice and random tie-breaks
 pair_by      = "tgor"        # what "closest opponent" means: "tgor" = current TGoR difference,
-                             # "start" = difference of the start TGoR (GoR capped at the top bar),
-                             # "cross" = each one's TGoR against the other's start TGoR (see the guide)
+                             # "start" = difference of the start TGoR (GoR capped at the top bar)
 
 # Pairing rules: each rule makes some pairs more expensive (or impossible) for the pairing.
 #   field  = a player column: "Club", "Country", "Rank" or an additional field (e.g. "Age group")
@@ -129,7 +128,7 @@ PRIZE_TYPES = ("place", "wins", "best_in_group", "rating_gain")
 PRIZE_PLACEHOLDERS = ("place", "ordinal", "wins", "games", "group", "n")
 
 RULE_TYPES = ("avoid_same", "prefer_same", "forbid_same", "require_same")
-PAIR_BY = ("tgor", "start", "cross")
+PAIR_BY = ("tgor", "start")
 RULE_BUILTIN_FIELDS = ("Club", "Country", "Rank")
 DEFAULT_CLUB_PENALTY = 150.0
 

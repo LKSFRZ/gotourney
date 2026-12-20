@@ -68,14 +68,18 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
   ~~A "Manual" column~~ became **finalized boards** plus `gotourney start` and latecomers
   paired after the start (2026-11-07). Old files with "Manual" are still read.
 - **Pairing options** (Dec 2026): setting `pairing.pair_by`, per tournament, changeable between
-  rounds. `tgor` (default) = |ΔTGoR|; `start` = difference of the start TGoR; `cross` =
-  √(((TGoR_A − Start_B)² + (TGoR_B − Start_A)²)/2), the user's formula
-  ((TGoR_A − GoR_B)² + (TGoR_B − GoR_A)²)/2 taken as a squared difference, so the rule points are
-  added to the difference before squaring as before. Handicap, colours and board order always
-  follow the current TGoR. ~~Start value = real GoR~~ → **start TGoR, capped at the top bar**
-  (decided after seeing that with the real GoR, `cross` treats players above the bar as "fallers"
-  from round 1 on and partly undoes the bar). Note: `cross` equals pairing by (Start + TGoR)/2
-  plus a penalty when both players moved the same way, so it keeps the leaders apart.
+  rounds: `tgor` (default) = |ΔTGoR|; `start` = difference of the start TGoR. Handicap, colours
+  and board order always follow the current TGoR. ~~Start value = real GoR~~ → **start TGoR,
+  capped at the top bar**.
+- ~~`cross` = ((TGoR_A − Start_B)² + (TGoR_B − Start_A)²)/2~~ (the user's idea: a group winner should
+  meet someone actually stronger). **Dropped** after analysis: it equals pairing by (Start + TGoR)/2
+  plus a penalty when both players moved the same way, so it keeps the leaders apart; with equal
+  players every pair costs the same (arbitrary pairing, 0–3 unbeaten players instead of exactly one);
+  and it pairs a riser with a stronger player who has fallen, a weak test. Simulation
+  (scratch/sim_modes.py): in 3 rounds only a third of its unbeaten players met one stronger
+  opponent; in 5 rounds it behaved like `tgor`. Accepted instead: in short tournaments a group
+  winner under `tgor` may not meet anyone stronger, but the rating limits what that is worth
+  (3/3 against equals at 2000 ends at ~2087, below 2/3 at 2100).
 
 ## Results, standings and the wall list
 
