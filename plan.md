@@ -167,6 +167,21 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
 - Read-only view for a projector and players' phones on the venue network.
 - Helpers entering results on a second device.
 - Accessibility and small laptop screens. Code signing. Intel Mac builds.
+- **Ideas to make the program easier to reach** (2026-12-20, saved for later, nothing decided):
+  - Publish results online, read-only: an export or upload of standings and pairings as a simple
+    web page (club website or a free static host).
+  - Venue view on the local network (see the read-only view above): pairings, standings and the
+    free-play looking list on phones and a projector, without internet.
+  - Import online pre-registrations (form exports, EGD registration lists), completed from the EGD.
+  - A built-in demo tournament ("Try it" on the start page).
+  - An update notice in the start window (off unless wanted: it contacts GitHub).
+  - A check of the web pages for screen readers, keyboard use, contrast and small screens.
+  - More UI languages (the PDFs already have French).
+  - **Public hosting** as the main way to run a tournament was discussed and not recommended:
+    it needs accounts, server storage instead of editable files, GDPR obligations for player data
+    (some players are minors), someone to run the server, and internet at the venue, where the
+    program works offline today. The read-only publishing and the venue view cover most of the
+    benefit.
 - **No McMahon mode** (2026-12-20, user's decision): established free McMahon programs exist, and
   gotourney's point is TGoR.
 - **Free play format** (2026-12-20, wanted as a side tournament at the January 2027 event; last
