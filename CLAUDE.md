@@ -16,8 +16,8 @@ often non-technical, who run the packaged program without supervision.
 
 v0.2.0 hasn't been used at a real tournament yet. The first likely use is on 2027-01-08, with
 the user as TD. Feedback from another organizer is being worked through (Klub wording, country
-and club in the standings and the switch from `.ods` to `.csv` are done). Likely next work:
-pairing options are done (`pairing.pair_by`).
+and club in the standings, the switch from `.ods` to `.csv` and the pairing options
+(`pairing.pair_by`) are done).
 
 ## How to work here
 
