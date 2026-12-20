@@ -290,3 +290,10 @@ def test_the_settings_page_in_free_play(free):
     assert "Settings saved" in page(post(c, app, "/settings", **form))
     cfg = load_config(d)
     assert cfg.free and [(p.type, p.places, p.min_games) for p in cfg.awards.prizes] == [("place", [1], 4)]
+
+
+def test_standings_pdf_in_free_play(free):
+    d = free([2000, 1900, 1800, 1700])
+    save_games(d, games((1, 2, W), (3, 4, B), (1, 3, W), (2, 4, None)), labels(4))
+    out = workflow.make_standings(d)
+    assert out.pdf and out.pdf.exists() and not out.pdf_error

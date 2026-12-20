@@ -200,11 +200,13 @@ def pairing_pdf(t: Tournament, rg: RoundGames, path: Path, tr: Translator | None
     return path
 
 
-def round_cell(t: Tournament, pid: int, r: int, place_of: dict[int, int]) -> str:
-    """'○12+' = white against the player on place 12, won; '●3−(2)' = black with 2 stones, lost."""
-    game = next((h for h in t.history[pid] if h.round == r), None)
+def round_cell(t: Tournament, pid: int, r: int, place_of: dict[int, int], game=None) -> str:
+    """'○12+' = white against the player on place 12, won; '●3−(2)' = black with 2 stones, lost.
+    ``game`` (a PlayedGame) may be given instead of looking up the game of round r."""
+    game = game or next((h for h in t.history[pid] if h.round == r), None)
     if game is None:
         return "–"
+    r = game.round
     stone = WHITE_STONE if game.colour == "w" else BLACK_STONE
     if not game.has_result:
         sign = "?"
@@ -235,25 +237,34 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
     place_of = {pid: i for i, pid in enumerate(order, start=1)}
     ratings = t.ratings[after_round]
 
+    # in free play the columns are each player's games in the order played (the rounds are only internal)
+    games_of = {pid: sorted((h for h in t.history[pid] if h.round <= after_round), key=lambda h: h.round)
+                for pid in order}
+    columns = max((len(g) for g in games_of.values()), default=0) if t.cfg.free else after_round
     header = [tr.t("col_place"), tr.t("col_name"), tr.t("col_rank"), tr.t("col_country"), tr.t("col_club"),
               tr.t("col_tgor")] + \
-        [tr.t("col_round", round=r) for r in range(1, after_round + 1)]
+        [tr.t("col_game", game=i) if t.cfg.free else tr.t("col_round", round=i) for i in range(1, columns + 1)]
     data = [header]
     for pid in order:
         p = t.players[pid]
         change = ratings[pid] - t.start[pid]
+        if t.cfg.free:
+            cells = [round_cell(t, pid, 0, place_of, g) for g in games_of[pid]]
+            cells += [""] * (columns - len(cells))
+        else:
+            cells = [round_cell(t, pid, r, place_of) for r in range(1, after_round + 1)]
         data.append([str(place_of[pid]), p.name, str(p.rank or ""), p.country, p.club,
-                     f"{ratings[pid]:.0f} ({change:+.0f})"]
-                    + [round_cell(t, pid, r, place_of) for r in range(1, after_round + 1)])
+                     f"{ratings[pid]:.0f} ({change:+.0f})"] + cells)
 
     page_w, page_h = A4[1], A4[0]           # landscape
     margin = 12 * mm
     usable = page_w - 2 * margin - 14       # frame padding
     place_w, rank_w, country_w, club_w, tgor_w = 13 * mm, 13 * mm, 13 * mm, 15 * mm, 26 * mm
     fixed = place_w + rank_w + country_w + club_w + tgor_w
-    round_w = min(24 * mm, max(15 * mm, (usable - fixed - 55 * mm) / max(after_round, 1)))
-    name_w = usable - fixed - round_w * after_round
-    widths = [place_w, name_w, rank_w, country_w, club_w, tgor_w] + [round_w] * after_round
+    round_w = min(24 * mm, max(15 * mm, (usable - fixed - 55 * mm) / max(columns, 1)))
+    round_w = min(round_w, (usable - fixed - 40 * mm) / max(columns, 1))     # many columns: narrower, smaller font
+    name_w = usable - fixed - round_w * columns
+    widths = [place_w, name_w, rank_w, country_w, club_w, tgor_w] + [round_w] * columns
 
     body_size = 10.0
     def too_wide(size):
@@ -303,7 +314,7 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
     if dates or t.cfg.tournament.place:
         story.append(Paragraph(_esc("  ·  ".join(x for x in [t.cfg.tournament.place, dates] if x)), sub_style))
     story += [Spacer(1, 4 * mm), table, Spacer(1, 3 * mm),
-              Paragraph(_esc(tr.t("standings_legend")), sub_style)]
+              Paragraph(_esc(tr.t("standings_free_legend" if t.cfg.free else "standings_legend")), sub_style)]
 
     def footer(canvas, doc):
         canvas.saveState()
