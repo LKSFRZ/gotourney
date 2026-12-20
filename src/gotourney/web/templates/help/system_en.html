@@ -148,8 +148,8 @@ new rating        r'  = r + k · con · (S − SE)
 
 <section id="handicap">
   <h2>Handicap and komi</h2>
-  <p>The handicap is <b>one stone per full 100 points</b> of rating difference (always rounded down, at most 9)
-    {% if cfg.handicap.reduction %}, minus {{ cfg.handicap.reduction }}{% endif %}. Players may agree on another handicap
+  <p>The handicap is <b>one stone per full 100 points</b> of rating difference (always rounded down)
+    {% if cfg.handicap.reduction %}, minus {{ cfg.handicap.reduction }}{% endif %}, at most 9. Players may agree on another handicap
     before the game; the handicap that was actually played is used for the rating.</p>
   {% if cfg.handicap.floor is not none %}
   <p><b>Handicap floor:</b> for the handicap, ratings below {{ "%g"|format(cfg.handicap.floor) }}
@@ -226,7 +226,7 @@ new rating        r'  = r + k · con · (S − SE)
   function defaultHandicap() {
     var rw = Number(w.value), rb = Number(b.value);
     if (FLOOR !== null) { rw = Math.max(rw, FLOOR); rb = Math.max(rb, FLOOR); }
-    var stones = Math.min(Math.floor(Math.abs(rw - rb) / 100), 9) - RED;
+    var stones = Math.min(Math.floor(Math.abs(rw - rb) / 100) - RED, 9);
     return Math.max(stones, 0);
   }
   function update() {

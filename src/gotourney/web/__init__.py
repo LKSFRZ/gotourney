@@ -1408,9 +1408,10 @@ def rating_examples(k: float) -> list[dict]:
 def handicap_table(reduction: int, komi_even: float, komi_handicap: float) -> list[dict]:
     from ..pairing import default_handicap
     rows = []
-    for low in range(0, 1000, 100):
+    last = (9 + reduction) * 100                  # from here on: 9 stones
+    for low in range(0, last + 100, 100):
         h = default_handicap(low, reduction)
-        rows.append({"low": low, "high": None if low == 900 else low + 99, "stones": h,
+        rows.append({"low": low, "high": None if low == last else low + 99, "stones": h,
                      "komi": komi_handicap if h > 0 else komi_even})
     return rows
 

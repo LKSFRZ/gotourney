@@ -32,7 +32,8 @@ def full_handicap(diff: float) -> int:
 
 
 def default_handicap(diff: float, reduction: int) -> int:
-    return max(min(full_handicap(diff), MAX_HANDICAP) - reduction, 0)
+    """Full handicap minus the reduction, then capped at 9 (h2: 18 stones of difference -> 16 -> 9)."""
+    return max(min(full_handicap(diff) - reduction, MAX_HANDICAP), 0)
 
 
 def handicap_for(cfg: Config, rating_a: float, rating_b: float) -> int:

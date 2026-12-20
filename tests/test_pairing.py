@@ -15,7 +15,10 @@ def test_full_handicap_always_rounds_down(diff, stones):
 
 def test_default_handicap_reduction_and_cap():
     assert default_handicap(2000, 0) == 9
-    assert default_handicap(2000, 2) == 7
+    assert default_handicap(2000, 2) == 9     # reduce first (20 - 2 = 18), then cap at 9
+    assert default_handicap(1800, 2) == 9
+    assert default_handicap(900, 2) == 7
+    assert default_handicap(1000, 2) == 8
     assert default_handicap(251, 1) == 1      # stays a handicap-1 game
     assert default_handicap(199, 1) == 0
     assert default_handicap(40, 3) == 0

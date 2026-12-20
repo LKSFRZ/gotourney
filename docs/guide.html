@@ -608,8 +608,9 @@ points = 150
 <ul>
   <li>One stone per <b>full</b> 100 points: the difference is divided by 100 and always rounded
   <b>down</b> (99 → 0, 150 → 1, 199 → 1, 200 → 2).</li>
-  <li>With a reduction N, the handicap is <code>min(full, 9) − N</code>, but never below 0. In an h2
-  tournament the default handicap is therefore at most 7. A result of 1 after the reduction is a handicap-1
+  <li>With a reduction N, the handicap is <code>min(full − N, 9)</code>, but never below 0: the reduction is
+  subtracted first, then the result is capped at 9. In an h2 tournament, 18 stones of difference therefore give
+  9 stones (18 − 2 = 16, capped at 9), and 9 stones of difference give 7. A result of 1 after the reduction is a handicap-1
   game, not an even game.</li>
   <li><b>Handicap floor</b> (<code>floor</code>, default 20k = 100): before the difference is taken, ratings below
   the floor are raised to it. A 25k (−400) against a 20k (100) plays even instead of with 5 stones; a 25k against a

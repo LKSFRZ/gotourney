@@ -634,8 +634,9 @@ points = 150
 <ul>
   <li>Ein Stein pro <b>vollen</b> 100 Punkten: Der Unterschied wird durch 100 geteilt und immer
   <b>abgerundet</b> (99 → 0, 150 → 1, 199 → 1, 200 → 2).</li>
-  <li>Mit einer Reduzierung N ist die Vorgabe <code>min(voll, 9) − N</code>, aber nie unter 0. In einem
-  h2-Turnier ist die Standardvorgabe also höchstens 7. Bleibt nach der Reduzierung 1 übrig, ist das eine
+  <li>Mit einer Reduzierung N ist die Vorgabe <code>min(voll − N, 9)</code>, aber nie unter 0: Erst wird die
+  Reduzierung abgezogen, dann auf 9 begrenzt. In einem h2-Turnier ergeben 18 Steine Unterschied also 9 Steine
+  (18 − 2 = 16, begrenzt auf 9), 9 Steine Unterschied ergeben 7. Bleibt nach der Reduzierung 1 übrig, ist das eine
   Partie mit Vorgabe 1, keine Partie ohne Vorgabe.</li>
   <li><b>Vorgabe-Untergrenze</b> (<code>floor</code>, Standard 20k = 100): Bevor der Unterschied gebildet wird, werden
   Wertungen unter der Untergrenze auf sie angehoben. Ein 25k (−400) spielt gegen einen 20k (100) ohne Vorgabe statt mit

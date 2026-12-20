@@ -151,8 +151,8 @@ neue Wertung         r'  = r + k · con · (S − SE)
 
 <section id="handicap">
   <h2>Vorgabe und Komi</h2>
-  <p>Die Vorgabe beträgt <b>einen Stein pro vollen 100 Punkten</b> Wertungsunterschied (immer abgerundet, höchstens 9)
-    {% if cfg.handicap.reduction %}, minus {{ cfg.handicap.reduction }}{% endif %}. Die Spieler dürfen vor der Partie eine
+  <p>Die Vorgabe beträgt <b>einen Stein pro vollen 100 Punkten</b> Wertungsunterschied (immer abgerundet)
+    {% if cfg.handicap.reduction %}, minus {{ cfg.handicap.reduction }}{% endif %}, höchstens 9. Die Spieler dürfen vor der Partie eine
     andere Vorgabe vereinbaren; gewertet wird die Vorgabe, mit der tatsächlich gespielt wurde.</p>
   {% if cfg.handicap.floor is not none %}
   <p><b>Vorgabe-Untergrenze:</b> Für die Vorgabe zählen Wertungen unter {{ "%g"|format(cfg.handicap.floor) }}
@@ -229,7 +229,7 @@ neue Wertung         r'  = r + k · con · (S − SE)
   function defaultHandicap() {
     var rw = Number(w.value), rb = Number(b.value);
     if (FLOOR !== null) { rw = Math.max(rw, FLOOR); rb = Math.max(rb, FLOOR); }
-    var stones = Math.min(Math.floor(Math.abs(rw - rb) / 100), 9) - RED;
+    var stones = Math.min(Math.floor(Math.abs(rw - rb) / 100) - RED, 9);
     return Math.max(stones, 0);
   }
   function update() {

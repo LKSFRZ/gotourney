@@ -46,8 +46,12 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
 - Two komi settings, one for even games and one for handicap games (Q7, Q25). Handicap 1
   means the weaker player takes black with no stones and komi 0.5 (Q26). With "full minus N",
   a result of 1 stone stays a handicap-1 game (Q27).
-- `.h9` header `HA[h<reduction>]`: the implicit handicap never exceeds 9 − reduction, and a
+- `.h9` header `HA[h<reduction>]`: ~~the implicit handicap never exceeds 9 − reduction~~, and a
   per-game handicap overrides it (Q41).
+- **Reduce first, then cap** (2026-12-20, user's decision after a test tournament where a 24k got only
+  7 stones against a 2k in an h2 tournament): the default handicap is `min(full − reduction, 9)`, so
+  large differences still get 9 stones. Supersedes the Q41 rule "never exceeds 9 − reduction". The
+  `.h9` writes every game's handicap explicitly, so the header only describes the setting.
 
 ## Pairing
 

@@ -97,7 +97,7 @@ on every push. A `v*` tag also creates a GitHub release. The version is in both
 - TGoR is kept at full precision and rounded only for display. All games of a round are rated
   from the TGoR values before the round. Forfeits count as not played, but they still block
   rematches.
-- Handicap is `floor(|ΔTGoR| / 100)`, capped at 9, minus `reduction`, using the handicap floor
+- Handicap is `floor(|ΔTGoR| / 100)` minus `reduction`, then capped at 9, using the handicap floor
   (default 20k). A handicap entered per game in the round file always wins.
 - The web texts must never send the user to the command line or to file columns
   (`test_web.py` enforces this). Browser-only directors must be able to do everything.
