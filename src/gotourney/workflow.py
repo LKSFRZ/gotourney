@@ -1151,9 +1151,19 @@ def set_looking(directory: Path, pid: int, looking: bool = True) -> FreeState:
     return free_state(directory)
 
 
-def start_free_game(directory: Path, a: int, b: int):
-    """Start a game between two players: handicap, komi and colours from their current TGoR.
-    Both leave the looking list. Returns the new freeplay.FreeGame."""
+def _set_free_handicap(cfg, game: Game, handicap: int, ratings: dict[int, float]) -> None:
+    """Handicap agreed by the players, with the matching komi; with stones the weaker player takes black."""
+    if not 0 <= handicap <= 9:
+        raise Problem("invalid", "the handicap must be between 0 and 9")
+    game.handicap = handicap
+    game.komi = cfg.handicap.komi_handicap if handicap > 0 else cfg.handicap.komi_even
+    if handicap > 0 and ratings[game.white] < ratings[game.black]:
+        game.white, game.black = game.black, game.white
+
+
+def start_free_game(directory: Path, a: int, b: int, handicap: int | None = None):
+    """Start a game between two players: handicap, komi and colours from their current TGoR, or the
+    handicap the players agreed on. Both leave the looking list. Returns the new freeplay.FreeGame."""
     from .freeplay import FreeGame, looking_file, now_text, save_looking
     from .pairing import rng_for, setup_game
     s = free_state(directory)
@@ -1168,6 +1178,8 @@ def start_free_game(directory: Path, a: int, b: int):
     number = max((fg.number for fg in s.games), default=0) + 1
     last = max((h.round for pid in (a, b) for h in t.history[pid]), default=0)
     game = setup_game(t, last + 1, a, b, s.ratings, rng_for(t.cfg, number, "free-colours"), finalized=True)
+    if handicap is not None:
+        _set_free_handicap(t.cfg, game, handicap, s.ratings)
     game.board = number
     fg = FreeGame(number, now_text(), game)
     _save_free_games(directory, t, s.games + [fg])
@@ -1190,6 +1202,25 @@ def set_free_result(directory: Path, number: int, value: str):
     name = RESULT_VALUES[value]
     fg.game.result = Result[name] if name else None
     _save_free_games(directory, s.tournament, s.games)
+    return fg
+
+
+def update_free_game(directory: Path, number: int, *, handicap: int | None = None, swap: bool = False):
+    """Change the handicap (and komi) or swap the colours of a game that has no result yet."""
+    from .freeplay import round_numbers
+    s = free_state(directory)
+    fg = next((g for g in s.games if g.number == number), None)
+    if fg is None:
+        raise Problem("no_game", f"there is no game {number}", {"game": number})
+    if fg.game.result is not None:
+        raise Problem("game_has_result", f"game {number} has a result; clear the result first", {"game": number})
+    t = s.tournament
+    if swap:
+        fg.game.white, fg.game.black = fg.game.black, fg.game.white
+    if handicap is not None:
+        r = round_numbers(s.games)[number]
+        _set_free_handicap(t.cfg, fg.game, handicap, t.ratings[r - 1] if r - 1 < len(t.ratings) else s.ratings)
+    _save_free_games(directory, t, s.games)
     return fg
 
 

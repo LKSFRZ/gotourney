@@ -34,13 +34,29 @@
   </form>
 {%- endmacro %}
 
+{% macro game_settings(g) -%}
+  {% if g.result %}
+    <span class="muted small">{{ t("fp_hcp_komi", handicap=g.handicap, komi=g.komi) }}</span>
+  {% else %}
+  <form method="post" action="{{ url_for('free_game_change') }}" class="game-settings">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="game" value="{{ g.number }}">
+    <label class="small">{{ t("fp_handicap_label") }}
+      <select name="handicap" onchange="this.form.submit()">
+        {% for h in range(10) %}<option value="{{ h }}" {% if h == g.handicap %}selected{% endif %}>{{ h }}</option>{% endfor %}
+      </select></label>
+    <span class="muted small">{{ t("fp_komi", komi=g.komi) }}</span>
+    <button type="submit" name="swap" value="1" class="small" title="{{ t('fp_swap') }}">{{ t("fp_swap") }}</button>
+  </form>
+  {% endif %}
+{%- endmacro %}
+
 {% macro game_cells(g) -%}
   <td class="board-no">{{ g.number }}</td>
   <td class="muted small">{{ g.started }}</td>
   <td class="player white {{ 'winner' if g.result in ('white', 'white_forfeit') }}"><span class="stone" aria-hidden="true">&#x26AA;&#xFE0F;</span> {{ g.white }}</td>
   <td class="result">{{ result_form(g) }}</td>
   <td class="player black {{ 'winner' if g.result in ('black', 'black_forfeit') }}"><span class="stone" aria-hidden="true">&#x26AB;&#xFE0F;</span> {{ g.black }}</td>
-  <td class="muted small">{{ t("fp_hcp_komi", handicap=g.handicap, komi=g.komi) }}</td>
+  <td>{{ game_settings(g) }}</td>
 {%- endmacro %}
 
 {% block content %}
@@ -102,6 +118,11 @@
       <input type="hidden" name="a"><input type="hidden" name="b">
       <label>{{ t("fp_player") }} 1 <input list="player-list" data-player="a" autocomplete="off"></label>
       <label>{{ t("fp_player") }} 2 <input list="player-list" data-player="b" autocomplete="off"></label>
+      <label>{{ t("fp_handicap_label") }}
+        <select name="handicap">
+          <option value="">{{ t("fp_handicap_auto") }}</option>
+          {% for h in range(10) %}<option value="{{ h }}">{{ h }}</option>{% endfor %}
+        </select></label>
       <p class="note" id="rematch-note" hidden>{{ t("fp_rematch_note") }}</p>
       <button type="submit" class="primary">{{ t("fp_start") }}</button>
     </form>

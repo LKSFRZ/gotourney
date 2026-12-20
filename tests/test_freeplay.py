@@ -297,3 +297,26 @@ def test_standings_pdf_in_free_play(free):
     save_games(d, games((1, 2, W), (3, 4, B), (1, 3, W), (2, 4, None)), labels(4))
     out = workflow.make_standings(d)
     assert out.pdf and out.pdf.exists() and not out.pdf_error
+
+
+def test_the_players_may_agree_on_another_handicap(free):
+    from tests.test_web import page, post
+    d = free([2300, 1950, 1800, 1700])
+    fg = workflow.start_free_game(d, 3, 1, handicap=0)          # agreed: even game instead of 5 stones
+    assert (fg.game.handicap, fg.game.komi) == (0, 6.5)
+    fg = workflow.update_free_game(d, 1, handicap=2)             # changed while running: weaker takes black
+    assert (fg.game.white, fg.game.black, fg.game.handicap, fg.game.komi) == (1, 3, 2, 0.5)
+    fg = workflow.update_free_game(d, 1, swap=True)
+    assert (fg.game.white, fg.game.black) == (3, 1)
+    app, c = _web(d)
+    html = page(c.get("/free"))
+    assert 'action="/free/game"' in html and "automatic (from TGoR)" in html
+    html = page(post(c, app, "/free/game", game="1", handicap="4"))
+    assert "Game 1: handicap 4, komi 0.5." in _messages(html)
+    html = page(post(c, app, "/free/start", a="2", b="4", handicap="1"))
+    assert any(m.startswith("Game 2 started") and "handicap 1," in m for m in _messages(html))
+    workflow.set_free_result(d, 1, "white")
+    with pytest.raises(workflow.Problem) as e:
+        workflow.update_free_game(d, 1, handicap=0)
+    assert e.value.code == "game_has_result"
+    assert workflow.free_state(d).games[0].game.handicap == 4

@@ -612,7 +612,8 @@ def create_app(directory: Path | None = None) -> Flask:
         try:
             st = workflow.free_state(d)
             rematch = frozenset((a, b)) in st.tournament.played_pairs()
-            fg = workflow.start_free_game(d, a, b)
+            chosen = request.form.get("handicap", "")
+            fg = workflow.start_free_game(d, a, b, int(chosen) if chosen.isdigit() else None)
         except workflow.Problem as e:
             free_problem(e)
             return redirect(url_for("free_page"))
@@ -635,6 +636,21 @@ def create_app(directory: Path | None = None) -> Flask:
         except workflow.Problem as e:
             free_problem(e)
         return redirect(url_for("free_page"))
+
+    @app.post("/free/game")
+    def free_game_change():
+        d = tdir()
+        if d is None:
+            abort(404)
+        number = request.form.get("game", type=int)
+        chosen = request.form.get("handicap", "")
+        try:
+            fg = workflow.update_free_game(d, number, handicap=int(chosen) if chosen.isdigit() else None,
+                                           swap=request.form.get("swap") == "1")
+            say("success", "fp_game_changed", game=number, handicap=fg.game.handicap, komi=f"{fg.game.komi:g}")
+        except workflow.Problem as e:
+            free_problem(e)
+        return redirect(url_for("free_page") + f"#game-{number}")
 
     @app.post("/free/delete")
     def free_delete():
