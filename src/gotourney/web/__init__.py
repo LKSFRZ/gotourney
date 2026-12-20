@@ -986,7 +986,7 @@ def standings_preview(t) -> list[dict]:
     for place, pid in enumerate(order, start=1):
         p = t.players[pid]
         games = sum(1 for h in t.history[pid] if h.counts_as_played)
-        rows.append({"place": place, "name": p.name, "rank": str(p.rank or ""), "club": p.club,
+        rows.append({"place": place, "name": p.name, "rank": str(p.rank or ""), "country": p.country, "club": p.club,
                      "tgor": round(ratings[pid]), "change": round(ratings[pid] - t.start[pid]),
                      "wins": t.wins(pid), "games": games})
     return rows

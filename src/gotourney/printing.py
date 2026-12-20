@@ -235,23 +235,25 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
     place_of = {pid: i for i, pid in enumerate(order, start=1)}
     ratings = t.ratings[after_round]
 
-    header = [tr.t("col_place"), tr.t("col_name"), tr.t("col_rank"), tr.t("col_tgor")] + \
+    header = [tr.t("col_place"), tr.t("col_name"), tr.t("col_rank"), tr.t("col_country"), tr.t("col_club"),
+              tr.t("col_tgor")] + \
         [tr.t("col_round", round=r) for r in range(1, after_round + 1)]
     data = [header]
     for pid in order:
         p = t.players[pid]
         change = ratings[pid] - t.start[pid]
-        data.append([str(place_of[pid]), p.name, str(p.rank or ""),
+        data.append([str(place_of[pid]), p.name, str(p.rank or ""), p.country, p.club,
                      f"{ratings[pid]:.0f} ({change:+.0f})"]
                     + [round_cell(t, pid, r, place_of) for r in range(1, after_round + 1)])
 
     page_w, page_h = A4[1], A4[0]           # landscape
     margin = 12 * mm
     usable = page_w - 2 * margin - 14       # frame padding
-    place_w, rank_w, tgor_w = 13 * mm, 13 * mm, 26 * mm
-    round_w = min(24 * mm, max(15 * mm, (usable - place_w - rank_w - tgor_w - 60 * mm) / max(after_round, 1)))
-    name_w = usable - place_w - rank_w - tgor_w - round_w * after_round
-    widths = [place_w, name_w, rank_w, tgor_w] + [round_w] * after_round
+    place_w, rank_w, country_w, club_w, tgor_w = 13 * mm, 13 * mm, 13 * mm, 15 * mm, 26 * mm
+    fixed = place_w + rank_w + country_w + club_w + tgor_w
+    round_w = min(24 * mm, max(15 * mm, (usable - fixed - 55 * mm) / max(after_round, 1)))
+    name_w = usable - fixed - round_w * after_round
+    widths = [place_w, name_w, rank_w, country_w, club_w, tgor_w] + [round_w] * after_round
 
     body_size = 10.0
     def too_wide(size):
@@ -268,9 +270,9 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
         ("FONT", (0, 1), (-1, -1), regular, body_size),
         ("FONT", (0, 1), (0, -1), bold, body_size),
         ("ALIGN", (0, 0), (0, -1), "CENTER"),
-        ("ALIGN", (2, 0), (2, -1), "CENTER"),
-        ("ALIGN", (3, 0), (3, -1), "RIGHT"),
-        ("ALIGN", (4, 0), (-1, -1), "CENTER"),
+        ("ALIGN", (2, 0), (4, -1), "CENTER"),
+        ("ALIGN", (5, 0), (5, -1), "RIGHT"),
+        ("ALIGN", (6, 0), (-1, -1), "CENTER"),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#dde5ee")),
         ("LINEBELOW", (0, 0), (-1, 0), 1.0, colors.HexColor("#1f4e79")),

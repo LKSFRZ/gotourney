@@ -21,7 +21,7 @@ def play(d, r, games):
 
 @pytest.fixture
 def played(make_tournament):
-    d = make_tournament([(2000,), (1900,), (1500,), (1400,), (1000, None, None, [1])], rounds=2)
+    d = make_tournament([(2000, "HH"), (1900,), (1500,), (1400,), (1000, None, None, [1])], rounds=2)
     play(d, 1, [Game(1, 1, 2, 1, 0.5, Result.WHITE_WINS), Game(2, 3, 4, 0, 6.5, Result.JIGO)])
     play(d, 2, [Game(1, 1, 3, 5, 0.5, Result.BLACK_WINS_FORFEIT), Game(2, 2, 4, 0, 6.5, None)])
     return d
@@ -50,6 +50,7 @@ def test_standings_pdf(played):
     assert "Standings after round 1" in text
     assert "TGoR" in text and "R1" in text and "R2" not in text
     assert "(+" in text and "(-" in text                 # TGoR change since the start
+    assert "Country" in text and "Club" in text and "HH" in text      # helps to spot registration mistakes
     assert "Fee paid" not in text and "Age group" not in text
 
 
