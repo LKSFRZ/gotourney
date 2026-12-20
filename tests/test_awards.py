@@ -130,3 +130,18 @@ count = 2
     assert awards[0].title == "Best performance" and awards[0].performance == pytest.approx(perf[best[0]])
     r = runner.invoke(app, ["awards", "-d", str(finished)])
     assert r.exit_code == 0, r.output
+
+
+def test_slides_use_a_decimal_point_in_every_language(finished):
+    import shutil
+    import subprocess
+    set_awards(finished, '[awards]\ntitle_slide = false\n\n[[awards.prizes]]\ntype = "performance"\n')
+    toml = finished / "tournament.toml"
+    toml.write_text(toml.read_text(encoding="utf-8").replace('language = "en"', 'language = "de"'), encoding="utf-8")
+    assert runner.invoke(app, ["awards", "-d", str(finished)]).exit_code == 0
+    if not shutil.which("pdftotext"):
+        pytest.skip("pdftotext not installed")
+    text = subprocess.run(["pdftotext", "-enc", "UTF-8", str(finished / "awards.pdf"), "-"],
+                          capture_output=True, text=True, encoding="utf-8").stdout
+    assert "Leistung +0." in text or "Leistung -0." in text or "Leistung +1." in text
+    assert "Leistung +0," not in text and "Leistung -0," not in text

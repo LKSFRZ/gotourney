@@ -247,9 +247,7 @@ def _award_slide(c, t: Tournament, tr: Translator, a: Award, number: int, total:
              tr.t("award_games", wins=format_wins(a.wins), games=a.games),
              tr.t("award_tgor", tgor=f"{t.final_ratings()[a.player]:.0f}", change=f"{a.gain:+.0f}")]
     if a.prize_type == "performance":
-        value = f"{a.performance:+.2f}"
-        stats.append(tr.t("award_performance",
-                          performance=value.replace(".", ",") if tr.language in ("de", "fr") else value))
+        stats.append(tr.t("award_performance", performance=f"{a.performance:+.2f}"))
     if a.group:
         stats.insert(0, a.group)
     c.setFillColor(TEXT_MUTED)
