@@ -18,7 +18,9 @@ v1.0.0 hasn't been used at a real tournament yet. The first likely use is on 202
 the user as TD. Feedback from another organizer is being worked through (Klub wording, country
 and club in the standings, the switch from `.ods` to `.csv` and the pairing options
 (`pairing.pair_by`, without the dropped `cross` mode) are done). Added since: the performance
-metric (wins minus expected wins from the real GoR) and decimal points in all PDFs.
+metric (wins minus expected wins from the real GoR), decimal points in all PDFs, and the players
+page as one editable, sortable table (EGD search and "Add player" add new lines; one save button).
+v1.0.0 is the first major release.
 
 ## How to work here
 
@@ -36,7 +38,7 @@ metric (wins minus expected wins from the real GoR) and decimal points in all PD
 ## Commands
 
 ```sh
-.venv/bin/pytest -q                       # ~335 tests, ~20 s; must stay green on Linux, Windows, macOS
+.venv/bin/pytest -q                       # ~360 tests, ~20 s; must stay green on Linux, Windows, macOS
 .venv/bin/gotourney --help                # command line (src/gotourney/cli.py, typer)
 .venv/bin/gotourney web -d <folder>       # web interface on 127.0.0.1:8765
 .venv/bin/python packaging/build.py       # PyInstaller program -> dist/ (only for this OS)

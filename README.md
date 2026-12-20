@@ -9,8 +9,9 @@ the highest final TGoR.
 The tools read and write simple table files (`.csv`, opened by a double-click in LibreOffice or Excel),
 so every step can be checked and edited by hand. Features:
 
-- **Registration** with a window that autocompletes from the EGD player list (works offline). You can
-  record extra data per player, as free text or with dropdowns.
+- **Registration** in one editable table of all players: an EGD search that autocompletes from the EGD player
+  list (works offline) adds new lines, every field can be changed in place, any column can be sorted, and one
+  button saves everything. You can record extra data per player, as free text or with dropdowns.
 - **Pairing**, with boards you fix yourself ("finalized"), latecomers paired after the round has started, jokers for odd rounds and configurable pairing rules (avoid
   same club, children preferably against children, …). The closest opponent can be chosen by current TGoR
   (default) or by start TGoR. Each round also gets two printable pairing
