@@ -12,12 +12,15 @@ so every step can be checked and edited by hand. Features:
 - **Registration** with a window that autocompletes from the EGD player list (works offline). You can
   record extra data per player, as free text or with dropdowns.
 - **Pairing**, with boards you fix yourself ("finalized"), latecomers paired after the round has started, jokers for odd rounds and configurable pairing rules (avoid
-  same club, children preferably against children, …). Each round also gets two printable pairing
+  same club, children preferably against children, …). The closest opponent can be chosen by current TGoR
+  (default) or by start TGoR. Each round also gets two printable pairing
   PDFs: one by board, one with all players sorted by surname.
 - **Results** are entered as `x` marks in the round file. Standings are written as `.csv` and as a
-  printable cross table PDF.
+  printable cross table PDF. The `.csv` and the standings page also show each player's **performance**: wins minus expected wins,
+  with the expectation from both players' real GoR and the handicap played.
 - **Wall list** and the **EGD result file** (`.h9`).
-- **Award ceremony** slides (PDF), with configurable prizes. Club codes are shown as full club names,
+- **Award ceremony** slides (PDF), with configurable prizes (places, wins, best in a group, biggest TGoR
+  gain, best performance). Club codes are shown as full club names,
   using the built-in `src/gotourney/data/clubs.csv` (from the
   [EGD club name list](https://info.go361.eu/wiki/EGD-Clubnamen) of the Karlsruher Go-Turnierhandbuch).
   A `clubs.csv` in the tournament folder can add or override clubs.
@@ -199,7 +202,7 @@ shows them under *Help*.
 
 PyInstaller builds only for the system it runs on. The GitHub Actions workflow
 `.github/workflows/build.yml` runs the tests and builds all three programs on every push; for a tag
-like `v0.3.0` it also creates a release with the three archives. The program itself is
+like `v1.0.0` it also creates a release with the three archives. The program itself is
 `gotourney-app` (`src/gotourney/app.py`): without arguments it starts the web interface with its
 small window; with arguments it works like the `gotourney` command.
 

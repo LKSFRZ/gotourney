@@ -50,9 +50,9 @@
 <div class="cover">
   <h1>gotourney</h1>
   <div class="subtitle">Tournament Director's Guide – running a TGoR Go tournament with the command line tools<br>
-  Version 0.2 · November 2026</div>
+  Version 1.0 · December 2026</div>
   <p>This guide describes the whole tournament, from registration to the EGD upload. All features
-  described here are available in version 0.2.</p>
+  described here are available in version 1.0.</p>
 </div>
 
 <div class="toc">
@@ -791,7 +791,8 @@ system.</p>
   need, <b>save in the CSV format</b> (answer “keep the current format” when asked) and <b>close the file</b>.</li>
   <li>The tools write the files with <code>;</code> between the columns, as UTF-8, and with a decimal point
   (<code>6.5</code>). They read what Excel or LibreOffice saves: <code>;</code>,
-  <code>,</code> or tab between the columns, UTF-8 or Windows encoding, <code>6,5</code> or <code>6.5</code>.</li>
+  <code>,</code> or tab between the columns, UTF-8 or Windows encoding, <code>6,5</code> or <code>6.5</code>.
+  The PDFs also use a decimal point, in every language.</li>
   <li>Keep the header row. You may add your own columns (they are ignored) or reorder columns. CSV files
   keep no formatting (column widths, bold text).</li>
   <li><b>Close the file before running a command that writes it.</b> The tools refuse to write a file that
