@@ -50,9 +50,9 @@
 <div class="cover">
   <h1>gotourney</h1>
   <div class="subtitle">Anleitung für die Turnierleitung – ein TGoR-Goturnier mit den Kommandozeilen-Werkzeugen ausrichten<br>
-  Version 1.0 · Dezember 2026</div>
+  Version 1.1 · Dezember 2026</div>
   <p>Diese Anleitung beschreibt das ganze Turnier, von der Anmeldung bis zum Upload in die EGD. Alle hier
-  beschriebenen Funktionen sind in Version 1.0 verfügbar.</p>
+  beschriebenen Funktionen sind in Version 1.1 verfügbar.</p>
 </div>
 
 <div class="toc">
@@ -424,9 +424,14 @@ ist, stehen die Start-GoRs fest.</p>
 <pre>gotourney players complete              # live aus der EGD
 gotourney players complete --offline    # nur aus der heruntergeladenen Spielerliste</pre>
 <p>Zeilen, die ohne ID in <code>players.csv</code> eingetragen wurden – etwa nur eine EGD-PIN oder nur ein Name –,
-werden vervollständigt: Zeilen mit PIN oder mit einem Namen, der genau zu einem EGD-Spieler passt, bekommen die
-EGD-Daten (Name in EGD-Schreibweise, Land, Klub, Rang, GoR, letztes Turnier). Passen mehrere EGD-Spieler, zeigt
-der Befehl sie an und Sie wählen. Nur leere Zellen werden gefüllt. Leere Rundenzellen bedeuten in solchen Zeilen
+werden vervollständigt: Zeilen mit einer PIN, die in der EGD steht, bekommen die EGD-Daten (Name in
+EGD-Schreibweise, Land, Klub, Rang, GoR, letztes Turnier). Bei einem Namen zeigt der Befehl die EGD-Spieler mit
+ähnlichem Namen und Sie wählen; nichts wird ohne Nachfrage übernommen. Ein einzelner EGD-Spieler mit genau diesem
+Nach- und Vornamen ist als Antwort vorgeschlagen (Enter), außer das Eingetragene (Land, Klub oder ein Rang, der mehr
+als drei Stufen abweicht) passt nicht zu ihm. Ein Name ohne ähnlichen EGD-Spieler oder eine PIN, die nicht in der EGD
+steht, kann ein Tippfehler sein: Die Zeile gilt erst als „nicht in der EGD“, wenn Sie das mit <code>0</code>
+bestätigen (dann braucht sie einen Rang). Mit <code>--yes</code> wird nichts gefragt: Nur einzelne genaue Treffer
+werden übernommen, alle anderen Zeilen, die eine Entscheidung brauchen, bleiben. Nur leere Zellen werden gefüllt. Leere Rundenzellen bedeuten in solchen Zeilen
 „spielt mit“; <code>-</code> heißt: diese Runde nicht. Zeilen ohne ID sind trotzdem Spieler: Sie bekommen die
 nächsten freien IDs (spätestens beim Auslosen der nächsten Runde in die Datei geschrieben) und werden wie alle
 anderen ausgelost – nur ein Spieler ohne Rang und GoR kann nicht ausgelost werden, und <code>pair</code> sagt, um

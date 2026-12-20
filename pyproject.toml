@@ -1,6 +1,6 @@
 [project]
 name = "gotourney"
-version = "1.0.0"
+version = "1.1.0"
 description = "Run Go tournaments in the TGoR format: web interface and command line"
 readme = "README.md"
 license = "MIT"

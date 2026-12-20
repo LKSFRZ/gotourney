@@ -172,9 +172,13 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
   <p>Such players appear in the player list at once (marked <i>from players.csv</i>) and are paired like everyone
     else; their IDs are written to the file with the next change, at the latest when the next round is paired.</p>
   <ul>
-    <li><b>The EGD knows them</b> (a PIN, or a name that matches exactly one EGD player, or several to choose from): the box
-      <i>Can be completed from the EGD</i> shows what will be filled in – name in EGD spelling, country, club, rank, GoR,
-      EGD PIN. <span class="btnlike">Complete players</span> does it; values you typed are kept.</li>
+    <li>The box <i>Players typed into players.csv: please check</i> at the top of the page shows each such row.
+      <b>A PIN the EGD knows</b>: shows the EGD player whose data will be filled in – name in EGD spelling, country, club,
+      rank, GoR. <b>A name</b>: choose the EGD player from the list of similar names; nothing is taken without you
+      seeing it. A single EGD player with exactly this name is preselected, unless what you typed (country, club, or a
+      rank far from the EGD rank) disagrees. <b>A name or PIN the EGD does not know</b> may be a typo: correct it in
+      <code>players.csv</code>, or choose <i>not in the EGD</i> to confirm it (it then needs a rank).
+      <span class="btnlike">Complete players</span> does it for all rows; values you typed are kept.</li>
     <li><b>Anything else</b> (e.g. a missing rank): type it into the player's row in the table and click
       <span class="btnlike">Save changes</span>.</li>
     <li><b>Rank missing:</b> such players are marked in the list and on the Overview. Without a rank (or GoR) they cannot

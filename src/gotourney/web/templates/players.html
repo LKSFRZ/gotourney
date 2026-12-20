@@ -26,11 +26,14 @@
               <strong>{{ rp.egd.name }}</strong>
               <span class="muted small">{{ rp.egd.country }} {{ rp.egd.club }} · {{ rp.egd.grade }} · GoR {{ rp.egd.gor }} · PIN {{ rp.egd.pin }}</span>
             {% elif rp.action == "choose" %}
-              {{ t("pc_choose") }}<br>
+              {% if rp.message == "confirm" %}{{ t("pc_confirm") }}
+              {% elif rp.message == "no_match" %}<span class="warn-text">{{ t("pc_no_match") }}</span>
+              {% elif rp.message == "pin_unknown" %}<span class="warn-text">{{ t("pc_pin_unknown", pin=rp.player.pin) }}</span>
+              {% else %}{{ t("pc_choose") }}{% endif %}<br>
               <select name="choice_{{ rp.line }}">
                 <option value="">{{ t("pc_choose_pick") }}</option>
                 {% for c in rp.candidates %}
-                  <option value="{{ c.pin }}">{{ c.name }} · {{ c.country }} {{ c.club }} · {{ c.grade }} · GoR {{ c.gor }}{% if c.last_appearance %} · {{ c.last_appearance }}{% endif %}</option>
+                  <option value="{{ c.pin }}" {% if c.pin == rp.preselect %}selected{% endif %}>{{ c.name }} · {{ c.country }} {{ c.club }} · {{ c.grade }} · GoR {{ c.gor }}{% if c.last_appearance %} · {{ c.last_appearance }}{% endif %}</option>
                 {% endfor %}
                 {% if rp.player.rank or rp.player.gor is not none %}<option value="{{ not_in_egd }}">{{ t("pc_not_in_egd") }}</option>{% endif %}
               </select>

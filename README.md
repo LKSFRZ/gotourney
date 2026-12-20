@@ -166,8 +166,9 @@ A local web page (only reachable from your own computer) that guides you through
 tournament, in English or German:
 
 - **Overview** with the current phase and a button for the next step.
-- **Players**: EGD search with autocomplete, registration form with rounds, joker and extra fields,
-  player list with editing (`gotourney gui` opens this page directly).
+- **Players**: one editable, sortable table of all players, an EGD search with autocomplete and
+  "Add player" for new lines, one save button; players typed into `players.csv` are completed from
+  the EGD after you check them (`gotourney gui` opens this page directly).
 - **Rounds**: pair, change the pairing before the start (fix boards, swap colours, set handicap,
   pair two players by hand, confirm players typed by name), start the round, pair latecomers, and
   **enter results by clicking**.

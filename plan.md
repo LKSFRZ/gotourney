@@ -142,6 +142,14 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
   2026-11-08 under the MIT license.
 - The Tk registration window (`gotourney gui --classic`) is kept for now and may be revised
   (Dec 2026).
+- **Players typed into players.csv by hand are never matched silently** (2026-12-20, user's
+  request). Before, a name with first name that matched exactly one EGD player was taken as that
+  player, and a name with a rank that the EGD search did not find at all was registered as "not
+  in the EGD" - a namesake or a misspelling could slip through. Now every name row needs the
+  director's choice: a single exact match is preselected (web) or the default answer (CLI), but
+  not when the typed country, club or rank (more than 3 grades apart) disagrees. A name with no
+  similar EGD player, or a PIN not in the EGD, needs "not in the EGD" confirmed. A PIN in the EGD
+  is still taken directly. `players complete --yes` takes only the single exact matches.
 
 ## Later / optional
 

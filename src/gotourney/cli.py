@@ -334,13 +334,14 @@ def egd_search(
 def players_complete(
     directory: Path = typer.Option(Path("."), "--dir", "-d", help=DIR_HELP),
     offline: bool = typer.Option(False, "--offline", help="Use only the cached EGD player list."),
-    yes: bool = typer.Option(False, "--yes", "-y", help="Do not ask; rows with several possible players are left."),
+    yes: bool = typer.Option(False, "--yes", "-y", help="Do not ask: a single EGD player with exactly this name is taken; all other rows that need a decision are left."),
 ) -> None:
     """Complete players typed into players.csv by hand (e.g. only a name or an EGD PIN, no ID).
 
-    Rows with an EGD PIN, or a name that matches exactly one EGD player, get their data from the
-    EGD (name in EGD spelling, country, club, rank, GoR) and an ID. If several EGD players match,
-    you choose. Players not in the EGD need a rank. Values typed in players.csv are kept.
+    Rows with an EGD PIN get their data from the EGD (name in EGD spelling, country, club, rank,
+    GoR) and an ID. For a name you choose the EGD player (a single exact match is offered as the
+    default answer). A name or PIN the EGD does not know is only taken as "not in the EGD" when you
+    confirm it; such players need a rank. Values typed in players.csv are kept.
     """
     from . import workflow
     from .completion import NOT_IN_EGD
@@ -359,16 +360,25 @@ def players_complete(
         typer.echo("No rows entered by hand: every player in players.csv has an ID.")
         raise typer.Exit()
     choices = {}
+    questions = {"confirm": "one EGD player has this name – is it the same person?",
+                 "no_match": "no EGD player has a similar name – check the spelling; if it is right, choose 0",
+                 "pin_unknown": "this EGD PIN is not in the EGD – check it; if it is right, choose 0"}
     for rp in plans:
-        if rp.action != "choose" or yes:
+        if rp.action != "choose" or rp.message == "egd_unavailable":
             continue
-        typer.echo(f"\nRow {rp.line}: {rp.typed} – which EGD player is meant?")
+        if yes:                                    # accept only what needs no decision: a single match
+            if rp.preselect:
+                choices[rp.line] = rp.preselect
+            continue
+        typer.echo(f"\nRow {rp.line}: {rp.typed} – {questions.get(rp.message, 'which EGD player is meant?')}")
         for i, c in enumerate(rp.candidates, 1):
             typer.echo(f"  {i}  {c.describe()}")
         local = rp.player.rank is not None or rp.player.gor is not None
         if local:
             typer.echo("  0  not in the EGD (use the rank from players.csv)")
-        answer = typer.prompt("Number (Enter = leave the row for now)", default="", show_default=False).strip()
+        default = next((str(i) for i, c in enumerate(rp.candidates, 1) if c.pin == rp.preselect), "")
+        answer = typer.prompt("Number (Enter = " + (f"{default}" if default else "leave the row for now") + ")",
+                              default=default, show_default=False).strip()
         if answer.isdigit() and 1 <= int(answer) <= len(rp.candidates):
             choices[rp.line] = rp.candidates[int(answer) - 1].pin
         elif answer == "0" and local:
@@ -380,7 +390,9 @@ def players_complete(
     for c in out.completed:
         typer.echo(f"ID {c.player.id} {c.player.name}: " + (", ".join(c.changes) or "complete"))
     reasons = {"choose": "several EGD players match – run again to choose", "no_name": "no surname or EGD PIN",
-               "pin_unknown": "PIN not in the EGD – correct it or enter name and rank",
+               "confirm": "check whether it is the EGD player of this name – run again to choose",
+               "no_match": "not found in the EGD – correct the name, or run again and confirm 0",
+               "pin_unknown": "PIN not in the EGD – correct it, or run again and confirm 0 (needs name and rank)",
                "not_in_egd_no_rank": "not found in the EGD – correct the name or enter a rank",
                "no_rank": "not in the EGD – enter a rank", "egd_unavailable": "EGD list not available"}
     for rp in out.left:

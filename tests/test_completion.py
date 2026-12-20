@@ -39,16 +39,31 @@ def test_plan_decides_per_row():
     registered = [Player(1, "Müller", "Jonas", Rank.parse("1k"), 2010.0, pin="33333333")]
     rows = [hand(pin="44444444"),                              # PIN in the EGD
             hand(pin="33333333"),                              # PIN of a registered player
-            hand(pin="99999999", surname="Neu", rank=Rank.parse("3k")),   # unknown PIN, but enough typed
+            hand(pin="99999999", surname="Neu", rank=Rank.parse("3k")),   # unknown PIN (typo?): confirm
             hand(pin="99999999"),                              # unknown PIN, nothing else
-            hand(surname="becker", first_name="anna"),         # exactly one EGD player (any case)
+            hand(surname="becker", first_name="anna"),         # exactly one EGD player: offered, not taken
             hand(surname="Becker"),                            # several -> choose
-            hand(surname="Zzyzx", rank=Rank.parse("12k")),     # not in the EGD, rank given
+            hand(surname="Zzyzx", rank=Rank.parse("12k")),     # not in the EGD (misspelt?): confirm
             hand(surname="Zzyzx"),                             # not in the EGD, no rank
             hand(first_name="Anna")]                           # no surname, no PIN
     assert actions(rows, registered) == [
-        ("egd", ""), ("duplicate", "ID 1 Müller Jonas"), ("local", ""), ("missing", "pin_unknown"), ("egd", ""),
-        ("choose", ""), ("local", ""), ("missing", "not_in_egd_no_rank"), ("missing", "no_name")]
+        ("egd", ""), ("duplicate", "ID 1 Müller Jonas"), ("choose", "pin_unknown"), ("missing", "pin_unknown"),
+        ("choose", "confirm"), ("choose", ""), ("choose", "no_match"), ("missing", "not_in_egd_no_rank"),
+        ("missing", "no_name")]
+    # confirmed as "not in the EGD", both become players without EGD data
+    assert actions([rows[2], rows[6]], registered, choices={2: NOT_IN_EGD, 3: NOT_IN_EGD}) == [
+        ("local", ""), ("local", "")]
+
+
+def test_a_single_name_match_is_preselected_unless_the_typed_data_disagrees():
+    def offer(p):
+        rp = plan([(2, p)], [], INDEX)[0]
+        return rp.action, rp.message, rp.preselect, [c.pin for c in rp.candidates][:1]
+    assert offer(hand(surname="Becker", first_name="Anna")) == ("choose", "confirm", "11111111", ["11111111"])
+    assert offer(hand(surname="Becker", first_name="Anna", country="de", club="ber", rank=Rank.parse("1d"))) == (
+        "choose", "confirm", "11111111", ["11111111"])
+    for other in (dict(country="NL"), dict(club="Pots"), dict(rank=Rank.parse("5k"))):
+        assert offer(hand(surname="Becker", first_name="Anna", **other))[1:3] == ("", "")   # nothing preselected
 
 
 def test_choices_and_missing_egd_list():
@@ -63,7 +78,8 @@ def test_choices_and_missing_egd_list():
 def test_apply_fills_only_empty_cells_and_uses_the_egd_spelling():
     registered = [Player(4, "X", "Y", Rank.parse("1k"), 2000.0)]
     typed = hand(surname="becker", first_name="anna", rank=Rank.parse("1d"), club="Pots")
-    plans = plan([(2, typed), (3, hand(surname="Zzyzx", rank=Rank.parse("12k")))], registered, INDEX)
+    plans = plan([(2, typed), (3, hand(surname="Zzyzx", rank=Rank.parse("12k")))], registered, INDEX,
+                 choices={2: "11111111", 3: NOT_IN_EGD})
     done, left = apply(plans, registered, fill_gor=True)
     a, z = done[0].player, done[1].player
     assert (a.id, a.surname, a.first_name, a.pin, a.country) == (5, "Becker", "Anna", "11111111", "DE")
@@ -161,14 +177,14 @@ def test_web_lists_the_rows_and_completes_them(make_tournament):
     assert "Rank missing for: Becker, ID 4, Zzyzx" in page(c.get("/dashboard"))
     html = page(c.get("/players"))
     assert html.count("from players.csv</span>") == 3 and html.count("rank missing</span>") == 3   # in the list
-    assert "Can be completed from the EGD (2)" in html and 'name="choice_4"' in html
+    assert "Players typed into players.csv: please check (2)" in html and 'name="choice_4"' in html
     assert "Müller Jonas" in html and "PIN 33333333" in html
     html = page(post(c, application, "/players/complete", choice_4="22222222"))
     messages = re.findall(r'<p class="msg [^"]*">([^<]*)</p>', html)
     assert any(m.startswith("Completed Becker Bernd (ID 3): PIN 22222222") for m in messages), messages
     assert any(m.startswith("Completed Müller Jonas (ID 4)") and "EGD GoR 2010," in m for m in messages), messages
-    assert "Can be completed from the EGD" not in html
-    assert html.count("rank missing</span>") == 1                     # Zzyzx: to be completed in the form
+    assert "please check" not in html
+    assert html.count("rank missing</span>") == 1                     # Zzyzx: to be completed in the table
 
 
 def test_cli_complete_asks_for_a_choice(make_tournament):
@@ -183,4 +199,41 @@ def test_cli_complete_asks_for_a_choice(make_tournament):
         egd_module.PlayerIndex.load = orig
     assert r.exit_code == 0, r.output
     assert re.search(r"ID 3 Becker Anna: .*PIN 11111111", r.output)
+    assert "1 player(s) completed, 0 row(s) left." in r.output
+
+
+def test_web_asks_to_confirm_single_matches_and_unknown_names(make_tournament):
+    from tests.test_web import client_for, page, post
+    d = make_tournament([(2000,), (1990,)], rounds=3)
+    write_hand_rows(d, [{"Surname": "Becker", "First name": "Anna"}, {"Surname": "Zzyzx", "Rank": "12k"},
+                        {"EGD PIN": "99999999", "Surname": "Neu", "Rank": "3k"}])
+    application, c = client_for(d)
+    application.config["EGD"].index = INDEX
+    application.config["EGD_FETCH"] = lambda pin: next((p for p in EGD if p.pin == pin), None)
+    html = page(c.get("/players"))
+    assert "please check (3)" in html
+    assert "check that it is the same person" in html and '<option value="11111111" selected>' in html
+    assert "No EGD player has a similar name" in html and "EGD PIN 99999999 is not in the EGD" in html
+    # completing without a choice for the unknown ones: only the preselected match is taken
+    html = page(post(c, application, "/players/complete", choice_4="11111111"))
+    assert "Completed Becker Anna (ID 3)" in html and "please check (2)" in html
+    html = page(post(c, application, "/players/complete", choice_5=NOT_IN_EGD, choice_6=NOT_IN_EGD))
+    assert "Completed Zzyzx" in html and "Completed Neu" in html and "please check" not in html
+
+
+def test_cli_offers_the_single_match_as_default_and_asks_to_confirm_unknown_names(make_tournament):
+    d = make_tournament([(2000,), (1990,)], rounds=3)
+    write_hand_rows(d, [{"Surname": "Becker", "First name": "Anna"}, {"Surname": "Zzyzx", "Rank": "12k"}])
+    import gotourney.egd as egd_module
+    orig = egd_module.PlayerIndex.load
+    egd_module.PlayerIndex.load = classmethod(lambda cls, directory=None, refresh=None: INDEX)
+    try:
+        r = CliRunner().invoke(app, ["players", "complete", "-d", str(d), "--offline"], input="\n\n")
+        assert r.exit_code == 0, r.output
+        assert "is it the same person?" in r.output and "no EGD player has a similar name" in r.output
+        assert re.search(r"ID 3 Becker Anna: .*PIN 11111111", r.output)           # Enter = the offered player
+        assert "1 player(s) completed, 1 row(s) left." in r.output                # Zzyzx needs a confirmation
+        r = CliRunner().invoke(app, ["players", "complete", "-d", str(d), "--offline"], input="0\n")
+    finally:
+        egd_module.PlayerIndex.load = orig
     assert "1 player(s) completed, 0 row(s) left." in r.output

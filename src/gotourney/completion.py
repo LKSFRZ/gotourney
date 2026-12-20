@@ -2,10 +2,13 @@
 
 ``plan()`` looks at every such row and decides, without changing anything, what will happen:
 
-* EGD PIN given            -> data from the EGD (name in EGD spelling, country, club, rank, GoR, ...)
-* name given, one EGD player with exactly this surname and first name -> data from that player
-* name given, several possible EGD players -> the director chooses (or "not in the EGD")
-* name given, not in the EGD -> registered as a player without EGD data; needs a rank or a GoR
+* EGD PIN given and in the EGD -> data from the EGD (name in EGD spelling, country, club, rank, GoR, ...)
+* EGD PIN not in the EGD -> the director confirms "not in the EGD" (it may be a typo); needs a rank or GoR
+* name given -> the director chooses among the EGD players with similar names, or "not in the EGD".
+  A single exact match (surname and first name) is preselected unless what was typed (country,
+  club, rank) contradicts it - but never taken without the director seeing it.
+* name given, nothing similar in the EGD -> the director confirms "not in the EGD" (it may be a
+  misspelling); needs a rank or a GoR
 
 ``apply()`` carries out a plan: new IDs, empty cells filled. What the director typed is kept
 (only the name is replaced by the EGD spelling when the player was identified).
@@ -32,7 +35,9 @@ class RowPlan:
     action: str                             # "egd" | "choose" | "local" | "missing" | "duplicate"
     egd: EGDPlayer | None = None            # for "egd"
     candidates: list[EGDPlayer] = field(default_factory=list)   # for "choose"
-    message: str = ""                       # for "missing" / "duplicate"
+    message: str = ""                       # "missing" / "duplicate": why; "choose": "confirm", "no_match",
+                                            # "pin_unknown", "more" or "egd_unavailable"
+    preselect: str = ""                     # for "choose": the PIN offered as the answer
 
     @property
     def typed(self) -> str:
@@ -40,6 +45,21 @@ class RowPlan:
         p = self.player
         parts = [p.name, f"PIN {p.pin}" if p.pin else "", str(p.rank) if p.rank else ""]
         return " · ".join(x for x in parts if x) or f"row {self.line}"
+
+
+def _contradicts(p: Player, c: EGDPlayer) -> bool:
+    """Does what was typed for this player disagree with the EGD player (country, club, rank)?"""
+    if p.country and c.country and p.country.upper() != c.country.upper():
+        return True
+    if p.club and c.club and plain(p.club) != plain(c.club):
+        return True
+    if p.rank is not None and c.grade:
+        try:
+            if abs(p.rank.to_gor() - Rank.parse(c.grade).to_gor()) > 300:    # more than 3 grades apart
+                return True
+        except RankError:
+            pass
+    return False
 
 
 def _matches(candidate: EGDPlayer, surname: str, first_name: str) -> bool:
@@ -68,10 +88,14 @@ def plan(unfinished: list[tuple[int, Player]], registered: list[Player], index, 
                 plans.append(RowPlan(line, p, "duplicate", message=f"ID {other.id} {other.name}"))
             elif data is not None:
                 plans.append(RowPlan(line, p, "egd", egd=data))
-            elif p.surname and (p.rank or p.gor is not None):
-                plans.append(RowPlan(line, p, "local"))
-            else:
+            elif not (p.surname and (p.rank or p.gor is not None)):
                 plans.append(RowPlan(line, p, "missing", message="pin_unknown"))
+            elif choices.get(line) == NOT_IN_EGD:
+                plans.append(RowPlan(line, p, "local"))
+            elif index is None:
+                plans.append(RowPlan(line, p, "choose", message="egd_unavailable"))
+            else:                  # a typo in the PIN? only taken as "not in the EGD" when confirmed
+                plans.append(RowPlan(line, p, "choose", message="pin_unknown"))
             continue
         if not p.surname:
             plans.append(RowPlan(line, p, "missing", message="no_name"))
@@ -95,18 +119,19 @@ def plan(unfinished: list[tuple[int, Player]], registered: list[Player], index, 
             continue
         candidates = index.search(f"{p.surname} {p.first_name}".strip(), limit=50)
         exact = [c for c in candidates if _matches(c, p.surname, p.first_name)]
-        if p.first_name and len(exact) == 1 and exact[0].pin not in known_pins:
-            plans.append(RowPlan(line, p, "egd", egd=exact[0]))
-        elif candidates:
+        if candidates:
             # exact name matches first, then the players who played most recently
             def recent(c):
                 return tournament_date(c.last_appearance or "") or dt.date.min
             ordered = sorted(exact, key=recent, reverse=True) + sorted(
                 (c for c in candidates if c not in exact), key=recent, reverse=True)
+            unique = (p.first_name and len(exact) == 1 and exact[0].pin not in known_pins
+                      and not _contradicts(p, exact[0]))
             plans.append(RowPlan(line, p, "choose", candidates=ordered[:MAX_CANDIDATES],
-                                 message="more" if len(ordered) > MAX_CANDIDATES else ""))
-        elif p.rank or p.gor is not None:
-            plans.append(RowPlan(line, p, "local"))
+                                 message="confirm" if unique else "more" if len(ordered) > MAX_CANDIDATES else "",
+                                 preselect=exact[0].pin if unique else ""))
+        elif p.rank or p.gor is not None:      # a misspelling? only taken as "not in the EGD" when confirmed
+            plans.append(RowPlan(line, p, "choose", message="no_match"))
         else:
             plans.append(RowPlan(line, p, "missing", message="not_in_egd_no_rank"))
     return plans

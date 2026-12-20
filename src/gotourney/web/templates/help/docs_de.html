@@ -184,9 +184,14 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <p>Solche Spieler erscheinen sofort in der Spielerliste (markiert mit <i>aus players.csv</i>) und werden wie alle
     anderen ausgelost; ihre IDs kommen bei der nächsten Änderung in die Datei, spätestens beim Auslosen der nächsten Runde.</p>
   <ul>
-    <li><b>Die EGD kennt sie</b> (eine PIN, ein Name, der genau zu einem EGD-Spieler passt, oder mehrere zur Auswahl): Der
-      Kasten <i>Aus der EGD ergänzbar</i> zeigt, was ergänzt wird – Name in EGD-Schreibweise, Land, Klub, Rang, GoR,
-      EGD-PIN. <span class="btnlike">Spieler vervollständigen</span> erledigt das; Ihre Eingaben bleiben erhalten.</li>
+    <li>Der Kasten <i>Von Hand in players.csv eingetragene Spieler: bitte prüfen</i> oben auf der Seite zeigt jede
+      solche Zeile. <b>Eine PIN, die die EGD kennt</b>: zeigt den EGD-Spieler, dessen Daten ergänzt werden – Name in
+      EGD-Schreibweise, Land, Klub, Rang, GoR. <b>Ein Name</b>: den EGD-Spieler aus der Liste ähnlicher Namen wählen;
+      nichts wird übernommen, ohne dass Sie es sehen. Ein einzelner EGD-Spieler mit genau diesem Namen ist vorgewählt,
+      außer das Eingetragene (Land, Klub oder ein weit abweichender Rang) passt nicht zu ihm. <b>Ein Name oder eine PIN,
+      die die EGD nicht kennt</b>, kann ein Tippfehler sein: in <code>players.csv</code> korrigieren oder mit
+      <i>nicht in der EGD</i> bestätigen (dann braucht die Zeile einen Rang).
+      <span class="btnlike">Spieler vervollständigen</span> erledigt das für alle Zeilen; Ihre Eingaben bleiben erhalten.</li>
     <li><b>Alles andere</b> (z. B. ein fehlender Rang): in der Zeile des Spielers in der Tabelle eintragen und auf
       <span class="btnlike">Änderungen speichern</span> klicken.</li>
     <li><b>Rang fehlt:</b> Solche Spieler sind in der Liste und in der Übersicht markiert. Ohne Rang (oder GoR) können sie
