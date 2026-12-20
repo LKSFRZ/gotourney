@@ -156,3 +156,14 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
 - Read-only view for a projector and players' phones on the venue network.
 - Helpers entering results on a second device.
 - Accessibility and small laptop screens. Code signing. Intel Mac builds.
+- **No McMahon mode** (2026-12-20, user's decision): established free McMahon programs exist, and
+  gotourney's point is TGoR.
+- **Free play format, for a later version** (2026-12-20): no rounds; players pair themselves and
+  play as many games as they can. TGoR fits it, since each game moves the rating by how surprising
+  the result was. Ideas so far: a game log (`games.csv`: start time, players, handicap, komi,
+  result, status) instead of round files; a live page that shows handicap and colours from the
+  current TGoR when two free players start, and takes the result later; games rated one after
+  another in starting order. Open: rematches, a minimum number of games for prizes, how the event
+  ends, whether the program suggests opponents, and whether the EGD accepts such events (`.h9`
+  lists games by round). Might be wanted as a side tournament at the January 2027 event, but
+  not before v1.1 has been used there.
