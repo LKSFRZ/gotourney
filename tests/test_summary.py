@@ -134,7 +134,7 @@ def test_dashboard_lists_the_summary(make_tournament):
     assert c.get(f"/file/{SUMMARY_FILE}").mimetype == "application/pdf"      # and created when opened
 
 
-@pytest.mark.parametrize("pair_by, words", [("tgor", "whose TGoR is closest"), ("gor", "starting GoR is closest"),
+@pytest.mark.parametrize("pair_by, words", [("tgor", "whose TGoR is closest"), ("start", "start TGoR is closest"),
                                             ("cross", "close to your current TGoR")])
 def test_summary_and_settings_page_follow_pair_by(make_tournament, pair_by, words):
     from gotourney.config import load_config

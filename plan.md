@@ -68,11 +68,14 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
   ~~A "Manual" column~~ became **finalized boards** plus `gotourney start` and latecomers
   paired after the start (2026-11-07). Old files with "Manual" are still read.
 - **Pairing options** (Dec 2026): setting `pairing.pair_by`, per tournament, changeable between
-  rounds. `tgor` (default) = |ΔTGoR|; `gor` = difference of the **real** starting GoR (not
-  capped); `cross` = √(((TGoR_A − GoR_B)² + (TGoR_B − GoR_A)²)/2), the user's formula
+  rounds. `tgor` (default) = |ΔTGoR|; `start` = difference of the start TGoR; `cross` =
+  √(((TGoR_A − Start_B)² + (TGoR_B − Start_A)²)/2), the user's formula
   ((TGoR_A − GoR_B)² + (TGoR_B − GoR_A)²)/2 taken as a squared difference, so the rule points are
   added to the difference before squaring as before. Handicap, colours and board order always
-  follow the current TGoR.
+  follow the current TGoR. ~~Start value = real GoR~~ → **start TGoR, capped at the top bar**
+  (decided after seeing that with the real GoR, `cross` treats players above the bar as "fallers"
+  from round 1 on and partly undoes the bar). Note: `cross` equals pairing by (Start + TGoR)/2
+  plus a penalty when both players moved the same way, so it keeps the leaders apart.
 
 ## Results, standings and the wall list
 

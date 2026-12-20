@@ -43,25 +43,28 @@ def handicap_for(cfg: Config, rating_a: float, rating_b: float) -> int:
     return default_handicap(rating_a - rating_b, cfg.handicap.reduction)
 
 
-def pair_difference(pair_by: str, tgor_a: float, tgor_b: float, gor_a: float, gor_b: float) -> float:
+def pair_difference(pair_by: str, tgor_a: float, tgor_b: float, start_a: float, start_b: float) -> float:
     """How far apart two players are for the pairing (setting pairing.pair_by).
 
-    tgor:  |TGoR_A - TGoR_B|                       (current tournament ratings)
-    gor:   |GoR_A - GoR_B|                         (real starting GoR, not capped at the top bar)
-    cross: sqrt(((TGoR_A - GoR_B)^2 + (TGoR_B - GoR_A)^2) / 2)
-           each player's current TGoR against the other's starting GoR; in round 1 (TGoR = GoR)
-           the same as tgor.
+    ``start`` is the start TGoR: the GoR capped at the top bar.
+    tgor:  |TGoR_A - TGoR_B|                          (current tournament ratings)
+    start: |Start_A - Start_B|
+    cross: sqrt(((TGoR_A - Start_B)^2 + (TGoR_B - Start_A)^2) / 2)
+           each player's current TGoR against the other's start TGoR; in round 1 (TGoR = start)
+           the same as tgor. Equal to sqrt((M_A - M_B)^2 + ((D_A + D_B) / 2)^2) with M = (Start + TGoR) / 2
+           and D = TGoR - Start: the average of start and current rating, plus a penalty when both
+           players moved the same way.
     """
-    if pair_by == "gor":
-        return abs(gor_a - gor_b)
+    if pair_by == "start":
+        return abs(start_a - start_b)
     if pair_by == "cross":
-        return math.sqrt(((tgor_a - gor_b) ** 2 + (tgor_b - gor_a) ** 2) / 2)
+        return math.sqrt(((tgor_a - start_b) ** 2 + (tgor_b - start_a) ** 2) / 2)
     return abs(tgor_a - tgor_b)
 
 
 def pair_cost(difference: float, extra_points: float = 0.0) -> float:
     """Cost of a pair: (difference + points of the rules that apply) squared. With pair_by = "cross"
-    and no rule points this is ((TGoR_A - GoR_B)^2 + (TGoR_B - GoR_A)^2) / 2."""
+    and no rule points this is ((TGoR_A - Start_B)^2 + (TGoR_B - Start_A)^2) / 2."""
     return (difference + extra_points) ** 2
 
 
@@ -212,7 +215,7 @@ def pair_round(t: Tournament, round_no: int, finalized_games: list[Game] | None 
             points, forbidden, _ = pair_rules(t, a, b)
             if forbidden:
                 continue
-            diff = pair_difference(cfg.pairing.pair_by, ratings[a], ratings[b], t.start_gor[a], t.start_gor[b])
+            diff = pair_difference(cfg.pairing.pair_by, ratings[a], ratings[b], t.start[a], t.start[b])
             costs[(a, b)] = pair_cost(diff, points)
     big = max(costs.values(), default=0.0) + 1.0
     for (a, b), c in costs.items():

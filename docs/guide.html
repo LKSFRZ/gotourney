@@ -264,7 +264,7 @@ gotourney --help</pre>
   <tr><td><code>komi_handicap</code></td><td>0.5</td><td>Komi in handicap games.</td></tr>
   <tr><td colspan="3"><b>[pairing]</b></td></tr>
   <tr><td><code>[[pairing.rules]]</code></td><td>Club, avoid_same, 150</td><td>Pairing rules (see 6.4). By default only the club rule is active: pairs from the same club are treated as if their TGoR difference were 150 points larger.</td></tr>
-  <tr><td><code>pair_by</code></td><td>"tgor"</td><td>What “closest opponent” means for the pairing (see 6.3): <code>tgor</code> = current TGoR, <code>gor</code> = real starting GoR, <code>cross</code> = each player's TGoR against the opponent's starting GoR. Can be changed between rounds.</td></tr>
+  <tr><td><code>pair_by</code></td><td>"tgor"</td><td>What “closest opponent” means for the pairing (see 6.3): <code>tgor</code> = current TGoR, <code>start</code> = start TGoR, <code>cross</code> = each player's TGoR against the opponent's start TGoR. Can be changed between rounds.</td></tr>
   <tr><td><code>random_seed</code></td><td>12345</td><td>Seed for random decisions (colours, choosing a joker, final tie-breaks). The same seed always gives the same result.</td></tr>
   <tr><td colspan="3"><b>[registration]</b></td></tr>
   <tr><td><code>gor_outdated_years</code></td><td>5</td><td>Warn if a player's last EGD tournament is older than this.</td></tr>
@@ -526,13 +526,16 @@ against a player who has not started yet.</p>
   for two players of the same club). The difference depends on the setting <code>pair_by</code>:
   <ul>
     <li><code>tgor</code> (standard): <code>|TGoR<sub>A</sub> − TGoR<sub>B</sub>|</code>, the current tournament ratings.</li>
-    <li><code>gor</code>: <code>|GoR<sub>A</sub> − GoR<sub>B</sub>|</code>, the real starting GoR (not capped at the top
-    bar). Results do not change who is close to whom; only the rematch ban does.</li>
-    <li><code>cross</code>: <code>√(((TGoR<sub>A</sub> − GoR<sub>B</sub>)² + (TGoR<sub>B</sub> − GoR<sub>A</sub>)²) / 2)</code>,
-    each player's current TGoR against the opponent's starting GoR. Without rule points the cost is
-    <code>((TGoR<sub>A</sub> − GoR<sub>B</sub>)² + (TGoR<sub>B</sub> − GoR<sub>A</sub>)²) / 2</code>. In round 1 it is
+    <li><code>start</code>: <code>|Start<sub>A</sub> − Start<sub>B</sub>|</code>, the start TGoR (the GoR capped at the
+    top bar). Results do not change who is close to whom; only the rematch ban does.</li>
+    <li><code>cross</code>: <code>√(((TGoR<sub>A</sub> − Start<sub>B</sub>)² + (TGoR<sub>B</sub> − Start<sub>A</sub>)²) / 2)</code>,
+    each player's current TGoR against the opponent's start TGoR. Without rule points the cost is
+    <code>((TGoR<sub>A</sub> − Start<sub>B</sub>)² + (TGoR<sub>B</sub> − Start<sub>A</sub>)²) / 2</code>. In round 1 it is
     the same as <code>tgor</code>. Example: A started at 2000 and is now at 2100, B started at 2100 and is now at
-    2000: difference 0, an ideal pair.</li>
+    2000: difference 0, an ideal pair. In effect it compares players by the average of start and current TGoR,
+    and two players who both gained (or both lost) count as further apart: the squared difference equals
+    <code>(M<sub>A</sub> − M<sub>B</sub>)² + ((D<sub>A</sub> + D<sub>B</sub>) / 2)²</code> with M = (Start + TGoR) / 2 and
+    D = TGoR − Start.</li>
   </ul>
   Handicap, colours and board order always follow the current TGoR. Pairs who already played each other in this tournament, including
   forfeited games, and pairs forbidden by a rule are excluded.</li>

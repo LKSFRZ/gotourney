@@ -122,13 +122,14 @@ new rating        r'  = r + k · con · (S − SE)
     (with the “blossom” algorithm), not board by board from the top. Two players <b>never meet twice</b>.</p>
   <p>To be exact, the program minimises the sum of the <b>squared</b> differences. Squaring makes one big mismatch worse
     than several small ones: two pairs with 50 points each are better than one pair with 0 and one with 100.</p>
-  {% if cfg.pairing.pair_by == "gor" %}
-  <p>In this tournament the difference is taken between the players' <b>starting GoR</b> (their real GoR at
-    registration), not their current TGoR. Handicap, colours and board order still follow the current TGoR.</p>
+  {% if cfg.pairing.pair_by == "start" %}
+  <p>In this tournament the difference is taken between the players' <b>start TGoR</b> (their GoR at registration,
+    capped at the top bar), not their current TGoR. Handicap, colours and board order still follow the current TGoR.</p>
   {% elif cfg.pairing.pair_by == "cross" %}
-  <p>In this tournament each player's <b>current TGoR is compared with the opponent's starting GoR</b>: the difference
-    of a pair is √(((TGoR<sub>A</sub> − GoR<sub>B</sub>)² + (TGoR<sub>B</sub> − GoR<sub>A</sub>)²) / 2). In round 1 this is
-    the same as the TGoR difference. A player who has gained 100 points meets players who started 100 points higher.
+  <p>In this tournament each player's <b>current TGoR is compared with the opponent's start TGoR</b>: the difference
+    of a pair is √(((TGoR<sub>A</sub> − Start<sub>B</sub>)² + (TGoR<sub>B</sub> − Start<sub>A</sub>)²) / 2). In round 1
+    this is the same as the TGoR difference. In effect, players are compared by the average of start and current
+    TGoR, and two players who both gained (or both lost) points count as further apart.
     Handicap, colours and board order still follow the current TGoR.</p>
   {% endif %}
   {% if cfg.pairing.rules %}
