@@ -229,7 +229,8 @@ def _forfeit_won(t: Tournament, pid: int, r: int) -> bool:
 
 def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | None = None) -> Path:
     """Standings as a printable cross table (landscape A4)."""
-    from .wall import ranking
+    from .players import field_value
+    from .wall import format_wins, ranking
 
     tr = tr or builtin("en")
     regular, bold = _register_fonts()
@@ -240,31 +241,70 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
     # in free play the columns are each player's games in the order played (the rounds are only internal)
     games_of = {pid: sorted((h for h in t.history[pid] if h.round <= after_round), key=lambda h: h.round)
                 for pid in order}
-    columns = max((len(g) for g in games_of.values()), default=0) if t.cfg.free else after_round
-    header = [tr.t("col_place"), tr.t("col_name"), tr.t("col_rank"), tr.t("col_country"), tr.t("col_club"),
-              tr.t("col_tgor")] + \
-        [tr.t("col_game", game=i) if t.cfg.free else tr.t("col_round", round=i) for i in range(1, columns + 1)]
-    data = [header]
+    chosen = list(t.cfg.output.standings_columns)
+    rounds = "rounds" in chosen
+    columns = (max((len(g) for g in games_of.values()), default=0) if t.cfg.free else after_round) if rounds else 0
+
+    def wins(pid: int) -> float:
+        return sum(h.score for h in games_of[pid] if h.counts_as_played and h.score is not None)
+
+    # per column: header, value of a player, width (0 = the name: the rest of the page), alignment
+    spec = {
+        "place": (tr.t("col_place"), lambda pid, p: str(place_of[pid]), 13 * mm, "CENTER"),
+        "name": (tr.t("col_name"), lambda pid, p: p.name, 0, "LEFT"),
+        "rank": (tr.t("col_rank"), lambda pid, p: str(p.rank or ""), 13 * mm, "CENTER"),
+        "country": (tr.t("col_country"), lambda pid, p: p.country, 13 * mm, "CENTER"),
+        "club": (tr.t("col_club"), lambda pid, p: p.club, 15 * mm, "CENTER"),
+        "tgor": (tr.t("col_tgor"), lambda pid, p: f"{ratings[pid]:.0f} ({ratings[pid] - t.start[pid]:+.0f})",
+                 26 * mm, "RIGHT"),
+        "start": (tr.t("col_start"), lambda pid, p: f"{t.start[pid]:.0f}", 16 * mm, "RIGHT"),
+        "wins": (tr.t("col_wins"), lambda pid, p: format_wins(wins(pid)), 14 * mm, "CENTER"),
+        "performance": (tr.t("col_performance"), lambda pid, p: f"{t.performance(pid, after_round):+.2f}",
+                        16 * mm, "RIGHT"),
+    }
+    for c in chosen:
+        if c not in spec and c != "rounds":                 # an additional field
+            spec[c] = (c, lambda pid, p, c=c: field_value(p, c), 24 * mm, "CENTER")
+    cols = [c for c in chosen if c != "rounds"]
+    where = chosen.index("rounds") if rounds else len(cols)   # the round columns sit where "rounds" is listed
+    head = [spec[c][0] for c in cols]
+    round_head = [tr.t("col_game", game=i) if t.cfg.free else tr.t("col_round", round=i)
+                  for i in range(1, columns + 1)]
+    data = [head[:where] + round_head + head[where:]]
     for pid in order:
         p = t.players[pid]
-        change = ratings[pid] - t.start[pid]
-        if t.cfg.free:
+        values = [spec[c][1](pid, p) for c in cols]
+        if not rounds:
+            cells = []
+        elif t.cfg.free:
             cells = [round_cell(t, pid, 0, place_of, g) for g in games_of[pid]]
             cells += [""] * (columns - len(cells))
         else:
             cells = [round_cell(t, pid, r, place_of) for r in range(1, after_round + 1)]
-        data.append([str(place_of[pid]), p.name, str(p.rank or ""), p.country, p.club,
-                     f"{ratings[pid]:.0f} ({change:+.0f})"] + cells)
+        data.append(values[:where] + cells + values[where:])
 
     page_w, page_h = A4[1], A4[0]           # landscape
     margin = 12 * mm
     usable = page_w - 2 * margin - 14       # frame padding
-    place_w, rank_w, country_w, club_w, tgor_w = 13 * mm, 13 * mm, 13 * mm, 15 * mm, 26 * mm
-    fixed = place_w + rank_w + country_w + club_w + tgor_w
-    round_w = min(24 * mm, max(15 * mm, (usable - fixed - 55 * mm) / max(columns, 1)))
-    round_w = min(round_w, (usable - fixed - 40 * mm) / max(columns, 1))     # many columns: narrower, smaller font
-    name_w = usable - fixed - round_w * columns
-    widths = [place_w, name_w, rank_w, country_w, club_w, tgor_w] + [round_w] * columns
+    fixed = sum(spec[c][2] for c in cols)
+    has_name = "name" in cols
+    room = usable - fixed - (55 * mm if has_name else 0)
+    round_w = min(24 * mm, max(15 * mm, room / max(columns, 1)))
+    round_w = min(round_w, (usable - fixed - (40 * mm if has_name else 0)) / max(columns, 1))   # many: narrower
+    rest = usable - fixed - round_w * columns
+    col_widths = [spec[c][2] or rest for c in cols]
+    if not has_name and rest > 0:                           # no name column: spread the rest over all columns
+        extra = rest / max(len(cols) + columns, 1)
+        col_widths = [w + extra for w in col_widths]
+        round_w += extra
+    widths = col_widths[:where] + [round_w] * columns + col_widths[where:]
+    aligns = [spec[c][3] for c in cols]
+    aligns = aligns[:where] + ["CENTER"] * columns + aligns[where:]
+    name_col = None
+    if has_name:
+        name_col = cols.index("name")
+        if name_col >= where:
+            name_col += columns
 
     body_size = 10.0
     def too_wide(size):
@@ -272,18 +312,14 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
                    for row in data[1:] for c in range(len(widths)))
     while body_size > 6.5 and too_wide(body_size):
         body_size -= 0.5
-    for row in data[1:]:
-        row[1] = _fit(row[1], regular, body_size, widths[1] - 6)
+    if name_col is not None:
+        for row in data[1:]:
+            row[name_col] = _fit(row[name_col], regular, body_size, widths[name_col] - 6)
 
     table = Table(data, colWidths=widths, repeatRows=1)
     style = [
         ("FONT", (0, 0), (-1, 0), bold, 9),
         ("FONT", (0, 1), (-1, -1), regular, body_size),
-        ("FONT", (0, 1), (0, -1), bold, body_size),
-        ("ALIGN", (0, 0), (0, -1), "CENTER"),
-        ("ALIGN", (2, 0), (4, -1), "CENTER"),
-        ("ALIGN", (5, 0), (5, -1), "RIGHT"),
-        ("ALIGN", (6, 0), (-1, -1), "CENTER"),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#dde5ee")),
         ("LINEBELOW", (0, 0), (-1, 0), 1.0, colors.HexColor("#1f4e79")),
@@ -291,6 +327,10 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
         ("TOPPADDING", (0, 1), (-1, -1), 3),
         ("BOTTOMPADDING", (0, 1), (-1, -1), 3),
     ]
+    for i, align in enumerate(aligns):
+        style.append(("ALIGN", (i, 0), (i, -1), align))
+    if chosen[0] == "place":
+        style.append(("FONT", (0, 1), (0, -1), bold, body_size))
     for i in range(2, len(data), 2):
         style.append(("BACKGROUND", (0, i), (-1, i), colors.HexColor("#f3f6f9")))
     table.setStyle(TableStyle(style))

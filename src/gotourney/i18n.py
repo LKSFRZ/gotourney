@@ -49,6 +49,9 @@ KEYS = {
     "col_tgor": ("standings column: TGoR", ""),
     "col_round": ("standings column: one round", "{round}"),
     "col_game": ("standings column in free play: a player's n-th game", "{game}"),
+    "col_start": ("standings column: starting TGoR", ""),
+    "col_wins": ("standings column: wins", ""),
+    "col_performance": ("standings column: performance (wins minus expected wins)", ""),
     "standings_free_legend": ("explanation under the standings table in free play", ""),
     "awards_title": ("award slides: title slide", ""),
     "award_place": ("award slide: final place", "{place}"),
@@ -139,6 +142,9 @@ TEXTS: dict[str, dict[str, str]] = {
         "col_tgor": "TGoR",
         "col_round": "R{round}",
         "col_game": "G{game}",
+        "col_start": "Start",
+        "col_wins": "Wins",
+        "col_performance": "Perf.",
         "standings_free_legend": "G1, G2, …: the games of each player in the order played · ○ / ● white / black "
                                  "against the player on this place · + win, − loss, = jigo, ! forfeit, ? running · "
                                  "(n) handicap stones · TGoR (change since the start)",
@@ -228,6 +234,9 @@ TEXTS: dict[str, dict[str, str]] = {
         "col_tgor": "TGoR",
         "col_round": "R{round}",
         "col_game": "P{game}",
+        "col_start": "Start",
+        "col_wins": "Siege",
+        "col_performance": "Leist.",
         "standings_free_legend": "P1, P2, …: die Partien jedes Spielers in der gespielten Reihenfolge · ○ / ● Weiß / "
                                  "Schwarz gegen den Spieler auf diesem Platz · + Sieg, − Niederlage, = Jigo, ! kampflos, "
                                  "? läuft · (n) Vorgabesteine · TGoR (Änderung seit Beginn)",
@@ -317,6 +326,9 @@ TEXTS: dict[str, dict[str, str]] = {
         "col_tgor": "TGoR",
         "col_round": "R{round}",
         "col_game": "P{game}",
+        "col_start": "Départ",
+        "col_wins": "Vict.",
+        "col_performance": "Perf.",
         "standings_free_legend": "P1, P2, … : les parties de chaque joueur dans l'ordre joué · ○ / ● Blanc / Noir "
                                  "contre le joueur à cette place · + victoire, − défaite, = jigo, ! forfait, ? en cours · "
                                  "(n) pierres de handicap · TGoR (évolution depuis le début)",

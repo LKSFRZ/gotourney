@@ -320,3 +320,14 @@ def test_the_players_may_agree_on_another_handicap(free):
         workflow.update_free_game(d, 1, handicap=0)
     assert e.value.code == "game_has_result"
     assert workflow.free_state(d).games[0].game.handicap == 4
+
+
+def test_standings_columns_can_be_chosen(make_tournament):
+    from gotourney.config import ConfigError
+    d = make_tournament([(2000,), (1900,)], standings_columns='["name", "Age group", "wins", "tgor"]')
+    assert load_config(d).output.standings_columns == ["name", "Age group", "wins", "tgor"]
+    assert workflow.make_standings(d).pdf.exists()
+    toml = d / "tournament.toml"
+    toml.write_text(toml.read_text(encoding="utf-8").replace('"wins"', '"colour"'), encoding="utf-8")
+    with pytest.raises(ConfigError, match="'colour' is not a column"):
+        load_config(d)

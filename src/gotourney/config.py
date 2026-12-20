@@ -36,6 +36,10 @@ fischer_max      = 0          # ... with at most this many minutes on the clock 
 [output]
 language = "{language}"            # language of the PDFs (pairing, award ceremony): en, de, fr or custom
 translation_file = "translation.toml"   # texts for language = "custom" (example: German)
+# Columns of standings.pdf, in this order: "place", "name", "rank", "country", "club",
+# "tgor" (with the change since the start), "start" (starting TGoR), "wins", "performance",
+# "rounds" (the results of each round; in free play each player's games), or an additional field
+standings_columns = ["place", "name", "rank", "country", "club", "tgor", "rounds"]
 
 [rating]
 k_factor = 3.0               # multiplies the EGD 'con' factor (bonus term is not used)
@@ -125,6 +129,8 @@ places = [3, 2, 1]
 {min_games_line}"""
 
 FORMATS = ("rounds", "free")
+STANDINGS_COLUMNS = ("place", "name", "rank", "country", "club", "tgor", "start", "wins", "performance", "rounds")
+DEFAULT_STANDINGS_COLUMNS = ("place", "name", "rank", "country", "club", "tgor", "rounds")
 ROUNDS_LINE = ("rounds  = {rounds}                 # number of rounds; R1..Rn columns in players.csv follow this\n"
                "format  = \"rounds\"           # \"rounds\": paired rounds; \"free\": free play (cannot be changed later)")
 FREE_LINE = ("format  = \"free\"             # free play: players pair themselves, rounds are made from the games\n"
@@ -283,6 +289,7 @@ class AwardSettings:
 class OutputSettings:
     language: str = "en"                        # en, de, fr or custom
     translation_file: str = "translation.toml"
+    standings_columns: list[str] = field(default_factory=lambda: list(DEFAULT_STANDINGS_COLUMNS))
 
 
 @dataclass
@@ -476,7 +483,11 @@ def _output(o: dict) -> OutputSettings:
     if lang is None:
         raise ConfigError(f"output.language: {raw!r} is not supported (use {', '.join(LANGUAGES)})")
     file = _get(o, "translation_file", str, "translation.toml", "output").strip() or "translation.toml"
-    return OutputSettings(lang, file)
+    columns = [c.strip() for c in _get(o, "standings_columns", list, list(DEFAULT_STANDINGS_COLUMNS), "output")
+               if c.strip()]
+    if not columns:
+        raise ConfigError("output.standings_columns: give at least one column, e.g. [\"place\", \"name\", \"tgor\"]")
+    return OutputSettings(lang, file, columns)
 
 
 def _field_values(g: dict) -> dict[str, list[str]]:
@@ -614,6 +625,18 @@ def _validate(cfg: Config) -> None:
     for name in cfg.registration.field_values:
         if name.lower() not in seen:
             raise ConfigError(f"registration.field_values: {name!r} is not in registration.extra_fields")
+    # standings columns: the built-in names (any case) or an additional field (written as in extra_fields)
+    extra = {f.lower(): f for f in cfg.registration.extra_fields}
+    columns = []
+    for c in cfg.output.standings_columns:
+        name = c.lower() if c.lower() in STANDINGS_COLUMNS else extra.get(c.lower())
+        if name is None:
+            raise ConfigError(f"output.standings_columns: {c!r} is not a column; use "
+                              f"{', '.join(STANDINGS_COLUMNS)} or an additional field")
+        if name in columns:
+            raise ConfigError(f"output.standings_columns: {c!r} is listed twice")
+        columns.append(name)
+    cfg.output.standings_columns = columns
 
 
 def unknown_field_uses(cfg: Config) -> list[str]:
