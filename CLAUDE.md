@@ -14,10 +14,11 @@ often non-technical, who run the packaged program without supervision.
 
 ## Status (Dec 2026)
 
-v0.2.0 hasn't been used at a real tournament yet. The first likely use is on 2027-01-08, with
+v1.0.0 hasn't been used at a real tournament yet. The first likely use is on 2027-01-08, with
 the user as TD. Feedback from another organizer is being worked through (Klub wording, country
 and club in the standings, the switch from `.ods` to `.csv` and the pairing options
-(`pairing.pair_by`) are done).
+(`pairing.pair_by`, without the dropped `cross` mode) are done). Added since: the performance
+metric (wins minus expected wins from the real GoR) and decimal points in all PDFs.
 
 ## How to work here
 
