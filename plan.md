@@ -167,6 +167,19 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
 - Read-only view for a projector and players' phones on the venue network.
 - Helpers entering results on a second device.
 - Accessibility and small laptop screens. Code signing. Intel Mac builds.
+- **Ideas for running the tournament more safely** (2026-12-20, saved for later, nothing decided):
+  - Copy players from another tournament (e.g. the main tournament's players into a side tournament).
+  - Warn before a player's rank or GoR is changed once games have been played: the starting TGoR
+    changes, so every TGoR and the standings already posted change too.
+  - Before "Start round", compare the pairing with the registration and ask if they differ
+    (paired but not registered, registered but not paired). In a started round, show a player who
+    is on a board but not registered on the Overview and the round page (today only the command
+    line says so), with a button to release the board and pair again.
+  - Restore a backup in the browser (backing up the current state first, so a restore can be undone).
+  - A second backup folder, e.g. on a USB stick, written automatically after each step, in case the
+    laptop fails.
+  - Certificates for prize winners (PDF with name, place, tournament and date).
+  - More statistics in the summary (e.g. the biggest upset, the longest winning streak).
 - **Ideas to make the program easier to reach** (2026-12-20, saved for later, nothing decided):
   - Publish results online, read-only: an export or upload of standings and pairings as a simple
     web page (club website or a free static host).
