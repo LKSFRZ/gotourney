@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ t("players_title") }} – {{ cfg.tournament.name }}{% endblock %}
 
+{% block main_class %}wide{% endblock %}
 {% block content %}
 <div class="title">
   <h1>{{ t("players_title") }}</h1>
@@ -70,7 +71,9 @@
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <button type="submit" class="link small">{{ t("pl_egd_update") }}</button>
     </form>
+  </section>
 
+  <section class="card">
     <h2 class="form-title">{% if form.id %}{{ t("pl_edit", id=form.id) }}{% else %}{{ t("pl_new") }}{% endif %}</h2>
     <p id="form-notes" class="note" hidden></p>
     <form method="post" action="{{ url_for('players_save') }}" id="player-form" class="player-form"
@@ -130,41 +133,92 @@
     {% endif %}
   </section>
 
-  <section class="card">
-    <h2>{{ t("pl_list_title", n=players|length) }}</h2>
-    <div class="tools">
-      <input type="search" id="player-filter" placeholder="{{ t('pl_filter') }}" aria-label="{{ t('pl_filter') }}">
-      <form method="post" action="{{ url_for('do', action='check_players') }}" class="inline">
-        <input type="hidden" name="csrf" value="{{ csrf }}">
-        <input type="hidden" name="next" value="{{ url_for('players_page') }}">
-        <button type="submit">{{ t("act_check_players") }}</button>
-      </form>
-    </div>
-    {% if players %}
-    <table class="players">
-      <thead><tr><th>{{ t("pl_col_name") }}</th><th>{{ t("pl_rank") }}</th><th>{{ t("pl_gor") }}</th>
-                 <th>{{ t("pl_club") }}</th><th>{{ t("pl_col_rounds") }}</th></tr></thead>
+</div>
+
+<section class="card player-table-card">
+  <h2>{{ t("pl_list_title", n=players|length) }}</h2>
+  <div class="tools">
+    <input type="search" id="player-filter" placeholder="{{ t('pl_filter') }}" aria-label="{{ t('pl_filter') }}">
+    <form method="post" action="{{ url_for('do', action='check_players') }}" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="next" value="{{ url_for('players_page') }}">
+      <button type="submit">{{ t("act_check_players") }}</button>
+    </form>
+  </div>
+  {% if players %}
+  <p class="muted small">{{ t("pl_table_help") }}</p>
+  <form method="post" action="{{ url_for('players_table_save') }}" id="table-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="stamp" value="{{ stamp }}">
+    <input type="hidden" name="changed" id="table-changed" value="">
+    <div class="table-scroll">
+    <table class="players edit-table" id="player-table">
+      <thead><tr>
+        <th data-sort="num">ID</th>
+        <th data-sort="text">{{ t("pl_surname") }}</th>
+        <th data-sort="text">{{ t("pl_first_name") }}</th>
+        <th data-sort="rank">{{ t("pl_rank") }}</th>
+        <th data-sort="num">{{ t("pl_gor") }}</th>
+        <th data-sort="text">{{ t("pl_pin") }}</th>
+        <th data-sort="text">{{ t("pl_country") }}</th>
+        <th data-sort="text">{{ t("pl_club") }}</th>
+        {% for f in fields %}<th data-sort="text">{{ f.name }}</th>{% endfor %}
+        {% for r in rounds %}<th data-sort="check" class="center" title="{{ t('pl_rounds') }}">R{{ r }}</th>{% endfor %}
+        <th data-sort="check" class="center">Joker</th>
+        <th data-sort="text">{{ t("pl_notes") }}</th>
+        <th data-sort="num" title="{{ t('pl_col_egd_help') }}">{{ t("pl_col_egd_gor") }}</th>
+        <th data-sort="text" title="{{ t('pl_col_egd_help') }}">{{ t("pl_col_egd_last") }}</th>
+        <th></th>
+      </tr></thead>
       <tbody>
-      {% for p in players %}
-        <tr data-search="{{ (p.name ~ ' ' ~ p.club ~ ' ' ~ p.pin)|lower }}" class="{{ 'editing' if form.id == p.id else '' }}">
-          <td><a href="{{ url_for('players_page', edit=p.id) }}">{{ p.name }}</a>
-              {% if p.joker %}<span class="badge">Joker</span>{% endif %}
+      {% for row in rows %}{% set p = row.p %}{% set v = row.v %}{% set k = "p" ~ p.id ~ "_" %}
+        <tr data-id="{{ p.id }}" data-search="{{ (p.name ~ ' ' ~ p.club ~ ' ' ~ p.pin)|lower }}"
+            data-start-changed="{{ 'true' if row.changed else 'false' }}"
+            class="{{ 'editing' if form.id == p.id else '' }}{{ ' has-error' if row.error else '' }}">
+          <td class="muted">{{ p.id }}
               {% if p.id in hand_ids %}<span class="badge" title="{{ t('pl_badge_hand_help') }}">{{ t("pl_badge_hand") }}</span>{% endif %}
-              {% if p.rank is none and p.gor is none %}<span class="badge warn">{{ t("pl_rank_missing") }}</span>{% endif %}
-              <span class="muted small">ID {{ p.id }}</span></td>
-          <td>{{ p.rank or "" }}</td>
-          <td>{{ "" if p.gor is none else "%.0f"|format(p.gor) }}</td>
-          <td>{{ p.club }}{% if p.country %} <span class="muted small">{{ p.country }}</span>{% endif %}</td>
-          <td class="round-marks">{% for r in rounds %}<span class="{{ 'on' if r in p.rounds else 'off' }}">{{ r }}</span>{% endfor %}</td>
+              {% if p.rank is none and p.gor is none %}<span class="badge warn">{{ t("pl_rank_missing") }}</span>{% endif %}</td>
+          <td><input name="{{ k }}surname" value="{{ v.surname }}" style="width: calc(10ch + 14px)" aria-label="{{ t('pl_surname') }}"></td>
+          <td><input name="{{ k }}first_name" value="{{ v.first_name }}" style="width: calc(8ch + 14px)" aria-label="{{ t('pl_first_name') }}"></td>
+          <td><input name="{{ k }}rank" value="{{ v.rank }}" style="width: calc(3.5ch + 14px)" aria-label="{{ t('pl_rank') }}"></td>
+          <td><input name="{{ k }}gor" value="{{ v.gor }}" style="width: calc(5ch + 14px)" inputmode="numeric" aria-label="{{ t('pl_gor') }}"></td>
+          <td><input name="{{ k }}pin" value="{{ v.pin }}" style="width: calc(8.5ch + 14px)" inputmode="numeric" aria-label="{{ t('pl_pin') }}"></td>
+          <td><input name="{{ k }}country" value="{{ v.country }}" style="width: calc(2.5ch + 14px)" maxlength="2" aria-label="{{ t('pl_country') }}"></td>
+          <td><input name="{{ k }}club" value="{{ v.club }}" style="width: calc(4ch + 14px)" aria-label="{{ t('pl_club') }}"></td>
+          {% for f in fields %}<td>
+            {% if f["values"] %}
+              <select name="{{ k }}extra_{{ loop.index0 }}" aria-label="{{ f.name }}">
+                <option value=""></option>
+                {% for val in f["values"] %}<option {% if v.extra.get(f.name) == val %}selected{% endif %}>{{ val }}</option>{% endfor %}
+                {% if v.extra.get(f.name) and v.extra.get(f.name) not in f["values"] %}<option selected>{{ v.extra.get(f.name) }}</option>{% endif %}
+              </select>
+            {% else %}
+              <input name="{{ k }}extra_{{ loop.index0 }}" value="{{ v.extra.get(f.name, '') }}" style="width: calc(6ch + 14px)" aria-label="{{ f.name }}">
+            {% endif %}</td>
+          {% endfor %}
+          {% for r in rounds %}<td class="center"><input type="checkbox" name="{{ k }}round_{{ r }}" aria-label="R{{ r }}"
+              {% if r in v.rounds %}checked{% endif %}></td>{% endfor %}
+          <td class="center"><input type="checkbox" name="{{ k }}joker" aria-label="Joker" {% if v.joker %}checked{% endif %}></td>
+          <td><input name="{{ k }}notes" value="{{ v.notes }}" style="width: calc(10ch + 14px)" aria-label="{{ t('pl_notes') }}"></td>
+          <td class="muted">{{ "" if p.egd_gor is none else "%.0f"|format(p.egd_gor) }}</td>
+          <td class="muted small">{{ p.egd_last_tournament }}</td>
+          <td><a href="{{ url_for('players_page', edit=p.id) }}" title="{{ t('pl_open_form') }}" aria-label="{{ t('pl_open_form') }}">✎</a></td>
         </tr>
+        {% if row.error %}<tr class="row-error" data-for="{{ p.id }}"><td></td><td colspan="40" class="warn-text">{{ row.error }}</td></tr>{% endif %}
       {% endfor %}
       </tbody>
     </table>
-    {% else %}
-      <p class="muted">{{ t("pl_empty") }}</p>
-    {% endif %}
-  </section>
-</div>
+    </div>
+    <div class="actions">
+      <button type="submit" class="primary" id="table-save">{{ t("pl_table_save") }}</button>
+      <button type="button" id="table-reset" hidden>{{ t("pl_table_reset") }}</button>
+      <span id="table-unsaved" class="unsaved" hidden>{{ t("pl_table_unsaved") }}</span>
+    </div>
+  </form>
+  {% else %}
+    <p class="muted">{{ t("pl_empty") }}</p>
+  {% endif %}
+</section>
 {% endblock %}
 
 {% block scripts %}
@@ -312,11 +366,88 @@
   }
   var initial = snapshot(), leaving = false;
   var startDirty = form.dataset.unsaved === "true";       // shown again after an error
-  function isDirty() { return startDirty || snapshot() !== initial; }
+  function isDirty() { return startDirty || snapshot() !== initial || tableDirty(); }
+
+  // ---- the table of registered players: changed rows, sorting, one save button
+  var tableForm = document.getElementById("table-form");
+  var table = document.getElementById("player-table");
+  function rowState(tr) {
+    return Array.prototype.map.call(tr.querySelectorAll("input, select"), function (el) {
+      return el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value;
+    }).join("\u0001");
+  }
+  var rowsStart = {};
+  if (table) table.querySelectorAll("tbody tr[data-id]").forEach(function (tr) { rowsStart[tr.dataset.id] = rowState(tr); });
+  function changedIds() {
+    if (!table) return [];
+    var ids = [];
+    table.querySelectorAll("tbody tr[data-id]").forEach(function (tr) {
+      var changed = tr.dataset.startChanged === "true" || rowState(tr) !== rowsStart[tr.dataset.id];
+      tr.classList.toggle("changed", changed);
+      if (changed) ids.push(tr.dataset.id);
+    });
+    return ids;
+  }
+  function tableDirty() { return changedIds().length > 0; }
+  function checkTable() {
+    var dirty = tableDirty();
+    document.getElementById("table-unsaved").hidden = !dirty;
+    document.getElementById("table-reset").hidden = !dirty;
+  }
+  if (tableForm) {
+    tableForm.addEventListener("input", checkTable);
+    tableForm.addEventListener("change", checkTable);
+    tableForm.addEventListener("submit", function () {
+      document.getElementById("table-changed").value = changedIds().join(",");
+      leaving = true;
+    });
+    document.getElementById("table-reset").addEventListener("click", function () { leaving = true; window.location = "{{ url_for('players_page') }}"; });
+    checkTable();
+  }
+  function rankValue(text) {          // 5k < 1k < 1d < 1p; empty last
+    var m = /^\s*(\d+)\s*([kdp])/i.exec(text || "");
+    if (!m) return null;
+    var n = parseInt(m[1], 10), u = m[2].toLowerCase();
+    return u === "k" ? 1 - n : u === "d" ? n : 10 + n;
+  }
+  function cellValue(td, type) {
+    var el = td.querySelector("input, select");
+    if (type === "check") return el && el.checked ? 1 : 0;
+    var text = el ? el.value : td.textContent;
+    text = (text || "").trim();
+    if (type === "num") { var x = parseFloat(text.replace(",", ".")); return isNaN(x) ? null : x; }
+    if (type === "rank") return rankValue(text);
+    return text.toLowerCase() || null;
+  }
+  if (table) table.querySelectorAll("thead th[data-sort]").forEach(function (th, col) {
+    th.classList.add("sortable");
+    th.addEventListener("click", function () {
+      var dir = th.dataset.dir === "asc" ? "desc" : "asc";
+      table.querySelectorAll("thead th").forEach(function (h) { delete h.dataset.dir; });
+      th.dataset.dir = dir;
+      var index = Array.prototype.indexOf.call(th.parentNode.children, th);
+      var body = table.tBodies[0];
+      var groups = Array.prototype.filter.call(body.rows, function (tr) { return tr.dataset.id; }).map(function (tr) {
+        var err = body.querySelector('tr.row-error[data-for="' + tr.dataset.id + '"]');
+        return {tr: tr, err: err, v: cellValue(tr.cells[index], th.dataset.sort)};
+      });
+      groups.sort(function (a, b) {
+        if (a.v === b.v) return 0;
+        if (a.v === null) return 1;            // empty cells last, in both directions
+        if (b.v === null) return -1;
+        var c = typeof a.v === "string" ? a.v.localeCompare(b.v) : a.v - b.v;
+        return dir === "asc" ? c : -c;
+      });
+      groups.forEach(function (g) { body.appendChild(g.tr); if (g.err) body.appendChild(g.err); });
+    });
+  });
   function checkDirty() { unsavedNote.hidden = !isDirty(); }
   form.addEventListener("input", checkDirty);
   form.addEventListener("change", checkDirty);
-  form.addEventListener("submit", function () { leaving = true; });
+  form.addEventListener("submit", function (e) {
+    if (tableDirty() && !confirm({{ t("pl_table_lose")|tojson }})) { e.preventDefault(); return; }
+    leaving = true;
+  });
   var removeForm = document.querySelector("form.remove-form");
   if (removeForm) removeForm.addEventListener("submit", function () { leaving = true; });
   window.addEventListener("beforeunload", function (event) {
@@ -327,8 +458,10 @@
   checkDirty();
   document.getElementById("player-filter").addEventListener("input", function () {
     var q = this.value.trim().toLowerCase();
-    document.querySelectorAll("table.players tbody tr").forEach(function (tr) {
+    document.querySelectorAll("#player-table tbody tr[data-id]").forEach(function (tr) {
       tr.hidden = q && tr.dataset.search.indexOf(q) < 0;
+      var err = document.querySelector('#player-table tr.row-error[data-for="' + tr.dataset.id + '"]');
+      if (err) err.hidden = tr.hidden;
     });
   });
 

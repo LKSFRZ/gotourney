@@ -672,19 +672,13 @@ def load_registration(directory: Path):
         raise Problem("load", str(e)) from None
 
 
-def save_player(directory: Path, data: PlayerData, player_id: int | None = None):
-    """Add a player (player_id None) or change one. Returns (player, issues about this player)."""
-    from .players import PLAYERS_FILE, merge_fields, save_players
+def _player_from_data(cfg, others: list, data: PlayerData, old=None):
+    """The player a form or table row describes, checked against the other players. ``old`` is the
+    registered player being changed (None for a new one). Raises Problem."""
     from .rank import RankError
-    from .registration import RegistrationError, check_players, new_player
+    from .registration import RegistrationError, new_player
 
-    cfg, pl = load_registration(directory)
-    check_writable(Path(directory) / PLAYERS_FILE)
-    old = None
-    if player_id is not None:
-        old = next((p for p in pl.players if p.id == player_id), None)
-        if old is None:
-            raise Problem("no_player", f"there is no player with ID {player_id}", {"id": player_id})
+    if old is not None:
         # a different person (other EGD PIN and other surname) must not silently replace a registered player
         from .egd import plain
         pin = data.pin.strip()
@@ -692,7 +686,6 @@ def save_player(directory: Path, data: PlayerData, player_id: int | None = None)
             new_name = f"{data.surname} {data.first_name}".strip()
             raise Problem("replaces_player", f"saving would replace {old.name} (ID {old.id}) by {new_name}. To register "
                           f"{new_name}, add them as a new player.", {"old": old.name, "id": old.id, "new": new_name})
-    others = [p for p in pl.players if p.id != player_id]
     gor_text = data.gor.strip().replace(",", ".")
     try:
         gor = float(gor_text) if gor_text else None
@@ -725,10 +718,65 @@ def save_player(directory: Path, data: PlayerData, player_id: int | None = None)
         player.extra = extra
     player.egd_gor = data.egd_gor if data.egd_gor is not None else (old.egd_gor if old else None)
     player.egd_last_tournament = data.egd_last_tournament or (old.egd_last_tournament if old else "")
+    return player
+
+
+def save_player(directory: Path, data: PlayerData, player_id: int | None = None):
+    """Add a player (player_id None) or change one. Returns (player, issues about this player)."""
+    from .players import PLAYERS_FILE, merge_fields, save_players
+    from .registration import check_players
+
+    cfg, pl = load_registration(directory)
+    check_writable(Path(directory) / PLAYERS_FILE)
+    old = None
+    if player_id is not None:
+        old = next((p for p in pl.players if p.id == player_id), None)
+        if old is None:
+            raise Problem("no_player", f"there is no player with ID {player_id}", {"id": player_id})
+    others = [p for p in pl.players if p.id != player_id]
+    player = _player_from_data(cfg, others, data, old)
     players = others + [player]
-    save_players(directory, players, cfg.tournament.rounds, merge_fields(pl.extra_fields, extra), pl.unfinished)
+    save_players(directory, players, cfg.tournament.rounds, merge_fields(pl.extra_fields, player.extra),
+                 pl.unfinished)
     issues = [i for i in check_players(players, cfg) if f"ID {player.id} (" in i.message]
     return player, issues
+
+
+def save_player_table(directory: Path, changes: dict[int, PlayerData]):
+    """Change several registered players at once (the editable table). All rows are checked first;
+    if any is wrong, nothing is saved and Problem("table_invalid", data={"errors": {id: message}})
+    is raised. Returns (changed players, issues about them)."""
+    from .players import PLAYERS_FILE, merge_fields, save_players
+    from .registration import check_players
+
+    cfg, pl = load_registration(directory)
+    check_writable(Path(directory) / PLAYERS_FILE)
+    players = list(pl.players)
+    errors: dict[int, str] = {}
+    changed = []
+    for pid, data in changes.items():
+        index = next((k for k, p in enumerate(players) if p.id == pid), None)
+        if index is None:
+            errors[pid] = f"there is no player with ID {pid}"
+            continue
+        others = players[:index] + players[index + 1:]
+        try:
+            player = _player_from_data(cfg, others, data, players[index])
+        except Problem as e:
+            errors[pid] = str(e)
+            continue
+        players[index] = player
+        changed.append(player)
+    if errors:
+        raise Problem("table_invalid", "nothing was saved: " + "; ".join(f"ID {k}: {v}" for k, v in errors.items()),
+                      {"errors": errors})
+    if changed:
+        # rows typed in by hand stay so unless changed here (like saving one player in the form)
+        save_players(directory, players, cfg.tournament.rounds,
+                     merge_fields(pl.extra_fields, *(p.extra for p in changed)), pl.unfinished)
+    ids = {p.id for p in changed}
+    issues = [i for i in check_players(players, cfg) if any(f"ID {pid} (" in i.message for pid in ids)]
+    return changed, issues
 
 
 def remove_player(directory: Path, player_id: int):

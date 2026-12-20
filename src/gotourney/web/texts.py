@@ -247,7 +247,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_search_title": "Search the EGD",
         "pl_search_placeholder": "Name (e.g. 'mueller a') or EGD PIN",
         "pl_search_help": "Type part of the name – first and last name in any order. Choose a player with the mouse "
-                          "or with the arrow keys and Enter; the form below is filled in.",
+                          "or with the arrow keys and Enter; the form for a new player is filled in.",
         "pl_egd_loading": "Loading the EGD player list …",
         "pl_egd_status": "EGD list from {date}: {n} players",
         "pl_egd_error": "The EGD player list is not available ({error}). You can still type the players' data.",
@@ -286,6 +286,21 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_filter": "Filter",
         "pl_col_name": "Name",
         "pl_col_rounds": "Rounds",
+        "pl_table_help": "Change any value right in the table, then click 'Save changes' below it. Changed rows are "
+                         "marked. Click a column heading to sort; click again to reverse. ✎ opens the player in the form "
+                         "above (e.g. to look them up in the EGD or to remove them).",
+        "pl_col_egd_gor": "EGD GoR", "pl_col_egd_last": "Last EGD tournament",
+        "pl_col_egd_help": "From the EGD; updated when the player is picked from the EGD search",
+        "pl_open_form": "Open in the form",
+        "pl_table_save": "Save changes", "pl_table_reset": "Discard changes",
+        "pl_table_unsaved": "Changes in the table are not saved yet",
+        "pl_table_nothing": "Nothing was changed in the table.",
+        "pl_table_saved": "Saved {n} changed player(s).",
+        "pl_table_invalid": "Nothing was saved: {n} row(s) have a problem (marked in red). Correct them and save again.",
+        "pl_table_changed_elsewhere": "The player list was changed elsewhere in the meantime (in another window or "
+                                      "program). Nothing was saved. Your changes are shown again on the current list: "
+                                      "check them and save again.",
+        "pl_table_lose": "The table has unsaved changes. They are lost if you save this form now. Continue?",
         "pl_locked": "players.csv is open in another program (LibreOffice, Excel). Changes can only be saved here after it has been saved "
                      "and closed there.",
         "pl_empty": "No players registered yet.",
@@ -593,8 +608,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_search_title": "In der EGD suchen",
         "pl_search_placeholder": "Name (z. B. 'mueller a') oder EGD-PIN",
         "pl_search_help": "Tippen Sie einen Teil des Namens – Vor- und Nachname in beliebiger Reihenfolge. Wählen Sie "
-                          "einen Spieler mit der Maus oder mit den Pfeiltasten und Enter; das Formular unten wird "
-                          "ausgefüllt.",
+                          "einen Spieler mit der Maus oder mit den Pfeiltasten und Enter; das Formular für einen neuen "
+                          "Spieler wird ausgefüllt.",
         "pl_egd_loading": "EGD-Spielerliste wird geladen …",
         "pl_egd_status": "EGD-Liste vom {date}: {n} Spieler",
         "pl_egd_error": "Die EGD-Spielerliste ist nicht verfügbar ({error}). Sie können die Daten der Spieler trotzdem "
@@ -634,6 +649,24 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_filter": "Filtern",
         "pl_col_name": "Name",
         "pl_col_rounds": "Runden",
+        "pl_table_help": "Ändern Sie beliebige Werte direkt in der Tabelle und klicken Sie dann darunter auf "
+                         "„Änderungen speichern“. Geänderte Zeilen sind markiert. Ein Klick auf eine Spaltenüberschrift "
+                         "sortiert, ein zweiter Klick dreht die Reihenfolge um. ✎ öffnet den Spieler im Formular oben "
+                         "(z. B. um ihn in der EGD zu suchen oder ihn zu entfernen).",
+        "pl_col_egd_gor": "EGD-GoR", "pl_col_egd_last": "Letztes EGD-Turnier",
+        "pl_col_egd_help": "Aus der EGD; wird aktualisiert, wenn der Spieler in der EGD-Suche ausgewählt wird",
+        "pl_open_form": "Im Formular öffnen",
+        "pl_table_save": "Änderungen speichern", "pl_table_reset": "Änderungen verwerfen",
+        "pl_table_unsaved": "Änderungen in der Tabelle sind noch nicht gespeichert",
+        "pl_table_nothing": "In der Tabelle wurde nichts geändert.",
+        "pl_table_saved": "{n} geänderte(n) Spieler gespeichert.",
+        "pl_table_invalid": "Nichts gespeichert: {n} Zeile(n) haben ein Problem (rot markiert). Bitte korrigieren und "
+                            "erneut speichern.",
+        "pl_table_changed_elsewhere": "Die Spielerliste wurde inzwischen anderswo geändert (in einem anderen Fenster "
+                                      "oder Programm). Nichts wurde gespeichert. Ihre Änderungen sind auf der aktuellen "
+                                      "Liste wieder eingetragen: Bitte prüfen und erneut speichern.",
+        "pl_table_lose": "Die Tabelle hat ungespeicherte Änderungen. Sie gehen verloren, wenn Sie jetzt dieses Formular "
+                         "speichern. Fortfahren?",
         "pl_locked": "players.csv ist in einem anderen Programm (LibreOffice, Excel) geöffnet. Änderungen können hier erst gespeichert werden, wenn "
                      "die Datei dort gespeichert und geschlossen ist.",
         "pl_empty": "Noch keine Spieler angemeldet.",

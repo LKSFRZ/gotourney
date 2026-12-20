@@ -316,8 +316,11 @@ translation_file = "translation.toml"</pre>
 <pre>gotourney gui -d mein_turnier            # Spielerseite im Browser
 gotourney gui -d mein_turnier --classic  # das unten gezeigte eigene Fenster</pre>
 <p><code>gotourney gui</code> öffnet die Spielerseite der Weboberfläche, die wie das hier beschriebene Fenster
-funktioniert (EGD-Suche mit Autovervollständigung, Formular, Spielerliste). Das eigene Fenster gibt es weiterhin
-mit <code>--classic</code>.</p>
+funktioniert (EGD-Suche mit Autovervollständigung, Formular, Spielerliste). Zusätzlich zeigt ihre Tabelle der
+angemeldeten Spieler alle Angaben und lässt sich direkt bearbeiten: beliebige Werte bei beliebig vielen Spielern
+ändern und unter der Tabelle auf <i>Änderungen speichern</i> klicken. Alle geänderten Zeilen werden zuerst geprüft;
+hat eine ein Problem, wird nichts gespeichert und diese Zeile rot markiert. Ein Klick auf eine Spaltenüberschrift
+sortiert danach. Das eigene Fenster gibt es weiterhin mit <code>--classic</code>.</p>
 <figure>
   <img src="img/gui.png" alt="Anmeldefenster">
   <figcaption>Das Anmeldefenster: EGD-Suche (oben), Spielerformular (Mitte), angemeldete Spieler (unten).

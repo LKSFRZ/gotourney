@@ -518,7 +518,22 @@ def create_app(directory: Path | None = None) -> Flask:
                 "egd_gor": "" if p.egd_gor is None else f"{p.egd_gor:g}",
                 "egd_last_tournament": p.egd_last_tournament}
 
-    def render_players(form: dict, status: int = 200):
+    def players_stamp(d: Path) -> str:
+        """Changes whenever players.csv changes (to notice edits made elsewhere while the table is open)."""
+        try:
+            st = (d / "players.csv").stat()
+            return f"{st.st_mtime_ns}-{st.st_size}"
+        except OSError:
+            return ""
+
+    def table_row(p) -> dict:
+        """The values of one player in the editable table."""
+        return {"surname": p.surname, "first_name": p.first_name, "rank": str(p.rank or ""),
+                "gor": "" if p.gor is None else f"{p.gor:g}", "pin": p.pin, "country": p.country, "club": p.club,
+                "extra": dict(p.extra), "rounds": set(p.rounds), "joker": p.joker, "notes": p.notes}
+
+    def render_players(form: dict, status: int = 200, table_values: dict | None = None,
+                       table_errors: dict | None = None, form_unsaved: bool | None = None):
         d = tdir()
         cfg, pl = workflow.load_registration(d)
         fields = [{"name": f, "values": cfg.registration.values_for(f)} for f in pl.extra_fields]
@@ -531,12 +546,17 @@ def create_app(directory: Path | None = None) -> Flask:
         hand_rows = [rp for rp in plan(pl.unfinished, [p for p in pl.players if id(p) not in hand],
                                        app.config["EGD"].index)
                      if rp.action in ("egd", "choose", "duplicate") and rp.message != "egd_unavailable"]
-        return render_template("players.html", cfg=cfg, players=players, fields=fields, form=form,
+        table_values = table_values or {}
+        rows = [{"p": p, "v": table_values.get(p.id) or table_row(p), "changed": p.id in table_values,
+                 "error": (table_errors or {}).get(p.id, "")} for p in players]
+        return render_template("players.html", cfg=cfg, players=players, rows=rows, fields=fields, form=form,
+                               stamp=players_stamp(d), table_unsaved=bool(table_values),
                                hand_rows=hand_rows, not_in_egd=NOT_IN_EGD, hand_ids={p.id for _, p in pl.unfinished},
                                hand_ready=sum(1 for rp in hand_rows if rp.action in ("egd", "choose")),
                                rounds=range(1, cfg.tournament.rounds + 1), egd_status=app.config["EGD"].status(),
                                locked=workflow.is_open_elsewhere(d / "players.csv"),
-                               form_unsaved=status >= 400,            # shown again after an error: not saved
+                               # shown again after an error: not saved
+                               form_unsaved=status >= 400 if form_unsaved is None else form_unsaved,
                                folder_version=folder_version(d)), status
 
     @app.get("/players")
@@ -617,6 +637,49 @@ def create_app(directory: Path | None = None) -> Flask:
                     "egd_gor": f.get("egd_gor", ""), "egd_last_tournament": data.egd_last_tournament}
             return render_players(form, 422)
         say("success", "pl_saved" if player_id else "pl_added", name=player.name, id=player.id)
+        for i in issues:
+            flash(i.message, {"error": "error", "warning": "warning"}.get(i.level, "info"))
+        return redirect(url_for("players_page"))
+
+    @app.post("/players/table")
+    def players_table_save():
+        """Save the rows changed in the table of registered players (all or nothing)."""
+        d = tdir()
+        if d is None:
+            abort(404)
+        f = request.form
+        cfg, pl = workflow.load_registration(d)
+        ids = [int(x) for x in f.get("changed", "").split(",") if x.strip().isdigit()]
+        if not ids:
+            say("info", "pl_table_nothing")
+            return redirect(url_for("players_page"))
+        changes, posted = {}, {}
+        for pid in ids:
+            k = f"p{pid}_"
+            rounds = {r for r in range(1, cfg.tournament.rounds + 1) if f.get(f"{k}round_{r}")}
+            extra = {name: f.get(f"{k}extra_{i}", "") for i, name in enumerate(pl.extra_fields)}
+            values = {"surname": f.get(k + "surname", ""), "first_name": f.get(k + "first_name", ""),
+                      "rank": f.get(k + "rank", ""), "gor": f.get(k + "gor", ""), "pin": f.get(k + "pin", ""),
+                      "country": f.get(k + "country", ""), "club": f.get(k + "club", ""), "extra": extra,
+                      "rounds": rounds, "joker": bool(f.get(k + "joker")), "notes": f.get(k + "notes", "")}
+            posted[pid] = values
+            changes[pid] = workflow.PlayerData(**{key: v for key, v in values.items()})
+        if f.get("stamp", "") != players_stamp(d):
+            say("error", "pl_table_changed_elsewhere")
+            return render_players(player_form(), 409, table_values=posted, form_unsaved=False)
+        try:
+            changed, issues = workflow.save_player_table(d, changes)
+        except workflow.Problem as e:
+            errors = {}
+            if e.code == "file_open":
+                say("error", "pr_file_open", name="players.csv")
+            elif e.code == "table_invalid":
+                errors = e.data["errors"]
+                say("error", "pl_table_invalid", n=len(errors))
+            else:
+                flash(str(e), "error")
+            return render_players(player_form(), 422, table_values=posted, table_errors=errors, form_unsaved=False)
+        say("success", "pl_table_saved", n=len(changed))
         for i in issues:
             flash(i.message, {"error": "error", "warning": "warning"}.get(i.level, "info"))
         return redirect(url_for("players_page"))

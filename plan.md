@@ -104,6 +104,14 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
   use a decimal point in every language, like the CSV files (user's decision; before, German and
   French PDFs used a comma).
 
+- **Editable players table** (Dec 2026, user's test before 1.0.0): the players page shows all
+  fields of every registered player in a table that is edited in place and sortable by any
+  column, with **one save button for the whole table** (user's choice over saving each cell).
+  Only changed rows are sent and saved; all are checked first, and if one is wrong nothing is
+  saved (`workflow.save_player_table`). A players.csv changed elsewhere meanwhile (mtime/size
+  stamp) is refused, with the changes shown again. The single-player form stays (new players,
+  EGD lookup, removing).
+
 ## Files and interfaces
 
 - Python command line tools, with ~~LibreOffice `.ods` files~~ **CSV files** (Dec 2026) as the only
