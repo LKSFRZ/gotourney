@@ -1,4 +1,4 @@
-"""Standings, the wall list (wall_list.ods) and the EGD result file (.h9)."""
+"""Standings, the wall list (wall_list.csv) and the EGD result file (.h9)."""
 
 from __future__ import annotations
 
@@ -7,15 +7,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import Config
-from .ods import Column, read_sheet, require_columns, write_sheets
+from .table import number, read_table, require_columns, write_table
 from .pairing import rng_for
 from .players import extra_value
 from .rank import Rank
 from .tournament import Tournament
 
-WALL_FILE = "wall_list.ods"
-STANDINGS_FILE = "standings.ods"
-WALL_SHEET = "Wall list"
+WALL_FILE = "wall_list.csv"
+STANDINGS_FILE = "standings.csv"
 NO_COUNTRY = "XX"
 NO_CLUB = "XXXX"
 
@@ -43,20 +42,18 @@ def format_wins(w: float) -> str:
 
 # ---------------------------------------------------------------- standings
 
-def standings_rows(t: Tournament, after_round: int) -> tuple[list[Column], list[list]]:
+def standings_rows(t: Tournament, after_round: int) -> tuple[list[str], list[list]]:
     order = ranking(t, after_round)
-    cols = [Column("Place", 1.4), Column("ID", 1.2), Column("Name", 5.5), Column("Rank", 1.4),
-            Column("Club", 1.6), Column("GoR", 1.6), Column("Start TGoR", 2.2)]
-    cols += [Column(f"after R{r}", 2.0) for r in range(1, after_round + 1)]
-    cols += [Column("Games", 1.6), Column("Wins", 1.4), Column("TGoR", 1.8)]
-    cols += [Column(f, max(2.5, min(6.0, 0.25 * len(f) + 1.0))) for f in t.extra_fields]
+    cols = ["Place", "ID", "Name", "Rank", "Country", "Club", "GoR", "Start TGoR"]
+    cols += [f"after R{r}" for r in range(1, after_round + 1)]
+    cols += ["Games", "Wins", "TGoR"] + list(t.extra_fields)
     rows = []
     for place, pid in enumerate(order, start=1):
         p = t.players[pid]
         games = sum(1 for h in t.history[pid] if h.round <= after_round and h.counts_as_played)
         wins = sum(h.score for h in t.history[pid]
                    if h.round <= after_round and h.counts_as_played and h.score is not None)
-        rows.append([place, pid, p.name, str(p.rank or ""), p.club, round(t.start_gor[pid]),
+        rows.append([place, pid, p.name, str(p.rank or ""), p.country, p.club, round(t.start_gor[pid]),
                      round(t.start[pid])]
                     + [round(t.ratings[r][pid]) for r in range(1, after_round + 1)]
                     + [games, wins, round(t.ratings[after_round][pid])]
@@ -67,7 +64,7 @@ def standings_rows(t: Tournament, after_round: int) -> tuple[list[Column], list[
 def write_standings(t: Tournament, after_round: int) -> Path:
     cols, rows = standings_rows(t, after_round)
     path = t.directory / STANDINGS_FILE
-    write_sheets(path, [(f"After round {after_round}", cols, rows)])
+    write_table(path, cols, rows)
     return path
 
 
@@ -98,11 +95,7 @@ def write_wall_list(t: Tournament) -> Path:
     place_of = {pid: i for i, pid in enumerate(order, start=1)}
     n = t.last_round
     final = t.final_ratings()
-    cols = [Column("Place", 1.4), Column("Surname", 4.0), Column("First name", 3.5),
-            Column("Rank", 1.4), Column("Country", 1.7), Column("Club", 1.7), Column("Wins", 1.4),
-            Column("Start GoR", 2.0), Column("Final TGoR", 2.2)]
-    cols += [Column(f"R{r}", 1.9) for r in range(1, n + 1)]
-    cols += [Column("EGD PIN", 2.3)]
+    cols = WALL_BASE_COLUMNS + [f"R{r}" for r in range(1, n + 1)] + ["EGD PIN"]
     rows = []
     for pid in order:
         p = t.players[pid]
@@ -111,12 +104,8 @@ def write_wall_list(t: Tournament) -> Path:
                      t.wins(pid), round(t.start_gor[pid]), round(final[pid])]
                     + [round_cell(t, pid, r, place_of) for r in range(1, n + 1)]
                     + [p.pin])
-    hist_cols = [Column("Place", 1.4), Column("Name", 5.5), Column("Start TGoR", 2.2)] + \
-        [Column(f"after R{r}", 2.0) for r in range(1, n + 1)]
-    hist = [[place_of[pid], t.players[pid].name, round(t.start[pid])]
-            + [round(t.ratings[r][pid]) for r in range(1, n + 1)] for pid in order]
     path = t.directory / WALL_FILE
-    write_sheets(path, [(WALL_SHEET, cols, rows), ("TGoR history", hist_cols, hist)])
+    write_table(path, cols, rows)
     return path
 
 
@@ -142,7 +131,7 @@ _CELL_RE = re.compile(r"^(0=|\d+[+\-=]/[wb]\d?)$")
 
 def read_wall_list(directory: Path) -> tuple[list[WallLine], list[str]]:
     path = Path(directory) / WALL_FILE
-    sheet = read_sheet(path, WALL_SHEET, fallback_first=True)
+    sheet = read_table(path)
     require_columns(sheet, path, WALL_BASE_COLUMNS)
     round_cols = sorted((h for h in sheet.header if re.fullmatch(r"R\d+", h.strip(), re.I)),
                         key=lambda h: int(h.strip()[1:]))
@@ -150,7 +139,7 @@ def read_wall_list(directory: Path) -> tuple[list[WallLine], list[str]]:
     for row in sheet.rows:
         where = f"{path.name}, row {row.line}"
         try:
-            place = int(float(row.text("Place")))
+            place = int(number(row.text("Place")))
         except ValueError:
             errors.append(f"{where}: invalid place {row.text('Place')!r}")
             continue
@@ -160,11 +149,15 @@ def read_wall_list(directory: Path) -> tuple[list[WallLine], list[str]]:
             if not _CELL_RE.match(cell):
                 errors.append(f"{where}, column {c}: invalid result {cell!r} (e.g. 12+/w2, 3-/b, 0=)")
             results.append(cell)
-        wins = row.get("Wins")
+        wins = row.text("Wins")
+        try:
+            wins = format_wins(number(wins))          # "2,5" (decimal comma) -> "2.5" in the .h9
+        except ValueError:
+            pass
         lines.append(WallLine(
             place=place, surname=row.text("Surname"), first_name=row.text("First name"),
             rank=row.text("Rank"), country=row.text("Country"), club=row.text("Club"),
-            wins=format_wins(wins) if isinstance(wins, float) else row.text("Wins"),
+            wins=wins,
             start=row.text("Start GoR"), final=row.text("Final TGoR"), results=results,
             pin=row.text("EGD PIN"),
         ))

@@ -6,15 +6,15 @@ round all ratings are updated with the EGD formula, using a higher k-factor. Pai
 TGoR difference (blossom algorithm), with full handicap by default. The winner is the player with
 the highest final TGoR.
 
-The tools read and write LibreOffice Calc files (`.ods`), so every step can be checked and edited
-by hand. Features:
+The tools read and write simple table files (`.csv`, opened by a double-click in LibreOffice or Excel),
+so every step can be checked and edited by hand. Features:
 
 - **Registration** with a window that autocompletes from the EGD player list (works offline). You can
   record extra data per player, as free text or with dropdowns.
 - **Pairing**, with boards you fix yourself ("finalized"), latecomers paired after the round has started, jokers for odd rounds and configurable pairing rules (avoid
   same club, children preferably against children, …). Each round also gets two printable pairing
   PDFs: one by board, one with all players sorted by surname.
-- **Results** are entered as `x` marks in the round file. Standings are written as `.ods` and as a
+- **Results** are entered as `x` marks in the round file. Standings are written as `.csv` and as a
   printable cross table PDF.
 - **Wall list** and the **EGD result file** (`.h9`).
 - **Award ceremony** slides (PDF), with configurable prizes. Club codes are shown as full club names,
@@ -50,7 +50,7 @@ The rest of this README is about installing the command line tools with Python.
 You need:
 
 - **Python 3.11 or newer**, with Tkinter for the registration window;
-- **LibreOffice**, to edit the `.ods` files;
+- **LibreOffice** or Excel, to edit the `.csv` files (optional);
 - **this project folder** on your computer.
 
 The examples assume the folder is `TournamentOrgaTool` in your home folder.
@@ -136,14 +136,14 @@ cd my_tournament
 gotourney gui                  # register players (EGD autocomplete)
 gotourney players check
 
-gotourney pair 1               # round_1.ods + printable round_1.pdf / round_1_alphabetical.pdf
+gotourney pair 1               # round_1.csv + printable round_1.pdf / round_1_alphabetical.pdf
 gotourney start 1              # round begins: all boards finalized; 'pair 1' now only pairs latecomers
-# enter the results in round_1.ods: x under "White win", "Draw" or "Black win"
+# enter the results in round_1.csv: x under "White win", "Draw" or "Black win"
 gotourney results check 1
-gotourney standings            # standings.ods and standings.pdf
+gotourney standings            # standings.csv and standings.pdf
 gotourney pair 2               # ... and so on for every round
 
-gotourney wall                 # final wall list (wall_list.ods)
+gotourney wall                 # final wall list (wall_list.csv)
 gotourney h9                   # result file for the EGD
 gotourney awards               # slides for the award ceremony (awards.pdf)
 ```
@@ -173,7 +173,7 @@ tournament, in English or German:
   open tournament, example rating changes and a calculator for one game.
 - **Help**: the documentation of the program (also linked: the quick-start PDF).
 
-All data stays in the tournament folder, so LibreOffice can be used for the same files at any time;
+All data stays in the tournament folder, so LibreOffice or Excel can be used for the same files at any time;
 the pages update themselves. Before every pairing and round start, the tournament files are saved
 as a zip file in `backups/`.
 

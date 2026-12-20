@@ -41,8 +41,8 @@ def show(steps: list[str]) -> None:
 # ---------------------------------------------------------------- overall state
 
 def results_steps(t: Tournament, d: Path, r: int) -> list[str]:
-    return [f"Enter the results in {fpath(d, f'round_{r}.ods')}: an x under 'White win', 'Draw' or 'Black win'\n"
-            f"(save in .ods format and close the file afterwards).",
+    return [f"Enter the results in {fpath(d, f'round_{r}.csv')}: an x under 'White win', 'Draw' or 'Black win'\n"
+            f"(save it in the CSV format and close the file afterwards).",
             f"Check them: {cmd(d, f'results check {r}')}"]
 
 

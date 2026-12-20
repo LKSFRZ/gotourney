@@ -21,7 +21,7 @@ dates   = []                 # DT, e.g. ["2026-09-26", "2026-09-27"]
 class   = "A"                # CL
 time    = 60                 # TM, main thinking time in minutes (per player)
 comment = ""                 # CM, e.g. "(submitted by ...)"
-rounds  = {rounds}                 # number of rounds; R1..Rn columns in players.ods follow this
+rounds  = {rounds}                 # number of rounds; R1..Rn columns in players.csv follow this
 
 [game]
 rules        = "japanese"     # "japanese", "chinese" or "aga"
@@ -85,7 +85,7 @@ points = 150
 [registration]
 gor_outdated_years = 5       # warn if a player's last EGD tournament is older than this
 rank_gor_tolerance = 300     # warn if declared rank and GoR differ by more than this
-extra_fields = ["Fee paid", "Age group"]    # additional player data (columns in players.ods)
+extra_fields = ["Fee paid", "Age group"]    # additional player data (columns in players.csv)
 
 # Fields with a list of values get a dropdown in the registration window and only accept
 # these values; additional fields not listed here are free text.

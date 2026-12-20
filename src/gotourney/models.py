@@ -57,7 +57,7 @@ class Player:
     surname: str
     first_name: str
     rank: Rank | None
-    gor: float | None              # starting TGoR (editable in players.ods)
+    gor: float | None              # starting TGoR (editable in players.csv)
     pin: str = ""
     country: str = ""
     club: str = ""

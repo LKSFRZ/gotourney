@@ -1,4 +1,4 @@
-"""Players typed into players.ods by hand (only a name or an EGD PIN) are completed from the EGD."""
+"""Players typed into players.csv by hand (only a name or an EGD PIN) are completed from the EGD."""
 import re
 
 import pytest
@@ -9,7 +9,7 @@ from gotourney.cli import app
 from gotourney.completion import NOT_IN_EGD, apply, plan
 from gotourney.egd import EGDPlayer, PlayerIndex
 from gotourney.models import Player
-from gotourney.ods import write_sheet
+from gotourney.table import read_table, write_table
 from gotourney.players import columns, load_players, save_players
 from gotourney.rank import Rank
 
@@ -73,17 +73,16 @@ def test_apply_fills_only_empty_cells_and_uses_the_egd_spelling():
     assert (z.id, z.gor, z.pin) == (6, 900.0, "") and not left
 
 
-# ---------------------------------------------------------------- players.ods
+# ---------------------------------------------------------------- players.csv
 
 def write_hand_rows(d, rows, rounds=3):
-    """Append rows (dicts column -> value, no ID) to players.ods like a director in LibreOffice."""
+    """Append rows (dicts column -> value, no ID) to players.csv like a director in LibreOffice."""
     pl = load_players(d, rounds, FIELDS)
     cols = columns(rounds, FIELDS)
-    titles = [c.title for c in cols]
+    titles = cols
     save_players(d, pl.players, rounds, FIELDS)
-    from gotourney.ods import read_sheet
-    old = [[r.get(t) for t in titles] for r in read_sheet(d / "players.ods").rows]
-    write_sheet(d / "players.ods", "Players", cols, old + [[row.get(t) for t in titles] for row in rows])
+    old = [[r.get(t) for t in titles] for r in read_table(d / "players.csv").rows]
+    write_table(d / "players.csv", cols, old + [[row.get(t) for t in titles] for row in rows])
 
 
 def test_rows_without_id_are_players_at_once(make_tournament):
@@ -120,7 +119,7 @@ def test_players_without_rank_are_shown_and_paired_once_they_have_one(make_tourn
     paired = {out.tournament.players[pid].name for g in out.games for pid in g.players()}
     assert paired == {"P1 X", "Weber Lena", "Becker", "Neu"}
     pl = load_players(d, 2, FIELDS)
-    assert not pl.unfinished                                          # the IDs are in players.ods now
+    assert not pl.unfinished                                          # the IDs are in players.csv now
     assert {p.id for p in pl.players} == {pid for g in out.games for pid in g.players()}
 
 
@@ -161,7 +160,7 @@ def test_web_lists_the_rows_and_completes_them(make_tournament):
     application.config["EGD_FETCH"] = lambda pin: next(p for p in EGD if p.pin == pin)
     assert "Rank missing for: Becker, ID 4, Zzyzx" in page(c.get("/dashboard"))
     html = page(c.get("/players"))
-    assert html.count("from players.ods</span>") == 3 and html.count("rank missing</span>") == 3   # in the list
+    assert html.count("from players.csv</span>") == 3 and html.count("rank missing</span>") == 3   # in the list
     assert "Can be completed from the EGD (2)" in html and 'name="choice_4"' in html
     assert "Müller Jonas" in html and "PIN 33333333" in html
     assert 'data-egd-lookup="Zzyzx"' in page(c.get("/players?edit=5"))     # the form looks the name up

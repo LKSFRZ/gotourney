@@ -84,9 +84,15 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
 
 ## Files and interfaces
 
-- Python command line tools, with LibreOffice `.ods` files as the only record. Every file can be
-  edited by hand between steps (first session, Q21). Planned (Dec 2026): **switch from `.ods`
-  to `.csv`**.
+- Python command line tools, with ~~LibreOffice `.ods` files~~ **CSV files** (Dec 2026) as the only
+  record. Every file can be edited by hand between steps (first session, Q21).
+- **CSV instead of `.ods`** (Dec 2026, feedback from another organizer: simpler, also opens in
+  Excel): `;` as separator, UTF-8 with BOM, decimal comma (German Excel turns `6.5` into a date).
+  Reading is tolerant of either separator, encoding and decimal mark. `.ods` support was dropped
+  completely, since no real tournament had used it. The extra sheets were dropped too ("Not
+  playing" and "Participants" in round files, "TGoR history" in the wall list). The sitting-out
+  joker is now recomputed, and the TGoR history is in `standings.csv`. The lock check also
+  covers Excel on Windows.
 - Printouts (2026-11-05/07): pairing PDF by board and alphabetical, standings cross table,
   award ceremony slides with prizes and full club names, and a one-page summary of the system.
   They come in English, German or French, or a custom language from a translation file.

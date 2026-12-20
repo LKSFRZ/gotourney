@@ -5,7 +5,7 @@ import pytest
 
 from gotourney import workflow
 from gotourney.models import Result
-from gotourney.rounds import player_label, read_not_playing, save_round
+from gotourney.rounds import player_label, save_round
 from gotourney.tournament import Tournament
 from gotourney.web import create_app
 
@@ -35,8 +35,7 @@ def finish(d, r):
     rg = t.rounds[r]
     for g in rg.games:
         g.result = Result.WHITE_WINS
-    save_round(rg.path, rg.games, {p: player_label(t.players[p]) for p in t.players}, t.rating_before(r),
-               read_not_playing(rg.path))
+    save_round(rg.path, rg.games, {p: player_label(t.players[p]) for p in t.players}, t.rating_before(r))
 
 
 def page(resp) -> str:
@@ -71,8 +70,8 @@ def test_whole_tournament_through_the_dashboard(make_tournament):
     r = post(c, app, "/do/start", round="1")
     assert "Round 1 started" in page(r) and "Round 1 is running" in page(r)
     assert "0 of 2 results entered" in page(r)
-    r = post(c, app, "/do/open_file", name="round_1.ods")
-    assert app.config["OPENED"] == ["round_1.ods"] and "was opened" in page(r)
+    r = post(c, app, "/do/open_file", name="round_1.csv")
+    assert app.config["OPENED"] == ["round_1.csv"] and "was opened" in page(r)
     r = post(c, app, "/do/check_results", round="1")
     assert "2 of 2 results are missing" in page(r)
     finish(d, 1)
@@ -84,7 +83,7 @@ def test_whole_tournament_through_the_dashboard(make_tournament):
     finish(d, 2)
     r = c.get("/dashboard")
     assert "The tournament is finished" in page(r)
-    for action, name in [("wall", "wall_list.ods"), ("h9", ".h9"), ("awards", "awards.pdf")]:
+    for action, name in [("wall", "wall_list.csv"), ("h9", ".h9"), ("awards", "awards.pdf")]:
         r = post(c, app, f"/do/{action}")
         assert "Created" in page(r) and name in page(r)
 
@@ -95,9 +94,9 @@ def test_problems_are_explained(make_tournament):
     post(c, app, "/do/pair", round="1")
     r = post(c, app, "/do/pair", round="2")
     assert "cannot be paired yet" in page(r) and "Board 1:" in page(r)
-    (d / ".~lock.round_1.ods#").write_text("x", encoding="utf-8")
+    (d / ".~lock.round_1.csv#").write_text("x", encoding="utf-8")
     r = post(c, app, "/do/pair", round="1")
-    assert "is open in LibreOffice" in page(r)
+    assert "is open in another program" in page(r)
 
 
 def test_german_interface(make_tournament):
@@ -125,7 +124,7 @@ def test_security(make_tournament):
     assert c.post("/do/pair", data={"round": "1"}).status_code == 403              # no CSRF token
     assert c.get("/dashboard", headers={"Host": "evil.example:8765"}).status_code == 403
     assert c.get("/file/../tournament.toml").status_code == 404
-    assert c.get("/file/players.ods").status_code == 200
+    assert c.get("/file/players.csv").status_code == 200
     assert c.get("/file/notes.txt").status_code == 404
 
 
@@ -133,9 +132,9 @@ def test_version_changes_when_files_change(make_tournament):
     d = make_tournament([(2000,), (1990,)], rounds=1)
     app, c = client_for(d)
     v1 = c.get("/api/version").get_json()["v"]
-    (d / "players.ods").touch()
+    (d / "players.csv").touch()
     import os, time
-    os.utime(d / "players.ods", (time.time() + 5, time.time() + 5))
+    os.utime(d / "players.csv", (time.time() + 5, time.time() + 5))
     assert c.get("/api/version").get_json()["v"] != v1
 
 
@@ -170,8 +169,8 @@ def test_results_page_refuses_while_open_in_libreoffice(make_tournament):
     d = make_tournament([(2000,), (1990,)], rounds=1)
     app, c = client_for(d)
     post(c, app, "/do/pair", round="1")
-    (d / ".~lock.round_1.ods#").write_text("x", encoding="utf-8")
-    assert "is open in LibreOffice" in page(c.get("/round/1"))
+    (d / ".~lock.round_1.csv#").write_text("x", encoding="utf-8")
+    assert "is open in another program" in page(c.get("/round/1"))
     r = c.post("/round/1/result", data={"csrf": app.config["CSRF"], "board": "1", "result": "white"},
                headers={"X-Requested-With": "fetch"})
     assert r.status_code == 409 and "LibreOffice" in r.get_json()["message"]
@@ -260,8 +259,8 @@ def test_players_in_a_round_cannot_be_removed(make_tournament):
 def test_players_page_refuses_while_open_in_libreoffice(make_tournament):
     d = make_tournament([(2000,)], rounds=1)
     app, c = players_client(d)
-    (d / ".~lock.players.ods#").write_text("x", encoding="utf-8")
-    assert "players.ods is open in LibreOffice" in page(c.get("/players"))
+    (d / ".~lock.players.csv#").write_text("x", encoding="utf-8")
+    assert "players.csv is open in another program" in page(c.get("/players"))
     r = post(c, app, "/players/save", surname="Neu", rank="5k")
     assert r.status_code == 422 and "LibreOffice" in page(r)
 
@@ -299,11 +298,11 @@ def test_pairing_tools_on_round_page(make_tournament):
 
 
 def test_confirm_names_in_browser(make_tournament):
-    from gotourney.ods import write_sheets
+    from gotourney.table import write_table
     from gotourney.rounds import COLUMNS
     d = make_tournament([(2000,), (1990,), (1500,), (1490,)], rounds=1)
-    write_sheets(d / "round_1.ods", [("Pairing", COLUMNS, [[None, None, None, "P1", None, None, None, "P4",
-                                                           None, None, None, None, ""]])])
+    write_table(d / "round_1.csv", COLUMNS, [[None, None, None, "P1", None, None, None, "P4",
+                                                           None, None, None, None, ""]])
     app, c = client_for(d)
     r = c.get("/dashboard")
     assert "Confirm players given by name" in page(r)
@@ -359,7 +358,7 @@ def test_settings_page(make_tournament):
 
 
 def test_extra_fields_follow_the_settings(make_tournament):
-    from gotourney.ods import read_sheet
+    from gotourney.table import read_table
     d = make_tournament([(2000,), (1990,)], rounds=3)
     app, c = client_for(d)
     assert "Age group" in page(c.get("/players"))
@@ -375,7 +374,7 @@ def test_extra_fields_follow_the_settings(make_tournament):
     html = page(c.get("/players"))
     assert "Age group" not in html and "Shirt size" in html
     assert "Age group" not in page(c.get("/settings"))
-    header = read_sheet(d / "players.ods").header           # the columns follow at once
+    header = read_table(d / "players.csv").header           # the columns follow at once
     assert "Shirt size" in header and "Age group" not in header
 
 
@@ -390,7 +389,7 @@ def test_settings_cannot_reduce_rounds_below_paired(make_tournament):
     assert load_config(d).tournament.rounds == 2
     with pytest.raises(Exception, match="already paired"):
         import shutil
-        shutil.copy(d / "round_1.ods", d / "round_2.ods")
+        shutil.copy(d / "round_1.csv", d / "round_2.csv")
         cfg, v = read_settings(d)
         save_settings(d, {"tournament": {"rounds": 1}}, v)
 
@@ -407,7 +406,7 @@ def test_documents_page(make_tournament):
     finish(d, 1)
     r = c.get("/dashboard")
     assert "Standings &amp; documents" in page(r)
-    for action, expect in [("standings", "standings.pdf"), ("wall", "wall_list.ods"), ("h9", ".h9"),
+    for action, expect in [("standings", "standings.pdf"), ("wall", "wall_list.csv"), ("h9", ".h9"),
                            ("awards", "awards.pdf")]:
         r = post(c, app, f"/do/{action}", next="/documents")
         assert r.request.path == "/documents" and expect in page(r)
@@ -418,7 +417,7 @@ def test_documents_page(make_tournament):
     assert "by_hand" in page(r)
     name = re.search(r'href="/backup/([^"]+by_hand[^"]*)"', page(r)).group(1)
     assert c.get(f"/backup/{name}").status_code == 200
-    assert c.get("/backup/../players.ods").status_code == 404
+    assert c.get("/backup/../players.csv").status_code == 404
 
 
 def test_pdfs_are_created_when_opened(make_tournament):
@@ -444,7 +443,7 @@ def test_pdfs_are_created_when_opened(make_tournament):
     assert (d / "round_1.pdf").stat().st_mtime_ns > before
     # the EGD file needs the wall list, then is made fresh from it
     r = c.get("/file/Test.h9", follow_redirects=True)
-    assert "wall_list.ods" in page(r) or r.status_code in (200, 404)
+    assert "wall_list.csv" in page(r) or r.status_code in (200, 404)
     post(c, app, "/do/wall", next="/documents")
     r = c.get("/file/Test.h9")
     assert r.status_code == 200 and b"; TC[]" in r.data
@@ -613,7 +612,7 @@ def test_running_round_next_step_is_the_browser(make_tournament):
     html = page(c.get("/dashboard"))
     assert "Click &#39;Enter results&#39; and then the winner" in html
     card = html[html.index("Next step"):html.index("Rounds")]
-    assert "Open round_1.ods" not in card and "round_1.ods" not in card.split("Pairing (by board)")[0]
+    assert "Open round_1.csv" not in card and "round_1.csv" not in card.split("Pairing (by board)")[0]
 
 
 def test_pairing_problems_are_explained_for_the_browser(make_tournament):
@@ -622,7 +621,7 @@ def test_pairing_problems_are_explained_for_the_browser(make_tournament):
     html = page(post(c, app, "/do/pair", round="1"))
     message = re.search(r'<p class="msg error">([^<]*)</p>', html).group(1)
     assert "3 players are registered for it" in message and "tick &#39;Joker&#39;" in message
-    assert "players.ods" not in message
+    assert "players.csv" not in message
 
 
 # ---------------------------------------------------------------- editing must not replace a player by somebody else

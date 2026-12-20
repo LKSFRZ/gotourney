@@ -7,7 +7,6 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
-    "odfpy>=1.4",
     "networkx>=3.0",
     "typer>=0.12",
     "requests>=2.31",

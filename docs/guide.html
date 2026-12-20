@@ -95,16 +95,16 @@
 </ul>
 
 <h2>2. Overview of the workflow</h2>
-<p>Each step reads and writes LibreOffice Calc files (<code>.ods</code>). You can open, check and change
-them by hand between the steps. The files are the only record of the tournament: there is no hidden
+<p>Each step reads and writes simple table files (<code>.csv</code>), which open in LibreOffice Calc or Excel.
+You can open, check and change them by hand between the steps. The files are the only record of the tournament: there is no hidden
 database.</p>
 
 <div class="flow">
   <div><b>1. Set up</b><code>gotourney init</code><br>tournament.toml</div><div class="arrow">→</div>
-  <div><b>2. Register</b><code>gotourney gui</code><br>players.ods</div><div class="arrow">→</div>
-  <div><b>3. Pair round r</b><code>gotourney pair r</code><br>round_r.ods</div><div class="arrow">→</div>
-  <div><b>4. Results</b>enter in round_r.ods<br><code>results check</code></div><div class="arrow">→</div>
-  <div><b>5. Wall list</b><code>gotourney wall</code><br>wall_list.ods</div><div class="arrow">→</div>
+  <div><b>2. Register</b><code>gotourney gui</code><br>players.csv</div><div class="arrow">→</div>
+  <div><b>3. Pair round r</b><code>gotourney pair r</code><br>round_r.csv</div><div class="arrow">→</div>
+  <div><b>4. Results</b>enter in round_r.csv<br><code>results check</code></div><div class="arrow">→</div>
+  <div><b>5. Wall list</b><code>gotourney wall</code><br>wall_list.csv</div><div class="arrow">→</div>
   <div><b>6. EGD upload</b><code>gotourney h9</code><br>&lt;name&gt;.h9</div>
 </div>
 <p class="small">Steps 3 and 4 are repeated for every round.</p>
@@ -112,14 +112,14 @@ database.</p>
 <p>All files of one tournament live in one folder:</p>
 <pre>my_tournament/
   tournament.toml     settings                                   <span>(step 1)</span>
-  players.ods         registered players                          (step 2)
-  round_1.ods         pairing of round 1; results are entered here (steps 3, 4)
+  players.csv         registered players                          (step 2)
+  round_1.csv         pairing of round 1; results are entered here (steps 3, 4)
   round_1.pdf         printable pairing of round 1, by board      (step 3)
   round_1_alphabetical.pdf   the same, players by surname         (step 3)
-  round_2.ods         ...
-  standings.ods       TGoR after each round                       (step 4)
+  round_2.csv         ...
+  standings.csv       TGoR after each round                       (step 4)
   standings.pdf       printable standings / cross table           (step 4)
-  wall_list.ods       final wall list, editable                   (step 5)
+  wall_list.csv       final wall list, editable                   (step 5)
   awards.pdf          slides for the award ceremony               (step 5)
   &lt;name&gt;.h9           result file for the EGD                     (step 6)</pre>
 
@@ -131,7 +131,7 @@ what to do now, based on the state of the tournament, for example:
 <pre>Next steps:
   → Print round_1.pdf (by board) and round_1_alphabetical.pdf (players A-Z) and put them up.
   → When the games begin: gotourney start 1
-  → Enter the results in round_1.ods: an x under 'White win', 'Draw' or 'Black win'
+  → Enter the results in round_1.csv: an x under 'White win', 'Draw' or 'Black win'
   → Check them: gotourney results check 1</pre>
 The suggested commands can be copied directly (with <code>-d</code> if you work outside the tournament
 folder). Experienced users can switch the hints off with the environment variable
@@ -144,13 +144,13 @@ an <i>overview</i> with the next step; <i>players</i> (EGD search as you type, r
 start (fix boards, swap colours, set handicap, pair two players by hand, confirm players typed by name),
 start the round, pair latecomers and <b>enter results by clicking</b>; <i>standings &amp; documents</i>
 (standings, wall list, EGD file, award slides, backups); and <i>settings</i> as a form instead of editing
-<code>tournament.toml</code>. You can still use LibreOffice for the same files; the pages update themselves.
+<code>tournament.toml</code>. You can still use LibreOffice or Excel for the same files; the pages update themselves.
 Before every pairing and round start, all tournament files are saved as a zip file in the folder
 <code>backups</code>.</div>
 
 <h2>3. Installation</h2>
 <p><b>Requirements on every system:</b> Python 3.11 or newer (with Tkinter for the registration window),
-LibreOffice for editing the <code>.ods</code> files, and the project folder <code>TournamentOrgaTool</code>
+LibreOffice or Excel for editing the <code>.csv</code> files (optional), and the project folder <code>TournamentOrgaTool</code>
 copied to your computer. An internet connection is needed for the installation and for the EGD lookups.
 In the examples below the project folder is in your home folder; adjust the path if it is elsewhere.</p>
 
@@ -229,7 +229,7 @@ gotourney --help</pre>
 
 <h2>4. Setting up a tournament <span class="badge now">AVAILABLE</span></h2>
 <pre>gotourney init my_tournament --name "Spring Go Cup 2026" --rounds 5 --language de</pre>
-<p>This creates the folder with <code>tournament.toml</code>, an empty <code>players.ods</code> and
+<p>This creates the folder with <code>tournament.toml</code>, an empty <code>players.csv</code> and
 <code>translation.toml</code> (see 4.1). <code>--language</code> (<code>en</code>, <code>de</code> or
 <code>fr</code>, default <code>en</code>) sets the language of the PDFs. Open
 <code>tournament.toml</code> in a text editor and fill in the settings <b>before</b> registering players:</p>
@@ -268,14 +268,14 @@ gotourney --help</pre>
   <tr><td colspan="3"><b>[registration]</b></td></tr>
   <tr><td><code>gor_outdated_years</code></td><td>5</td><td>Warn if a player's last EGD tournament is older than this.</td></tr>
   <tr><td><code>rank_gor_tolerance</code></td><td>300</td><td>Warn if declared rank and GoR differ by more than this.</td></tr>
-  <tr><td><code>extra_fields</code></td><td>["Fee paid", "Age group"]</td><td>Additional data you want to record for each player (see 5.6). Each name becomes a column in <code>players.ods</code> and <code>standings.ods</code> and a field in the registration window.</td></tr>
+  <tr><td><code>extra_fields</code></td><td>["Fee paid", "Age group"]</td><td>Additional data you want to record for each player (see 5.6). Each name becomes a column in <code>players.csv</code> and <code>standings.csv</code> and a field in the registration window.</td></tr>
   <tr><td><code>[registration.field_values]</code></td><td>"Fee paid" = ["yes", "no"]</td><td>Fixed values for an additional field. Such a field gets a dropdown and only accepts these values (see 5.6).</td></tr>
 </table>
 <div class="note">Invalid settings are reported with the setting's name, for example
 <code>handicap.komi_even must be one of 6.5, 7.0, 7.5</code>. You can change settings later, including
 <code>rounds</code>. New rounds count as played by all registered players until you change that in
-<code>players.ods</code>. Columns of removed rounds are ignored and disappear the next time
-<code>players.ods</code> is written.</div>
+<code>players.csv</code>. Columns of removed rounds are ignored and disappear the next time
+<code>players.csv</code> is written.</div>
 
 <h3>4.1 Language of the PDFs</h3>
 <p>The printable pairing (<code>round_r.pdf</code>), the standings (<code>standings.pdf</code>) and the award
@@ -287,7 +287,7 @@ translation_file = "translation.toml"</pre>
   <li>This covers all fixed texts: column headings, "Round", "Award ceremony", place, games won, the default
   prize titles, ordinal numbers (1st / 1. / 1re) and the date format (2026-09-26 / 26.09.2026 /
   26/09/2026). Prize titles you write yourself in <code>[awards]</code> are used as they are.</li>
-  <li>The terminal output, the <code>.ods</code> files and the <code>.h9</code> file stay in English; the
+  <li>The terminal output, the <code>.csv</code> files and the <code>.h9</code> file stay in English; the
   <code>.h9</code> format is fixed by the EGD.</li>
   <li><b>Custom language:</b> set <code>language = "custom"</code> and edit <code>translation.toml</code>.
   <code>gotourney init</code> writes this file with the <b>German</b> texts as an example; each entry is
@@ -326,7 +326,7 @@ with <code>--classic</code>.</p>
     <li>a last EGD tournament older than <code>gor_outdated_years</code>, meaning the GoR may be outdated.
     Correct the GoR field if needed.</li>
   </ul></li>
-  <li><b>Add player</b> (or Enter in a form field) writes the player to <code>players.ods</code>
+  <li><b>Add player</b> (or Enter in a form field) writes the player to <code>players.csv</code>
   immediately.</li>
 </ol>
 <ul>
@@ -358,7 +358,7 @@ gotourney egd search "mueller a"                           # find a PIN</pre>
 <code>-x FIELD=VALUE</code> (repeatable) for additional data. Values you give explicitly
 win over the EGD data.</p>
 
-<h3>5.3 The file players.ods <span class="badge now">AVAILABLE</span></h3>
+<h3>5.3 The file players.csv <span class="badge now">AVAILABLE</span></h3>
 <table>
   <thead><tr><th style="width:22%">Column</th><th>Meaning</th></tr></thead>
   <tr><td>ID</td><td>Running number. It identifies the player in the round files. Never change or reuse it.</td></tr>
@@ -400,10 +400,10 @@ gotourney players sync --offline    # only the downloaded player list</pre>
 club, EGD GoR and last tournament. The declared rank is never changed. The GoR column (starting TGoR) is only filled when it is empty, so your
 corrections are never overwritten. Once round 1 has been paired, the starting GoRs are frozen.</p>
 
-<h3>5.5a Players typed into players.ods by hand <span class="badge now">AVAILABLE</span></h3>
+<h3>5.5a Players typed into players.csv by hand <span class="badge now">AVAILABLE</span></h3>
 <pre>gotourney players complete              # live from the EGD
 gotourney players complete --offline    # only the downloaded player list</pre>
-<p>Rows typed into <code>players.ods</code> without an ID – for example only an EGD PIN, or only a name – are
+<p>Rows typed into <code>players.csv</code> without an ID – for example only an EGD PIN, or only a name – are
 completed: rows with a PIN, or with a name that matches exactly one EGD player, get the EGD data (name in EGD
 spelling, country, club, rank, GoR, last tournament). If several EGD players match, the command lists them and you
 choose. Only empty cells are filled. In such rows, empty round cells mean the player plays; <code>-</code> means not
@@ -433,16 +433,16 @@ extra_fields = ["Fee paid", "Age group"]
   case-sensitive (<code>-x "age group=u11"</code> is stored as <code>U11</code>); other values are
   rejected.</li>
   <li><code>players check</code> warns about values that are not in the list, e.g. typed by hand into
-  <code>players.ods</code>.</li>
-  <li><code>players.ods</code> gets one column per field, before <i>Notes</i>.</li>
+  <code>players.csv</code>.</li>
+  <li><code>players.csv</code> gets one column per field, before <i>Notes</i>.</li>
   <li><b>Only the fields listed in <code>extra_fields</code> exist.</b> Add or remove a field in the settings
-  and the forms, lists and <code>standings.ods</code> follow; <code>players.ods</code> gets the new column
-  at once. A removed field disappears everywhere; its column in <code>players.ods</code> is only kept if it
+  and the forms, lists and <code>standings.csv</code> follow; <code>players.csv</code> gets the new column
+  at once. A removed field disappears everywhere; its column in <code>players.csv</code> is only kept if it
   still contains data (nothing is thrown away). A pairing rule or prize that still uses a removed field
   must be removed first. A tournament without <code>extra_fields</code> has no additional fields.</li>
-  <li><b>Columns you add to <code>players.ods</code> by hand</b> are kept when the tools rewrite the file,
+  <li><b>Columns you add to <code>players.csv</code> by hand</b> are kept when the tools rewrite the file,
   but are only shown and used once you add them to <code>extra_fields</code>.</li>
-  <li><code>standings.ods</code> lists all additional fields after the TGoR column, so you can, for example,
+  <li><code>standings.csv</code> lists all additional fields after the TGoR column, so you can, for example,
   sort or filter the standings by age group.</li>
   <li>The values never affect the rating. They affect the pairing only if you write a pairing rule for
   the field (see 6.4).</li>
@@ -454,9 +454,9 @@ extra_fields = ["Fee paid", "Age group"]
 <ol>
   <li><b>Optional – pair some boards yourself first.</b> If you want to fix certain games yourself (for
   example a rematch, or players who must play early), run <code>gotourney pair 3 --template</code>. It creates
-  an empty <code>round_3.ods</code>. Enter those boards with the two player IDs and mark them <code>x</code>
-  in the <i>Finalized</i> column; a board number is optional. The sheet <i>Participants</i> lists the players of the round with their TGoR to
-  help you. If you leave <b>Handicap</b> empty, the default handicap, komi and colours are filled in (White
+  an empty <code>round_3.csv</code>. Enter those boards with the two player IDs and mark them <code>x</code>
+  in the <i>Finalized</i> column; a board number is optional. The player IDs are in <code>players.csv</code>, or give the
+  players by name. If you leave <b>Handicap</b> empty, the default handicap, komi and colours are filled in (White
   and Black may be swapped so that the weaker player gets black). If you enter a handicap, your colours and
   handicap are kept as they are. Such boards may be rematches; you get a warning.
   <br><b>Names instead of IDs:</b> you may leave an ID empty and type the player's name, or part of it, into
@@ -481,7 +481,7 @@ Which player? (1-2, 0 = cancel) [1]: 2</pre>
   post or to collect results on paper. It also writes <code>round_3_alphabetical.pdf</code>: all players of
 the round sorted by surname, each with board, colour, opponent and handicap, so that everybody finds their
 board quickly; players who sit out (e.g. the joker) are listed as "does not play this round". Players may agree on a different handicap; just change the
-  Handicap/Komi cells of that board in <code>round_3.ods</code>. The tools always use what is written in
+  Handicap/Komi cells of that board in <code>round_3.csv</code>. The tools always use what is written in
   the file. After editing the pairing by hand, run <code>gotourney pairing-pdf 3</code> to update both
   PDFs.</li>
   <li><b>Start the round:</b> <code>gotourney start 3</code> finalizes all boards (see 6.2).</li>
@@ -494,13 +494,13 @@ later round exists.</div>
 
 <h3>6.2 Starting a round and latecomers</h3>
 <pre>gotourney start 3</pre>
-<p>When the round begins, <code>start</code> marks every board of <code>round_3.ods</code> as finalized
+<p>When the round begins, <code>start</code> marks every board of <code>round_3.csv</code> as finalized
 (<code>x</code> in the <i>Finalized</i> column). From then on the pairing of these boards is fixed: board
 numbers, colours, handicap and results entered so far never change again.</p>
 <p><b>Players who arrive late</b> can still play the round:</p>
 <ol>
   <li>Register them for round 3: tick round 3 in the registration window, or put an <code>x</code> in their
-  <code>R3</code> column of <code>players.ods</code>. <code>gotourney results check 3</code> lists registered
+  <code>R3</code> column of <code>players.csv</code>. <code>gotourney results check 3</code> lists registered
   players who are not paired yet.</li>
   <li>Run <code>gotourney pair 3</code>. It keeps all finalized boards and pairs only the latecomers among
   each other, with the usual rules (no rematches, pairing rules, handicap). The new boards get the next board
@@ -601,7 +601,7 @@ points = 150
   boards get the free numbers in this order.</li>
 </ul>
 
-<h3>6.6 The round file round_r.ods</h3>
+<h3>6.6 The round file round_r.csv</h3>
 <table>
   <thead><tr><th>Board</th><th>White ID</th><th>White TGoR</th><th>White</th><th>White win</th><th>Draw</th><th>Black win</th><th>Black</th><th>Black TGoR</th><th>Black ID</th><th>Handicap</th><th>Komi</th><th>Finalized</th></tr></thead>
   <tr><td>1</td><td>1</td><td>2300</td><td>○ 5d Becker Anna</td><td style="text-align:center">x</td><td></td><td></td><td>● 3d Fischer Ben</td><td>2290</td><td>2</td><td>0</td><td>6.5</td><td></td></tr>
@@ -612,17 +612,13 @@ points = 150
   for reading only. The tools identify the players by <b>White ID</b> and <b>Black ID</b>.</li>
   <li>Black always receives the handicap stones. The TGoR shown is the TGoR before the round.</li>
   <li><i>Finalized</i>: <code>x</code> = this board is fixed and never changed by <code>pair</code> (set by
-  you or by <code>gotourney start</code>). Round files from older versions have a <i>Manual</i> column
-  instead; it works the same way.</li>
-  <li>The second sheet, <i>Not playing</i>, lists the players who sit out the round (joker, not
-  registered).</li>
-  <li>The file prints in landscape, scaled to the page width, so a pairing can be printed and posted
-  directly.</li>
+  you or by <code>gotourney start</code>).</li>
+  <li>To print and post the pairing, use the pairing PDFs (by board and alphabetical), not the CSV file.</li>
 </ul>
 
 <h2>7. Entering results and standings</h2>
 <h3>7.1 Results</h3>
-<p>Enter the result in <code>round_r.ods</code> with an <b>x</b> in one of the three columns between the
+<p>Enter the result in <code>round_r.csv</code> with an <b>x</b> in one of the three columns between the
 player names: <b>White win</b>, <b>Draw</b> or <b>Black win</b>.</p>
 <table>
   <thead><tr><th style="width:12%">White win</th><th style="width:10%">Draw</th><th style="width:12%">Black win</th><th>Meaning</th><th style="width:30%">Rating</th></tr></thead>
@@ -644,7 +640,7 @@ round, and (as a warning) rematches.</p>
 <h3>7.3 Standings <span class="badge now">AVAILABLE</span></h3>
 <pre>gotourney standings            # all rounds played so far
 gotourney standings --round 2  # after round 2</pre>
-<p>Calculates the TGoR of every player after each round and writes <code>standings.ods</code>, for checking
+<p>Calculates the TGoR of every player after each round and writes <code>standings.csv</code>, for checking
 and for announcing the standings between rounds. Additional player data (5.6) is included as extra
 columns.</p>
 <p>It also writes <code>standings.pdf</code> for printing or posting, in the language set in
@@ -658,15 +654,15 @@ rounded to whole numbers.</p>
 <h2>8. The wall list and the EGD upload <span class="badge now">AVAILABLE</span></h2>
 <h3>8.1 Wall list</h3>
 <pre>gotourney wall</pre>
-<p>Calculates the final TGoR and the places, and writes <code>wall_list.ods</code>. Places are ordered by
-final TGoR (rounded), then lower real starting GoR, then a random draw. A second sheet, <i>TGoR history</i>, shows
-every player's TGoR after each round. You can still correct the wall list by hand, for example a name
+<p>Calculates the final TGoR and the places, and writes <code>wall_list.csv</code>. Places are ordered by
+final TGoR (rounded), then lower real starting GoR, then a random draw. Every player's TGoR after each round is in
+<code>standings.csv</code>. You can still correct the wall list by hand, for example a name
 spelling. All results must be entered before the wall list can be made.</p>
 
 <h3>8.2 EGD result file</h3>
 <pre>gotourney h9                      # writes &lt;tournament code or name&gt;.h9
 gotourney h9 -o spring_cup.h9</pre>
-<p>Generates the result file in the EGD's <code>.h9</code> format from <code>wall_list.ods</code>, so your hand
+<p>Generates the result file in the EGD's <code>.h9</code> format from <code>wall_list.csv</code>, so your hand
 corrections are included. Send this file to the EGD. Header (TC stays empty, the EGD fills it in):</p>
 <pre>; TC[]
 ; CL[A]
@@ -775,23 +771,26 @@ system.</p>
 
 <h2>10. Editing files by hand</h2>
 <ul>
-  <li>Open the <code>.ods</code> files in LibreOffice Calc, change what you need, <b>save in .ods
-  format</b> and <b>close the file</b>.</li>
-  <li>Keep the header row. You may add your own columns (they are ignored), reorder columns, or change
-  formatting. Formatting is lost when a tool rewrites the file.</li>
+  <li>Open the <code>.csv</code> files in LibreOffice Calc or Excel (a double-click is enough), change what you
+  need, <b>save in the CSV format</b> (answer “keep the current format” when asked) and <b>close the file</b>.</li>
+  <li>The tools write the files with <code>;</code> between the columns, as UTF-8, and with a decimal comma
+  (<code>6,5</code>), so German Excel shows them correctly. They read what Excel or LibreOffice saves: <code>;</code>,
+  <code>,</code> or tab between the columns, UTF-8 or Windows encoding, <code>6,5</code> or <code>6.5</code>.</li>
+  <li>Keep the header row. You may add your own columns (they are ignored) or reorder columns. CSV files
+  keep no formatting (column widths, bold text).</li>
   <li><b>Close the file before running a command that writes it.</b> The tools refuse to write a file that
-  is open in LibreOffice, because one of the two versions would otherwise be lost.</li>
+  is open in LibreOffice or Excel, because one of the two versions would otherwise be lost.</li>
   <li>Never change a player's <b>ID</b> once rounds have been paired. Round files refer to players by ID.</li>
-  <li>The registration window notices when <code>players.ods</code> changes on disk and reloads it within two
+  <li>The registration window notices when <code>players.csv</code> changes on disk and reloads it within two
   seconds.</li>
   <li>Error messages name the file and row, for example
-  <code>players.ods, row 7: invalid rank 'xx'</code>.</li>
+  <code>players.csv, row 7: invalid rank 'xx'</code>.</li>
 </ul>
 
 <h2 class="pagebreak">11. Troubleshooting</h2>
 <table>
   <thead><tr><th style="width:38%">Message / problem</th><th>What to do</th></tr></thead>
-  <tr><td><code>… is open in LibreOffice</code></td><td>Save and close the file in LibreOffice, then run the command again. If LibreOffice crashed, delete the leftover lock file <code>.~lock.players.ods#</code> in the tournament folder.</td></tr>
+  <tr><td><code>… is open in another program</code></td><td>Save and close the file in LibreOffice or Excel, then run the command again. If LibreOffice crashed, delete the leftover lock file <code>.~lock.players.csv#</code> in the tournament folder.</td></tr>
   <tr><td><code>tournament.toml not found</code></td><td>You are not in the tournament folder. Use <code>-d &lt;folder&gt;</code> or <code>cd</code> into it.</td></tr>
   <tr><td><code>players given by name, not ID</code></td><td>A round file contains boards with names that have not been looked up yet. Run <code>gotourney pair r</code> for that round.</td></tr>
   <tr><td><code>round r: … players (odd) and no joker</code></td><td>Mark a player of that round as joker, or change who plays that round.</td></tr>
@@ -801,7 +800,7 @@ system.</p>
   <tr><td><code>No module named 'tkinter'</code> / <code>_tkinter</code></td><td>Python was installed without Tkinter. Linux: <code>sudo apt install python3-tk</code>; macOS with Homebrew: <code>brew install python-tk@3.12</code>; Windows: run the Python installer again, choose <i>Modify</i> and select <i>tcl/tk and IDLE</i>. Then create the <code>.venv</code> again.</td></tr>
   <tr><td><code>'gotourney' is not recognized …</code> / <code>command not found</code></td><td>The environment is not active in this terminal. Activate it (3.4) or use the full path <code>.venv/bin/gotourney</code> (Windows: <code>.venv\Scripts\gotourney</code>).</td></tr>
   <tr><td><code>UnicodeEncodeError</code> on Windows</td><td>Happens when the output is redirected into a file. Set the environment variable <code>PYTHONUTF8=1</code>, e.g. in PowerShell: <code>$env:PYTHONUTF8 = 1</code>.</td></tr>
-  <tr><td>Wrong result in an earlier round</td><td>Correct it in that <code>round_r.ods</code>. Standings and wall list are always recalculated from all round files. Rounds that are already paired keep their pairing.</td></tr>
+  <tr><td>Wrong result in an earlier round</td><td>Correct it in that <code>round_r.csv</code>. Standings and wall list are always recalculated from all round files. Rounds that are already paired keep their pairing.</td></tr>
   <tr><td><code>translation.toml: '…' missing, using English</code></td><td>Your own translation file is older than a new text. Add the entry, or write the file again with <code>gotourney translation-file --force</code> (this overwrites your changes).</td></tr>
 </table>
 
@@ -815,16 +814,16 @@ system.</p>
   <tr><td><code>gotourney players list</code></td><td>Show registered players</td><td><span class="badge now">AVAILABLE</span></td></tr>
   <tr><td><code>gotourney players check</code></td><td>Check the registration</td><td><span class="badge now">AVAILABLE</span></td></tr>
   <tr><td><code>gotourney players sync [--offline]</code></td><td>Refresh EGD data of registered players</td><td><span class="badge now">AVAILABLE</span></td></tr>
-  <tr><td><code>gotourney players complete [--offline]</code></td><td>Complete players typed into players.ods by hand (only a name or a PIN)</td><td><span class="badge now">AVAILABLE</span></td></tr>
+  <tr><td><code>gotourney players complete [--offline]</code></td><td>Complete players typed into players.csv by hand (only a name or a PIN)</td><td><span class="badge now">AVAILABLE</span></td></tr>
   <tr><td><code>gotourney egd update</code></td><td>Download the EGD player list</td><td><span class="badge now">AVAILABLE</span></td></tr>
   <tr><td><code>gotourney egd search &lt;query&gt;</code></td><td>Search the EGD player list</td><td><span class="badge now">AVAILABLE</span></td></tr>
   <tr><td><code>gotourney pair &lt;r&gt; [--template] [--force] [--yes]</code></td><td>Pair round r (finalized boards stay unchanged; names are looked up)</td></tr>
   <tr><td><code>gotourney start &lt;r&gt;</code></td><td>Start round r: finalize all boards; afterwards <code>pair</code> only pairs latecomers</td><td><span class="badge now">AVAILABLE</span></td></tr>
   <tr><td><code>gotourney pairing-pdf &lt;r&gt;</code></td><td>Printable pairing → round_r.pdf (by board) and round_r_alphabetical.pdf (by surname); also written by <code>pair</code></td><td><span class="badge now">AVAILABLE</span></td></tr>
   <tr><td><code>gotourney results check &lt;r&gt;</code></td><td>Check the results of round r</td><td><span class="badge now">AVAILABLE</span></td></tr>
-  <tr><td><code>gotourney standings [--round r]</code></td><td>TGoR after each round → standings.ods and standings.pdf</td><td><span class="badge now">AVAILABLE</span></td></tr>
-  <tr><td><code>gotourney wall</code></td><td>Final wall list → wall_list.ods</td><td><span class="badge now">AVAILABLE</span></td></tr>
-  <tr><td><code>gotourney h9 [-o file]</code></td><td>EGD result file from wall_list.ods</td><td><span class="badge now">AVAILABLE</span></td></tr>
+  <tr><td><code>gotourney standings [--round r]</code></td><td>TGoR after each round → standings.csv and standings.pdf</td><td><span class="badge now">AVAILABLE</span></td></tr>
+  <tr><td><code>gotourney wall</code></td><td>Final wall list → wall_list.csv</td><td><span class="badge now">AVAILABLE</span></td></tr>
+  <tr><td><code>gotourney h9 [-o file]</code></td><td>EGD result file from wall_list.csv</td><td><span class="badge now">AVAILABLE</span></td></tr>
   <tr><td><code>gotourney awards [-o file]</code></td><td>Award ceremony slides → awards.pdf</td><td><span class="badge now">AVAILABLE</span></td></tr>
   <tr><td><code>gotourney translation-file [--language] [--force]</code></td><td>Example translation file for <code>language = "custom"</code></td><td><span class="badge now">AVAILABLE</span></td></tr>
   <tr><td><code>gotourney version</code></td><td>Show the version</td><td><span class="badge now">AVAILABLE</span></td></tr>

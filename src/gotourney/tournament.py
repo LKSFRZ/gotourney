@@ -1,4 +1,4 @@
-"""The state of a tournament, computed from players.ods and all round files."""
+"""The state of a tournament, computed from players.csv and all round files."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .config import Config, load_config
 from .models import Game, Player
-from .ods import OdsError
+from .table import TableError
 from .players import load_players, starting_rating
 from .rating import RatedGame, rate_round
 from .rounds import RoundGames, load_round, round_file
@@ -48,7 +48,7 @@ class Tournament:
     extra_fields: list[str] = field(default_factory=list)       # additional player data fields
     history: dict[int, list[PlayedGame]] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
-    unfinished: int = 0                             # rows of players.ods entered by hand (ID not saved yet)
+    unfinished: int = 0                             # rows of players.csv entered by hand (ID not saved yet)
     unrated: list[Player] = field(default_factory=list)   # no rank and no GoR yet: cannot be paired
 
     # ------------------------------------------------------------ loading
@@ -70,7 +70,7 @@ class Tournament:
             try:
                 start_gor[p.id] = starting_rating(p)
             except ValueError:
-                unrated.append(p)                   # e.g. typed into players.ods by hand, rank still missing
+                unrated.append(p)                   # e.g. typed into players.csv by hand, rank still missing
         bar = cfg.rating.top_bar
         start = {pid: (min(g, bar) if bar is not None else g) for pid, g in start_gor.items()}
         rounds: dict[int, RoundGames] = {}
@@ -79,7 +79,7 @@ class Tournament:
                 continue
             try:
                 rounds[r] = load_round(directory, r, cfg.handicap.komi_even)
-            except OdsError as e:
+            except TableError as e:
                 errors.append(str(e))
         for r, rg in rounds.items():
             if rg.unresolved and r != names_allowed_in_round:

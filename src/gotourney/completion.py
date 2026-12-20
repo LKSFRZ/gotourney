@@ -1,4 +1,4 @@
-"""Completing players typed into players.ods by hand (e.g. only a name or only an EGD PIN).
+"""Completing players typed into players.csv by hand (e.g. only a name or only an EGD PIN).
 
 ``plan()`` looks at every such row and decides, without changing anything, what will happen:
 
@@ -27,7 +27,7 @@ MAX_CANDIDATES = 12
 
 @dataclass
 class RowPlan:
-    line: int                               # row in players.ods
+    line: int                               # row in players.csv
     player: Player                          # as read from the file (id 0)
     action: str                             # "egd" | "choose" | "local" | "missing" | "duplicate"
     egd: EGDPlayer | None = None            # for "egd"
@@ -166,7 +166,7 @@ def apply(plans: list[RowPlan], registered: list[Player], fill_gor: bool) -> tup
         if p.gor is None and p.rank is not None and p.rank.kind != "p":
             p.gor = float(p.rank.to_gor())
             changes.append(f"GoR {p.gor:.0f} (from rank)")
-        if not p.id:                                   # rows read from players.ods already have their new ID
+        if not p.id:                                   # rows read from players.csv already have their new ID
             p.id = next_id(taken)
             taken.append(p)
         done.append(Completed(p, rp.line, changes))

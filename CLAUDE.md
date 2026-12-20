@@ -15,9 +15,9 @@ often non-technical, who run the packaged program without supervision.
 ## Status (Dec 2026)
 
 v0.2.0 hasn't been used at a real tournament yet. The first likely use is on 2027-01-08, with
-the user as TD. Feedback from another organizer is waiting to be talked through. Likely next
-work: switch the files from `.ods` to `.csv`, and add pairing options (e.g. matching by
-starting GoR).
+the user as TD. Feedback from another organizer is being worked through (Klub wording, country
+and club in the standings and the switch from `.ods` to `.csv` are done). Likely next work:
+pairing options (e.g. matching by starting GoR).
 
 ## How to work here
 
@@ -48,13 +48,20 @@ on every push. A `v*` tag also creates a GitHub release. The version is in both
 ## Architecture (`src/gotourney/`)
 
 - **Files are the only record.** A tournament is a folder containing `tournament.toml`,
-  `players.ods`, `round_<r>.ods`, generated `standings.*`, `wall_list.ods`, `<name>.h9`, PDFs
+  `players.csv`, `round_<r>.csv`, generated `standings.*`, `wall_list.csv`, `<name>.h9`, PDFs
   and `backups/`. There is no database or hidden state. Everything is recomputed from the files
-  on every load (`tournament.py: Tournament.load` → `_compute`). Directors may edit any `.ods` in
-  LibreOffice between steps, so parsing must tolerate hand edits and errors must name the
-  sheet, row and column.
-- **Before writing**, refuse if the LibreOffice lock file `.~lock.<name>#` exists
-  (`workflow.check_writable`). Writes are atomic. Steps that can't be undone make a zip backup
+  on every load (`tournament.py: Tournament.load` → `_compute`). Directors may edit any `.csv` in
+  LibreOffice or Excel between steps, so parsing must tolerate hand edits and errors must name the
+  file and row.
+- **CSV format** (`table.py`): written with `;`, UTF-8 with BOM and a decimal comma (`6,5`), so a
+  double-click opens it correctly in German Excel. Reading accepts `;`/`,`/tab, UTF-8 or
+  Windows-1252, and `6,5` or `6.5`: always parse numbers with `table.number`. One table per
+  file. Nothing may live only in the file that the program needs back, except what the director
+  enters (e.g. the sitting-out joker is recomputed by `workflow.joker_sitting_out`). `.ods` is not
+  supported any more.
+- **Before writing**, refuse if the file is open elsewhere: LibreOffice's lock file
+  `.~lock.<name>#`, or Excel's file lock on Windows (`workflow.is_open_elsewhere`,
+  `check_writable`). Writes are atomic. Steps that can't be undone make a zip backup
   first (`workflow.backup`, keeps the newest 30).
 - **`workflow.py`** is the shared layer that both the CLI and the web call. It raises
   `Problem(code, message, data)` and asks questions through a `Resolver` callback. Each

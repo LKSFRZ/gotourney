@@ -9,7 +9,7 @@ import typer
 from . import __version__, egd, hints
 from .hints import cmd
 from .config import CONFIG_FILE, Config, ConfigError, load_config
-from .ods import OdsError
+from .table import TableError
 from .players import PLAYERS_FILE, PlayerList, load_players, save_players, starting_rating
 from .rank import RankError
 from .registration import RegistrationError, check_players, new_player, parse_rounds, sync_player
@@ -21,7 +21,7 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
-players_app = typer.Typer(help="Player registration (players.ods).", no_args_is_help=True)
+players_app = typer.Typer(help="Player registration (players.csv).", no_args_is_help=True)
 app.add_typer(players_app, name="players")
 egd_app = typer.Typer(help="European Go Database: player list and lookups.", no_args_is_help=True)
 app.add_typer(egd_app, name="egd")
@@ -41,16 +41,17 @@ def warn(message: str) -> None:
 
 
 def ensure_not_open(path: Path) -> None:
-    """Refuse to overwrite a file that is open in LibreOffice (its changes would be lost)."""
-    lock = path.with_name(f".~lock.{path.name}#")
-    if lock.exists():
-        fail(f"{path} is open in LibreOffice. Save and close it first, then run the command again.")
+    """Refuse to overwrite a file that is open in LibreOffice or Excel (its changes would be lost)."""
+    from .workflow import is_open_elsewhere
+    if is_open_elsewhere(path):
+        fail(f"{path} is open in another program (LibreOffice, Excel). Save and close it first, "
+             f"then run the command again.")
 
 
 def load_tournament(directory: Path, names_allowed_in_round: int | None = None) -> Tournament:
     try:
         t = Tournament.load(directory, names_allowed_in_round=names_allowed_in_round)
-    except (ConfigError, OdsError, TournamentError) as e:
+    except (ConfigError, TableError, TournamentError) as e:
         fail(str(e))
     return t
 
@@ -65,7 +66,7 @@ def load(directory: Path) -> tuple[Config, PlayerList]:
     try:
         cfg = load_config(directory)
         players = load_players(directory, cfg.tournament.rounds, cfg.registration.extra_fields)
-    except (ConfigError, OdsError) as e:
+    except (ConfigError, TableError) as e:
         fail(str(e))
     for w in players.warnings:
         warn(w)
@@ -129,7 +130,7 @@ def init(
     language: str = typer.Option("en", "--language", "-l",
                                  help="Language of the PDFs: en, de or fr (custom: edit tournament.toml)."),
 ) -> None:
-    """Create a new tournament: tournament.toml, an empty players.ods and translation.toml."""
+    """Create a new tournament: tournament.toml, an empty players.csv and translation.toml."""
     from . import workflow
     from .i18n import TRANSLATION_FILE
 
@@ -166,7 +167,7 @@ def players_add(
                                     help="Additional data, e.g. -x 'Fee paid=yes' (repeatable)."),
     directory: Path = typer.Option(Path("."), "--dir", "-d", help=DIR_HELP),
 ) -> None:
-    """Register a player in players.ods.
+    """Register a player in players.csv.
 
     With --pin, missing data (name, rank, GoR, country, club) is taken from the EGD.
     Additional fields are defined in tournament.toml (registration.extra_fields).
@@ -232,7 +233,7 @@ def players_list(directory: Path = typer.Option(Path("."), "--dir", "-d", help=D
 
 @players_app.command("check")
 def players_check(directory: Path = typer.Option(Path("."), "--dir", "-d", help=DIR_HELP)) -> None:
-    """Check players.ods for problems (duplicates, missing ratings, odd rounds without joker, ...)."""
+    """Check players.csv for problems (duplicates, missing ratings, odd rounds without joker, ...)."""
     cfg, pl = load(directory)
     issues = check_players(pl.players, cfg)
     colours = {"error": typer.colors.RED, "warning": typer.colors.YELLOW, "info": None}
@@ -247,7 +248,7 @@ def players_check(directory: Path = typer.Option(Path("."), "--dir", "-d", help=
     typer.echo(f"{len(pl.players)} players, {errors} error(s), {warnings} warning(s).")
     if errors:
         hints.show([f"Fix the errors listed above in the registration window ({cmd(directory, 'gui')})\n"
-                    f"or in players.ods, then check again: {cmd(directory, 'players check')}"])
+                    f"or in players.csv, then check again: {cmd(directory, 'players check')}"])
         raise typer.Exit(1)
     steps = ["Look at the warnings above; they do not stop the tournament."] if warnings else []
     t = Tournament.load(directory)
@@ -291,7 +292,7 @@ def gui(
     gui_module.run(directory, cfg, refresh_list=True if update_list else None)
     try:
         t = Tournament.load(directory)
-    except (ConfigError, OdsError, TournamentError):
+    except (ConfigError, TableError, TournamentError):
         return
     hints.show(hints.overall(t, directory))
 
@@ -335,11 +336,11 @@ def players_complete(
     offline: bool = typer.Option(False, "--offline", help="Use only the cached EGD player list."),
     yes: bool = typer.Option(False, "--yes", "-y", help="Do not ask; rows with several possible players are left."),
 ) -> None:
-    """Complete players typed into players.ods by hand (e.g. only a name or an EGD PIN, no ID).
+    """Complete players typed into players.csv by hand (e.g. only a name or an EGD PIN, no ID).
 
     Rows with an EGD PIN, or a name that matches exactly one EGD player, get their data from the
     EGD (name in EGD spelling, country, club, rank, GoR) and an ID. If several EGD players match,
-    you choose. Players not in the EGD need a rank. Values typed in players.ods are kept.
+    you choose. Players not in the EGD need a rank. Values typed in players.csv are kept.
     """
     from . import workflow
     from .completion import NOT_IN_EGD
@@ -355,7 +356,7 @@ def players_complete(
     except workflow.Problem as e:
         explain(e, directory)
     if not plans:
-        typer.echo("No rows entered by hand: every player in players.ods has an ID.")
+        typer.echo("No rows entered by hand: every player in players.csv has an ID.")
         raise typer.Exit()
     choices = {}
     for rp in plans:
@@ -366,7 +367,7 @@ def players_complete(
             typer.echo(f"  {i}  {c.describe()}")
         local = rp.player.rank is not None or rp.player.gor is not None
         if local:
-            typer.echo("  0  not in the EGD (use the rank from players.ods)")
+            typer.echo("  0  not in the EGD (use the rank from players.csv)")
         answer = typer.prompt("Number (Enter = leave the row for now)", default="", show_default=False).strip()
         if answer.isdigit() and 1 <= int(answer) <= len(rp.candidates):
             choices[rp.line] = rp.candidates[int(answer) - 1].pin
@@ -483,8 +484,8 @@ def pair(
         hints.show([
             f"Open {path.name} and enter the boards you want to pair yourself, one per row:\n"
             f"White ID and Black ID (or names in the White / Black columns) and an x in 'Finalized'.\n"
-            f"The sheet 'Participants' lists the players of the round.",
-            "Save the file in .ods format and close it.",
+            f"The IDs are in players.csv; '{cmd(directory, 'players list')}' shows them too.",
+            "Save the file (keep the CSV format) and close it.",
             f"Then pair all other players: {cmd(directory, f'pair {round_no}')}",
         ])
         return
@@ -517,7 +518,7 @@ def pair(
     else:
         steps = [f"Print {hints.fpath(directory, f'round_{r}.pdf')} (by board) and round_{r}_alphabetical.pdf "
                  f"(players A-Z)\nand put them up.",
-                 f"To change a board: edit {hints.fpath(directory, f'round_{r}.ods')} (an x in 'Finalized' keeps a board as it is),\n"
+                 f"To change a board: edit {hints.fpath(directory, f'round_{r}.csv')} (an x in 'Finalized' keeps a board as it is),\n"
                  f"save, close and run {cmd(directory, f'pair {r}')} again.",
                  f"When the games begin: {cmd(directory, f'start {r}')}"]
     hints.show(steps + hints.results_steps(t, directory, r))
@@ -535,7 +536,7 @@ def explain(e, directory: Path, round_no: int | None = None) -> None:
         for board, white, black in d["boards"]:
             typer.echo(f"  board {board}: {white} - {black}", err=True)
         hints.show([
-            f"Enter the missing results in {hints.fpath(directory, f'round_{r}.ods')} (an x under "
+            f"Enter the missing results in {hints.fpath(directory, f'round_{r}.csv')} (an x under "
             f"'White win', 'Draw' or 'Black win').",
             "A game that will not be played (e.g. a player left): enter a forfeit, x! for the winner,\n"
             "or ! under both 'White win' and 'Black win' if both lose. Forfeits are not rated.",
@@ -601,7 +602,7 @@ def pairing_pdf_command(
     round_no: int = typer.Argument(..., metavar="ROUND"),
     directory: Path = typer.Option(Path("."), "--dir", "-d", help=DIR_HELP),
 ) -> None:
-    """Write the printable pairing PDFs of a round, e.g. after editing round_<r>.ods.
+    """Write the printable pairing PDFs of a round, e.g. after editing round_<r>.csv.
 
     round_<r>.pdf: by board, with result columns and handicap.
     round_<r>_alphabetical.pdf: all players by surname, with board, colour, opponent and handicap.
@@ -644,8 +645,8 @@ def results_check(
         warn(w)
     typer.echo(f"Round {round_no}: {check.boards - len(check.missing)} of {check.boards} results entered.")
     if check.missing:
-        hints.show([f"Enter the missing results in {hints.fpath(directory, f'round_{round_no}.ods')} (an x under 'White win', 'Draw' or\n"
-                    f"'Black win'), save in .ods format, close the file and check again:\n"
+        hints.show([f"Enter the missing results in {hints.fpath(directory, f'round_{round_no}.csv')} (an x under 'White win', 'Draw' or\n"
+                    f"'Black win'), save it (keep the CSV format), close the file and check again:\n"
                     f"{cmd(directory, f'results check {round_no}')}"])
         raise typer.Exit(1)
     if round_no == t.last_round:
@@ -659,7 +660,7 @@ def standings(
     round_no: int = typer.Option(None, "--round", "-r", help="Standings after this round (default: last)."),
     directory: Path = typer.Option(Path("."), "--dir", "-d", help=DIR_HELP),
 ) -> None:
-    """Show the TGoR standings and write standings.ods and standings.pdf."""
+    """Show the TGoR standings and write standings.csv and standings.pdf."""
     from . import workflow
 
     try:
@@ -671,12 +672,12 @@ def standings(
         warn(w)
     typer.echo(f"Standings after round {r}:" if r else "Starting ratings:")
     typer.echo(f"{'Pl':>3}  {'Name':<28} {'Rank':>4} {'Start':>5}  {'Games':>5} {'Wins':>4}  {'TGoR':>5}")
-    idx = {c.title: i for i, c in enumerate(out.columns)}
+    idx = {c: i for i, c in enumerate(out.columns)}
     for row in out.rows:
         place, name, rank, start = (row[idx[k]] for k in ("Place", "Name", "Rank", "Start TGoR"))
         games, wins, tgor = (row[idx[k]] for k in ("Games", "Wins", "TGoR"))
         typer.echo(f"{place:>3}  {name[:28]:<28} {rank:>4} {start:>5}  {games:>5} {wins:>4g}  {tgor:>5}")
-    typer.echo(f"Wrote {out.ods}.")
+    typer.echo(f"Wrote {out.table}.")
     if out.pdf_error:
         warn(f"PDF not written: {out.pdf_error}")
         return
@@ -695,7 +696,7 @@ def standings(
 
 @app.command()
 def wall(directory: Path = typer.Option(Path("."), "--dir", "-d", help=DIR_HELP)) -> None:
-    """Compute the final places and write wall_list.ods (editable; used by 'gotourney h9')."""
+    """Compute the final places and write wall_list.csv (editable; used by 'gotourney h9')."""
     from . import workflow
 
     try:
@@ -706,7 +707,7 @@ def wall(directory: Path = typer.Option(Path("."), "--dir", "-d", help=DIR_HELP)
     typer.echo(f"Wrote {path} ({len(t.players)} players, {t.last_round} rounds).")
     hints.show([
         f"Check {hints.fpath(directory, path.name)} (e.g. the spelling of names) and correct it by hand if needed;\n"
-        f"save in .ods format and close it.",
+        f"save it (keep the CSV format) and close it.",
         f"Create the result file for the EGD: {cmd(directory, 'h9')}",
         f"Create the slides for the award ceremony: {cmd(directory, 'awards')}",
     ])
@@ -717,7 +718,7 @@ def h9(
     output: Path = typer.Option(None, "--output", "-o", help="Output file (default: <code or name>.h9)."),
     directory: Path = typer.Option(Path("."), "--dir", "-d", help=DIR_HELP),
 ) -> None:
-    """Write the EGD result file (.h9) from wall_list.ods."""
+    """Write the EGD result file (.h9) from wall_list.csv."""
     from . import workflow
 
     try:
@@ -728,7 +729,7 @@ def h9(
         warn(w)
     typer.echo(f"Wrote {path} ({count} players).")
     steps = [f"Send {path} to the EGD: usually to your national rating officer, who uploads it\n"
-             f"(see europeangodatabase.eu). If you correct wall_list.ods later, run this command again."]
+             f"(see europeangodatabase.eu). If you correct wall_list.csv later, run this command again."]
     if not (directory / "awards.pdf").exists():
         steps.append(f"Create the slides for the award ceremony: {cmd(directory, 'awards')}")
     hints.show(steps)
@@ -827,6 +828,6 @@ def start(
     typer.echo(f"Round {round_no} started: {out.boards} board(s) finalized ({out.newly} newly).")
     hints.show([
         f"Latecomers: register them for round {round_no} (registration window, or an x in column R{round_no}\n"
-        f"of {hints.fpath(directory, 'players.ods')}), then run {cmd(directory, f'pair {round_no}')} - they are paired among each\n"
+        f"of {hints.fpath(directory, 'players.csv')}), then run {cmd(directory, f'pair {round_no}')} - they are paired among each\n"
         f"other on new boards; the running boards stay as they are.",
     ] + hints.results_steps(t, directory, round_no))

@@ -30,9 +30,9 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
       it needs the internet only for the EGD player search.</li>
     <li><b>Files:</b> each tournament is a folder with a few files – settings, players, one file per round. These files
       are the only record: there is no hidden database. Every page reads them fresh, every button writes them.</li>
-    <li><b>LibreOffice:</b> the player and round files are spreadsheets (<code>.ods</code>). You can open them in
-      LibreOffice Calc at any time, check or change them, save – the browser page updates itself within a few seconds.
-      Browser and LibreOffice are equal: use whatever is more convenient for a step.</li>
+    <li><b>LibreOffice or Excel:</b> the player and round files are tables (<code>.csv</code>). You can open them in
+      LibreOffice Calc or Excel at any time, check or change them, save – the browser page updates itself within a few
+      seconds. Browser and spreadsheet program are equal: use whatever is more convenient for a step.</li>
     <li><b>Next step:</b> the <b>Overview</b> always shows what to do next, with the right buttons.</li>
   </ul>
 </section>
@@ -108,8 +108,8 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
     as <b>doubtful</b> if it differs from the declared rank by more than the tolerance.</p>
   <p><b>Additional player data</b> are your own columns, e.g. <i>Fee paid</i> or <i>Age group</i>. With values
     (<code>yes, no</code>) the field is a dropdown; without, it is free text. Only the fields listed here exist: they appear
-    in the registration form, in <code>players.ods</code> and in the standings. Remove a field and it disappears (its
-    column in <code>players.ods</code> stays only if it still contains data). A rule or prize that uses a field must be
+    in the registration form, in <code>players.csv</code> and in the standings. Remove a field and it disappears (its
+    column in <code>players.csv</code> stays only if it still contains data). A rule or prize that uses a field must be
     removed before the field.</p>
   <h3>Award ceremony</h3>
   <p>Prizes are shown as slides, one per winner, in the order of the list (put the 1st place last for a climax).</p>
@@ -148,13 +148,13 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
     <li><b>Change a player:</b> click the name in the list. <b>Remove:</b> only possible as long as the player is in no
       round; afterwards untick their remaining rounds instead.</li>
     <li><span class="btnlike">Check registration</span> lists errors (e.g. missing rank) and warnings before pairing.</li>
-    <li>Everything is stored in <code>players.ods</code>. Each player has a fixed <b>ID</b>, which the round files use.</li>
+    <li>Everything is stored in <code>players.csv</code>. Each player has a fixed <b>ID</b>, which the round files use.</li>
   </ul>
-  <h3>Entering players in players.ods by hand</h3>
-  <p>You can also type players straight into <code>players.ods</code> in LibreOffice – for example from a paper list.
+  <h3>Entering players in players.csv by hand</h3>
+  <p>You can also type players straight into <code>players.csv</code> in LibreOffice or Excel – for example from a paper list.
     Leave the <b>ID</b> empty and type only what you have: an <b>EGD PIN</b>, or a <b>name</b> (surname, ideally also
     the first name). Round cells left empty mean the player plays; <code>-</code> means not this round.</p>
-  <p>Such players appear in the player list at once (marked <i>from players.ods</i>) and are paired like everyone
+  <p>Such players appear in the player list at once (marked <i>from players.csv</i>) and are paired like everyone
     else; their IDs are written to the file with the next change, at the latest when the next round is paired.</p>
   <ul>
     <li><b>The EGD knows them</b> (a PIN, or a name that matches exactly one EGD player, or several to choose from): the box
@@ -170,7 +170,7 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
 <section id="pair">
   <h2>Pairing a round</h2>
   <p><span class="btnlike">Pair round 1</span> pairs all players registered for the round (see
-    <a href="{{ url_for('system_page') }}#pairing">how pairing works</a>) and creates <code>round_1.ods</code>.
+    <a href="{{ url_for('system_page') }}#pairing">how pairing works</a>) and creates <code>round_1.csv</code>.
     The round page shows the boards. The pairing can be printed in two forms:
     <span class="btnlike">Pairing (by board)</span> and <span class="btnlike">Pairing (A–Z)</span> (players sorted by
     surname – easy to find your board). Both PDFs are always created fresh from the round file.</p>
@@ -185,7 +185,7 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
   <p><b>Pair two players by hand:</b> choose White, Black and optionally the handicap. They get a fixed board; their
     previous opponents are paired again.</p>
   <p><b>Pair again</b> replaces all boards that are not fixed – useful after a late cancellation or registration.</p>
-  <p>In LibreOffice you can also write a pairing into <code>round_N.ods</code> yourself: player IDs, or just names
+  <p>In LibreOffice or Excel you can also write a pairing into <code>round_N.csv</code> yourself: player IDs, or just names
     (<code>Becker</code>, <code>becker a</code>). Names are matched to players and shown for confirmation; mark such boards in
     the column <i>Finalized</i> so they are kept.</p>
   <div class="box warn">A round can only be paired when all results of the previous rounds are entered. A game that will
@@ -202,7 +202,7 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
     The result is saved at once (“Saved”). <i>More</i> has forfeits – <i>White/Black wins by forfeit</i>, <i>Both lose</i> –
     and <i>Clear result</i>. <i>Show only missing results</i> and <i>Find a player</i> help in large rounds. A correction is
     simply another click.</p>
-  <p>In LibreOffice the results are marks in <code>round_N.ods</code>:</p>
+  <p>In LibreOffice or Excel the results are marks in <code>round_N.csv</code>:</p>
   <table class="info">
     <thead><tr><th>Result</th><th>White win</th><th>Draw</th><th>Black win</th></tr></thead>
     <tr><td>White wins</td><td>x</td><td></td><td></td></tr>
@@ -222,8 +222,8 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
   <p>The page <b>Standings</b> shows the current table and everything you need at the end:</p>
   <ul>
     <li><b>Standings</b> – <code>standings.pdf</code> (to put up: name, rank, TGoR with change, opponents per round) and
-      <code>standings.ods</code> (with all columns, including additional data). Always with the latest results.</li>
-    <li><b>Wall list</b> – the final places in <code>wall_list.ods</code>. <span class="btnlike">Create</span> it after the
+      <code>standings.csv</code> (with all columns, including additional data). Always with the latest results.</li>
+    <li><b>Wall list</b> – the final places in <code>wall_list.csv</code>. <span class="btnlike">Create</span> it after the
       last round; you may then correct names in it by hand.</li>
     <li><b>EGD result file</b> – the <code>.h9</code> file made from the wall list. Send it to your national rating
       officer. A preview of its content is on the page.</li>
@@ -243,19 +243,19 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
   <table class="info">
     <thead><tr><th>File</th><th>Content</th></tr></thead>
     <tr><td><code>tournament.toml</code></td><td>Settings</td></tr>
-    <tr><td><code>players.ods</code></td><td>Registered players: ID, name, rank, GoR, club, rounds, joker, additional data</td></tr>
-    <tr><td><code>round_1.ods</code>, …</td><td>Pairing and results of each round</td></tr>
+    <tr><td><code>players.csv</code></td><td>Registered players: ID, name, rank, GoR, club, rounds, joker, additional data</td></tr>
+    <tr><td><code>round_1.csv</code>, …</td><td>Pairing and results of each round</td></tr>
     <tr><td><code>round_1.pdf</code>, <code>round_1_alphabetical.pdf</code></td><td>Printable pairings</td></tr>
-    <tr><td><code>standings.ods</code>, <code>standings.pdf</code></td><td>Standings with TGoR after each round</td></tr>
-    <tr><td><code>wall_list.ods</code></td><td>Final wall list (editable)</td></tr>
+    <tr><td><code>standings.csv</code>, <code>standings.pdf</code></td><td>Standings with TGoR after each round</td></tr>
+    <tr><td><code>wall_list.csv</code></td><td>Final wall list (editable)</td></tr>
     <tr><td><code>*.h9</code></td><td>Result file for the EGD</td></tr>
     <tr><td><code>awards.pdf</code></td><td>Slides for the award ceremony</td></tr>
     <tr><td><code>translation.toml</code></td><td>Texts for the language <i>custom</i></td></tr>
     <tr><td><code>clubs.csv</code> (optional)</td><td>Additional or corrected club names: <code>code,name</code></td></tr>
     <tr><td><code>backups/</code></td><td>Automatic backups</td></tr>
   </table>
-  <p>When you change a file in LibreOffice: keep the <b>.ods format</b> when saving, and <b>close the file</b> afterwards.
-    While a file is open in LibreOffice (🔒), the program does not change it.</p>
+  <p>When you change a file in LibreOffice or Excel: keep the <b>CSV format</b> when saving, and <b>close the file</b>
+    afterwards. While a file is open there (🔒), the program does not change it.</p>
 </section>
 
 <section id="cli">
@@ -268,8 +268,8 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
 
 <section id="problems">
   <h2>Problems and solutions</h2>
-  <h3>“… is open in LibreOffice”</h3>
-  <p>Save the file in LibreOffice (keep the .ods format), close it, and click again. If LibreOffice crashed, a lock file
+  <h3>“… is open in another program”</h3>
+  <p>Save the file in LibreOffice or Excel (keep the CSV format), close it, and click again. If LibreOffice crashed, a lock file
     <code>.~lock.…#</code> may be left in the folder; delete it.</p>
   <h3>“Odd number of players and no joker”</h3>
   <p>Mark a player as joker on the Players page (or ask someone to sit out and untick the round for them), then pair again.</p>

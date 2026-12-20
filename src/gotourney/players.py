@@ -1,4 +1,4 @@
-"""Loading and saving ``players.ods``."""
+"""Loading and saving ``players.csv``."""
 
 from __future__ import annotations
 
@@ -7,11 +7,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .models import Player
-from .ods import Column, OdsError, read_sheet, require_columns, write_sheet
+from .table import TableError, number, read_table, require_columns, write_table
 from .rank import Rank, RankError
 
-PLAYERS_FILE = "players.ods"
-SHEET_NAME = "Players"
+PLAYERS_FILE = "players.csv"
 
 REQUIRED = ["ID", "Surname", "First name", "Rank", "GoR"]
 
@@ -45,27 +44,10 @@ def merge_fields(*groups) -> list[str]:
     return result
 
 
-def columns(rounds: int, extra_fields=()) -> list[Column]:
-    return (
-        [
-            Column("ID", 1.2),
-            Column("Surname", 4.0),
-            Column("First name", 3.5),
-            Column("Rank", 1.4),
-            Column("GoR", 1.6),
-            Column("EGD PIN", 2.3),
-            Column("Country", 1.7),
-            Column("Club", 1.7),
-            Column("Joker", 1.4),
-        ]
-        + [Column(round_column(i), 1.0) for i in range(1, rounds + 1)]
-        + [
-            Column("EGD GoR", 1.9),
-            Column("Last EGD tournament", 3.8),
-        ]
-        + [Column(f, max(2.5, min(6.0, 0.25 * len(f) + 1.0))) for f in extra_fields]
-        + [Column("Notes", 6.0)]
-    )
+def columns(rounds: int, extra_fields=()) -> list[str]:
+    return (["ID", "Surname", "First name", "Rank", "GoR", "EGD PIN", "Country", "Club", "Joker"]
+            + [round_column(i) for i in range(1, rounds + 1)]
+            + ["EGD GoR", "Last EGD tournament"] + list(extra_fields) + ["Notes"])
 
 
 @dataclass
@@ -91,20 +73,20 @@ def _number(text: str, what: str, where: str) -> float | None:
     if text == "":
         return None
     try:
-        return float(text.replace(",", "."))
+        return number(text)
     except ValueError:
-        raise OdsError(f"{where}: {what} {text!r} is not a number") from None
+        raise TableError(f"{where}: {what} {text!r} is not a number") from None
 
 
 def load_players(directory: Path, rounds: int, extra_fields=()) -> PlayerList:
-    """Read players.ods. Raises OdsError on problems that make the file unusable.
+    """Read players.csv. Raises TableError on problems that make the file unusable.
 
     ``extra_fields`` are the additional fields from the settings; only these are shown and used.
     Data in other unknown columns (e.g. a field removed from the settings) is kept in
     ``Player.extra`` so it survives saving; those columns are listed in ``other_fields``.
     """
     path = Path(directory) / PLAYERS_FILE
-    sheet = read_sheet(path)
+    sheet = read_table(path)
     require_columns(sheet, path, REQUIRED)
     players: list[Player] = []
     unfinished: list[tuple[int, Player]] = []
@@ -132,11 +114,11 @@ def load_players(directory: Path, rounds: int, extra_fields=()) -> PlayerList:
                 pid = 0                                   # entered by hand: completed later
             else:
                 try:
-                    pid = int(float(id_text))
+                    pid = int(number(id_text))
                 except ValueError:
-                    raise OdsError(f"{where}: ID {id_text!r} is not a number") from None
+                    raise TableError(f"{where}: ID {id_text!r} is not a number") from None
                 if pid in seen_ids:
-                    raise OdsError(f"{where}: ID {pid} already used in row {seen_ids[pid]}")
+                    raise TableError(f"{where}: ID {pid} already used in row {seen_ids[pid]}")
                 seen_ids[pid] = row.line
 
             rank_text = row.text("Rank")
@@ -145,7 +127,7 @@ def load_players(directory: Path, rounds: int, extra_fields=()) -> PlayerList:
                 try:
                     rank = Rank.parse(rank_text)
                 except RankError as e:
-                    raise OdsError(f"{where}: {e}") from None
+                    raise TableError(f"{where}: {e}") from None
             gor = _number(row.text("GoR"), "GoR", where)
             egd_gor = _number(row.text("EGD GoR"), "EGD GoR", where)
             pin = row.text("EGD PIN")
@@ -176,10 +158,10 @@ def load_players(directory: Path, rounds: int, extra_fields=()) -> PlayerList:
             )
             if pid == 0:
                 unfinished.append((row.line, players[-1]))
-        except OdsError as e:
+        except TableError as e:
             errors.append(str(e))
     if errors:
-        raise OdsError("\n".join(errors))
+        raise TableError("\n".join(errors))
     # rows entered by hand get the next free IDs, in the order of the rows
     next_free = max((p.id for p in players), default=0)
     for _, p in unfinished:
@@ -190,7 +172,7 @@ def load_players(directory: Path, rounds: int, extra_fields=()) -> PlayerList:
 
 def save_players(directory: Path, players: list[Player], rounds: int, extra_fields=(),
                  unfinished=()) -> Path:
-    """Write players.ods. Additional fields: those given (configured), then any other column
+    """Write players.csv. Additional fields: those given (configured), then any other column
     that still holds data. Empty columns of fields no longer configured disappear.
 
     ``unfinished`` ((line, player) pairs as in PlayerList.unfinished, or players) marks players of
@@ -222,7 +204,7 @@ def save_players(directory: Path, players: list[Player], rounds: int, extra_fiel
             + [extra_value(p, f) for f in fields]
             + [p.notes]
         )
-    write_sheet(path, SHEET_NAME, columns(rounds, fields), rows)
+    write_table(path, columns(rounds, fields), rows)
     return path
 
 

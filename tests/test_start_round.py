@@ -3,7 +3,7 @@ from typer.testing import CliRunner
 from gotourney.cli import app
 from gotourney.config import load_config
 from gotourney.models import Result
-from gotourney.ods import Column, read_sheet, write_sheets
+from gotourney.table import read_table, write_table
 from gotourney.players import load_players, save_players
 from gotourney.rounds import COLUMNS, load_round, save_round
 from gotourney.tournament import Tournament
@@ -87,19 +87,12 @@ def test_results_on_open_boards_need_start_or_force(make_tournament):
 def test_finalized_board_keeps_number_new_boards_fill_gaps(make_tournament):
     d = make_tournament([(2000,), (1990,), (1500,), (1490,), (1000,), (990,)], rounds=1)
     # director finalizes the weakest pair as board 1 before pairing
-    write_sheets(d / "round_1.ods", [("Pairing", COLUMNS, [[1, 5, None, "", None, None, None, "", None, 6,
-                                                           None, None, "x"]])])
+    write_table(d / "round_1.csv", COLUMNS, [[1, 5, None, "", None, None, None, "", None, 6,
+                                                           None, None, "x"]])
     r = runner.invoke(app, ["pair", "1", "-d", str(d)])
     assert r.exit_code == 0, r.output
     games = {g.board: frozenset(g.players()) for g in Tournament.load(d).rounds[1].games}
     assert games == {1: frozenset({5, 6}), 2: frozenset({1, 2}), 3: frozenset({3, 4})}
-
-
-def test_old_files_with_manual_column_still_work(tmp_path):
-    cols = [Column(c.title if c.title != "Finalized" else "Manual") for c in COLUMNS]
-    write_sheets(tmp_path / "round_1.ods", [("Pairing", cols, [[1, 1, None, "", None, None, None, "", None, 2,
-                                                                0, 6.5, "x"]])])
-    assert load_round(tmp_path, 1).games[0].finalized
 
 
 def test_start_requires_a_paired_round(make_tournament):

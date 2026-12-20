@@ -30,7 +30,7 @@ def write_results(t, r, games, results):
     for g, res in zip(games, results):
         g.result = res
     names = {pid: p.name for pid, p in t.players.items()}
-    save_round(t.directory / f"round_{r}.ods", games, names, t.rating_before(r))
+    save_round(t.directory / f"round_{r}.csv", games, names, t.rating_before(r))
 
 
 def test_pairs_neighbours_and_board_order(make_tournament):

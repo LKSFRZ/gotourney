@@ -51,7 +51,7 @@ def test_award_slides_show_full_club_name(make_tournament):
         p.country = "DE"
     from gotourney.players import save_players
     save_players(d, list(t.players.values()), 1, t.extra_fields)
-    save_round(d / "round_1.ods", [Game(1, 1, 2, 1, 0.5, Result.WHITE_WINS)], {1: "a", 2: "b"},
+    save_round(d / "round_1.csv", [Game(1, 1, 2, 1, 0.5, Result.WHITE_WINS)], {1: "a", 2: "b"},
                Tournament.load(d).rating_before(1))
     r = runner.invoke(app, ["awards", "-d", str(d)])
     assert r.exit_code == 0, r.output

@@ -4,7 +4,7 @@ from typer.testing import CliRunner
 from gotourney.cli import app
 from gotourney.config import ConfigError, parse_config
 from gotourney.models import Game, Result
-from gotourney.ods import read_sheet, write_sheet
+from gotourney.table import read_table, write_table
 from gotourney.players import columns, load_players, save_players
 from gotourney.rounds import save_round
 from gotourney.tournament import Tournament
@@ -43,15 +43,15 @@ def test_cli_add_with_extra_fields_and_standings(tmp_path):
     assert pl.extra_fields == ["Email", "Fee paid"]
     assert pl.other_fields == []          # the empty "Age group" column from init is gone
     assert pl.players[0].extra == {"Email": "john@example.org", "Fee paid": "yes"}
-    header = read_sheet(tmp_path / "players.ods").header
+    header = read_table(tmp_path / "players.csv").header
     assert header.index("Email") < header.index("Notes")
     # play the round and check the standings contain the extra data
     t = Tournament.load(tmp_path)
-    save_round(tmp_path / "round_1.ods", [Game(1, 1, 2, 1, 0.5, Result.WHITE_WINS)],
+    save_round(tmp_path / "round_1.csv", [Game(1, 1, 2, 1, 0.5, Result.WHITE_WINS)],
                {1: "1k Doe John", 2: "2k Roe Jane"}, t.rating_before(1))
     r = runner.invoke(app, ["standings", "-d", d])
     assert r.exit_code == 0, r.output
-    rows = {row.text("Name"): row for row in read_sheet(tmp_path / "standings.ods").rows}
+    rows = {row.text("Name"): row for row in read_table(tmp_path / "standings.csv").rows}
     assert rows["Doe John"].text("Email") == "john@example.org"
     assert rows["Doe John"].text("Fee paid") == "yes"
     assert rows["Roe Jane"].text("Fee paid") == ""
@@ -62,11 +62,9 @@ def test_hand_added_column_is_kept(tmp_path):
     p = new_player([], surname="Doe", first_name="John", rank="1k", gor=None, rounds={1})
     save_players(tmp_path, [p], 1)
     # director adds a column "T-shirt" by hand in LibreOffice
-    sheet = read_sheet(tmp_path / "players.ods")
+    sheet = read_table(tmp_path / "players.csv")
     cols = columns(1)
-    from gotourney.ods import Column
-    write_sheet(tmp_path / "players.ods", "Players", cols + [Column("T-shirt")],
-                [[r.get(c.title) for c in cols] + ["XL"] for r in sheet.rows])
+    write_table(tmp_path / "players.csv", cols + ["T-shirt"], [[r.get(c) for c in cols] + ["XL"] for r in sheet.rows])
     pl = load_players(tmp_path, 1)
     # not configured: not shown anywhere, but the data is kept
     assert pl.extra_fields == [] and pl.other_fields == ["T-shirt"]
@@ -95,10 +93,10 @@ def test_empty_column_of_removed_field_disappears(tmp_path):
     a = new_player([], surname="Doe", first_name="John", rank="1k", gor=None, rounds={1})
     a.extra = {"Fee paid": "yes"}
     save_players(tmp_path, [a], 1, ["Fee paid", "Age group"])
-    assert "Age group" in read_sheet(tmp_path / "players.ods").header
+    assert "Age group" in read_table(tmp_path / "players.csv").header
     pl = load_players(tmp_path, 1, [])                     # both fields removed from the settings
     save_players(tmp_path, pl.players, 1, pl.extra_fields)
-    header = read_sheet(tmp_path / "players.ods").header
+    header = read_table(tmp_path / "players.csv").header
     assert "Age group" not in header and "Fee paid" in header   # data is never thrown away
 
 

@@ -332,7 +332,7 @@
     });
   });
 
-  // editing a player without EGD PIN (e.g. typed into players.ods by hand): look the name up in the EGD,
+  // editing a player without EGD PIN (e.g. typed into players.csv by hand): look the name up in the EGD,
   // so the right player can be picked and the form is completed
   var lookupName = document.getElementById("player-form").dataset.egdLookup;
   if (lookupName) { input.value = lookupName; search(); }
@@ -345,7 +345,7 @@
       });
     }, 1000);
   }
-  // reload when players.ods changed elsewhere, unless the form is being filled in
+  // reload when players.csv changed elsewhere, unless the form is being filled in
   setInterval(function () {
     fetch("{{ url_for('api_version') }}").then(function (r) { return r.json(); }).then(function (d) {
       // never reload over unsaved input; the page updates after saving

@@ -13,7 +13,7 @@ runner = CliRunner()
 
 def play(d, r, games):
     t = Tournament.load(d)
-    save_round(d / f"round_{r}.ods", games, {pid: p.name for pid, p in t.players.items()}, t.rating_before(r))
+    save_round(d / f"round_{r}.csv", games, {pid: p.name for pid, p in t.players.items()}, t.rating_before(r))
 
 
 def set_awards(d, text):

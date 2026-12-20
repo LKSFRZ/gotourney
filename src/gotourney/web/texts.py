@@ -52,7 +52,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "open_in_office": "open",
         "download": "download",
         "updated_on_disk": "A file was changed outside this page – the page was updated.",
-        "locked_note": "{name} is open in LibreOffice.",
+        "locked_note": "{name} is open in another program (LibreOffice, Excel).",
         # phases
         "ph_no_players_title": "Register the players",
         "ph_no_players_text": "Add the players on the Players page: search the EGD by name, check rank, rounds and the extra data, and click 'Add player'.",
@@ -88,9 +88,9 @@ TEXTS: dict[str, dict[str, str]] = {
         "doc_needs_round": "Needs at least one paired round.",
         "doc_needs_results": "Needs all results of all rounds.",
         "doc_needs_wall": "Needs the wall list.",
-        "doc_standings": "Standings", "doc_standings_text": "Printable standings (PDF) and standings.ods, always with "
+        "doc_standings": "Standings", "doc_standings_text": "Printable standings (PDF) and standings.csv, always with "
                                                              "the latest results; also useful between rounds.",
-        "doc_wall": "Wall list", "doc_wall_text": "Final places in wall_list.ods. You may correct it by hand (e.g. "
+        "doc_wall": "Wall list", "doc_wall_text": "Final places in wall_list.csv. You may correct it by hand (e.g. "
                                                   "spelling of names) before creating the EGD file.",
         "doc_h9": "EGD result file", "doc_h9_text": "The .h9 file for the EGD, made from the wall list. Send it to your "
                                                     "national rating officer.",
@@ -161,7 +161,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "st_outdated": "Warn if the last EGD tournament is more than … years ago",
         "st_tolerance": "Warn if rank and GoR differ by more than … points",
         "st_extra_fields": "Additional player data",
-        "st_columns_locked": "players.ods is open in LibreOffice, so its columns were not adapted to the changed fields yet. That happens the next time a player is saved.",
+        "st_columns_locked": "players.csv is open in another program (LibreOffice, Excel), so its columns were not adapted to the changed fields yet. That happens the next time a player is saved.",
         "st_extra_help": "One line per field. Values (comma-separated) give a dropdown; empty = free text.",
         "st_xf_name": "Field", "st_xf_values": "Values (optional)", "st_add_field": "Add field",
         "st_sec_awards": "Award ceremony",
@@ -228,7 +228,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "rp_clear": "Clear result",
         "rp_forfeit_short": "forfeit",
         "rp_fixed": "fixed",
-        "rp_locked": "round_{r}.ods is open in LibreOffice. Results cannot be saved here until it is saved and "
+        "rp_locked": "round_{r}.csv is open in another program (LibreOffice, Excel). Results cannot be saved here until it is saved and "
                      "closed there.",
         "rp_later": "Later rounds are already paired. Correcting a result here changes the ratings, but not the "
                     "pairings of the later rounds.",
@@ -280,7 +280,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_filter": "Filter",
         "pl_col_name": "Name",
         "pl_col_rounds": "Rounds",
-        "pl_locked": "players.ods is open in LibreOffice. Changes can only be saved here after it has been saved "
+        "pl_locked": "players.csv is open in another program (LibreOffice, Excel). Changes can only be saved here after it has been saved "
                      "and closed there.",
         "pl_empty": "No players registered yet.",
         "act_registration": "Open registration window",
@@ -289,7 +289,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "act_repair": "Pair round {r} again",
         "act_pair_late": "Pair latecomers",
         "act_start": "Start round {r}",
-        "act_open_round": "Open round_{r}.ods",
+        "act_open_round": "Open round_{r}.csv",
         "act_check_results": "Check results",
         "act_standings": "Standings",
         "act_standings_pdf": "Standings (PDF)",
@@ -312,19 +312,19 @@ TEXTS: dict[str, dict[str, str]] = {
         "msg_registration_ok": "Registration checked: no errors.",
         "msg_registration_errors": "Registration check: {n} error(s) – please fix them before pairing.",
         "msg_window_opened": "The registration window was opened (it may appear behind the browser).",
-        "msg_file_opened": "{name} was opened. Save it in .ods format and close it when you are done.",
+        "msg_file_opened": "{name} was opened. Save it (keep the CSV format) and close it when you are done.",
         "msg_missing_board": "Board {board}: {white} – {black}",
         "problem": "Not possible",
         "warning": "Note",
         # problems
-        "pr_file_open": "{name} is open in LibreOffice. Save and close it there, then try again.",
+        "pr_file_open": "{name} is open in another program (LibreOffice, Excel). Save and close it there, then try again.",
         "pr_previous_incomplete": "Round {next} cannot be paired yet: round {r} still has missing results. Enter them on the page of round {r}. A game that will not be played is entered as a forfeit (under 'More').",
         "pr_open_results": "Some boards already have results but are not fixed. Start the round to keep them.",
         "pr_names_need_confirmation": "Round {r} has boards entered with players' names. Confirm them on the page of round {r}.",
         # help
         "help_title": "How does a tournament work?",
         "help_steps": "1. Register the players.|2. Check the registration and pair round 1.|3. Print the pairing and start the round when the games begin.|4. Enter the results: click the winner of each game on the round page.|5. Show the standings and pair the next round – until the last round.|6. Create the wall list, the EGD result file and the award slides.",
-        "help_files": "Everything is saved automatically in the tournament folder. If you like, you can also open the files in LibreOffice – this page updates itself.",
+        "help_files": "Everything is saved automatically in the tournament folder. If you like, you can also open the files in LibreOffice or Excel – this page updates itself.",
         "pr_no_complete_pairing": "Round {r} cannot be paired completely without rematches or forbidden pairs. Still without an opponent: {names}. On the round page, pair some of them by hand ('Pair two players by hand'), then pair again – or relax a pairing rule in the settings.",
         "pr_no_joker": "Round {r} cannot be paired: {n} players are registered for it – an odd number – and none of them is a joker. On the Players page, tick 'Joker' for a player who may sit out (or untick this round for someone who is not playing), then pair again.",
         "pc_button": "Complete players",
@@ -333,15 +333,15 @@ TEXTS: dict[str, dict[str, str]] = {
         "pc_col_result": "Will be completed as",
         "pc_col_typed": "Entered",
         "pc_done": "Completed {name} (ID {id}): {changes}",
-        "pc_duplicate": "Already registered as {other}. Delete this row in players.ods.",
-        "pc_intro": "These players were typed into players.ods by hand – for example only a name or an EGD PIN. The EGD knows them: the program fills in name in EGD spelling, country, club, rank, GoR and EGD PIN. What you typed (e.g. rank, club, rounds, extra data) is kept. Anything else can be completed in the form, like for any player.",
+        "pc_duplicate": "Already registered as {other}. Delete this row in players.csv.",
+        "pc_intro": "These players were typed into players.csv by hand – for example only a name or an EGD PIN. The EGD knows them: the program fills in name in EGD spelling, country, club, rank, GoR and EGD PIN. What you typed (e.g. rank, club, rounds, extra data) is kept. Anything else can be completed in the form, like for any player.",
         "pc_left": "{n} row(s) entered by hand still need attention (see Players).",
-        "pc_not_in_egd": "not in the EGD (uses the rank from players.ods)",
+        "pc_not_in_egd": "not in the EGD (uses the rank from players.csv)",
         "pc_title": "Can be completed from the EGD ({n})",
-        "pc_choose_hint": "Sorted by their latest tournament. Not in the list? Add the first name in players.ods.",
+        "pc_choose_hint": "Sorted by their latest tournament. Not in the list? Add the first name in players.csv.",
         "ph_unrated_extra": "Rank missing for: {names}. Enter it on the Players page – without a rank they cannot be paired.",
-        "pl_badge_hand": "from players.ods",
-        "pl_badge_hand_help": "Typed into players.ods by hand; its ID is saved with the next change or pairing.",
+        "pl_badge_hand": "from players.csv",
+        "pl_badge_hand_help": "Typed into players.csv by hand; its ID is saved with the next change or pairing.",
         "pl_rank_missing": "rank missing",
         "pr_players_unrated": "Not paired yet: {names} have neither rank nor GoR. Open them on the Players page, enter the rank (or pick them from the EGD search), then pair again.",
         "pl_switched_to_new": "You were editing {name}; the player you picked is added as a new player instead – {name} stays as is.",
@@ -392,7 +392,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "open_in_office": "öffnen",
         "download": "herunterladen",
         "updated_on_disk": "Eine Datei wurde außerhalb dieser Seite geändert – die Seite wurde aktualisiert.",
-        "locked_note": "{name} ist in LibreOffice geöffnet.",
+        "locked_note": "{name} ist in einem anderen Programm (LibreOffice, Excel) geöffnet.",
         "ph_no_players_title": "Spieler anmelden",
         "ph_no_players_text": "Melden Sie die Spieler auf der Spielerseite an: in der EGD nach Namen suchen, Rang, Runden und Zusatzangaben prüfen und auf „Spieler hinzufügen“ klicken.",
         "ph_registration_title": "Anmeldung",
@@ -426,9 +426,9 @@ TEXTS: dict[str, dict[str, str]] = {
         "doc_needs_round": "Braucht mindestens eine ausgeloste Runde.",
         "doc_needs_results": "Braucht alle Ergebnisse aller Runden.",
         "doc_needs_wall": "Braucht die Wandtabelle.",
-        "doc_standings": "Tabelle", "doc_standings_text": "Druckbare Tabelle (PDF) und standings.ods, immer mit den "
+        "doc_standings": "Tabelle", "doc_standings_text": "Druckbare Tabelle (PDF) und standings.csv, immer mit den "
                                                           "neuesten Ergebnissen; auch zwischen den Runden nützlich.",
-        "doc_wall": "Wandtabelle", "doc_wall_text": "Endplätze in wall_list.ods. Sie können sie vor dem Erstellen der "
+        "doc_wall": "Wandtabelle", "doc_wall_text": "Endplätze in wall_list.csv. Sie können sie vor dem Erstellen der "
                                                     "EGD-Datei von Hand korrigieren (z. B. Schreibweise von Namen).",
         "doc_h9": "EGD-Ergebnisdatei", "doc_h9_text": "Die .h9-Datei für die EGD, aus der Wandtabelle erstellt. Senden "
                                                       "Sie sie an Ihren nationalen Wertungsbeauftragten.",
@@ -499,7 +499,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "st_outdated": "Warnen, wenn das letzte EGD-Turnier länger als … Jahre her ist",
         "st_tolerance": "Warnen, wenn Rang und GoR um mehr als … Punkte abweichen",
         "st_extra_fields": "Zusätzliche Spielerangaben",
-        "st_columns_locked": "players.ods ist in LibreOffice geöffnet, deshalb wurden die Spalten noch nicht an die geänderten Angaben angepasst. Das passiert beim nächsten Speichern eines Spielers.",
+        "st_columns_locked": "players.csv ist in einem anderen Programm (LibreOffice, Excel) geöffnet, deshalb wurden die Spalten noch nicht an die geänderten Angaben angepasst. Das passiert beim nächsten Speichern eines Spielers.",
         "st_extra_help": "Eine Zeile pro Feld. Werte (mit Komma getrennt) ergeben eine Auswahlliste; leer = freier "
                          "Text.",
         "st_xf_name": "Feld", "st_xf_values": "Werte (optional)", "st_add_field": "Feld hinzufügen",
@@ -567,7 +567,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "rp_clear": "Ergebnis löschen",
         "rp_forfeit_short": "kampflos",
         "rp_fixed": "fest",
-        "rp_locked": "round_{r}.ods ist in LibreOffice geöffnet. Ergebnisse können hier erst gespeichert werden, "
+        "rp_locked": "round_{r}.csv ist in einem anderen Programm (LibreOffice, Excel) geöffnet. Ergebnisse können hier erst gespeichert werden, "
                      "wenn die Datei dort gespeichert und geschlossen ist.",
         "rp_later": "Spätere Runden sind schon ausgelost. Eine Korrektur hier ändert die Wertung, aber nicht die "
                     "Auslosung der späteren Runden.",
@@ -621,7 +621,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_filter": "Filtern",
         "pl_col_name": "Name",
         "pl_col_rounds": "Runden",
-        "pl_locked": "players.ods ist in LibreOffice geöffnet. Änderungen können hier erst gespeichert werden, wenn "
+        "pl_locked": "players.csv ist in einem anderen Programm (LibreOffice, Excel) geöffnet. Änderungen können hier erst gespeichert werden, wenn "
                      "die Datei dort gespeichert und geschlossen ist.",
         "pl_empty": "Noch keine Spieler angemeldet.",
         "act_registration": "Anmeldefenster öffnen",
@@ -630,7 +630,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "act_repair": "Runde {r} neu auslosen",
         "act_pair_late": "Nachzügler auslosen",
         "act_start": "Runde {r} starten",
-        "act_open_round": "round_{r}.ods öffnen",
+        "act_open_round": "round_{r}.csv öffnen",
         "act_check_results": "Ergebnisse prüfen",
         "act_standings": "Tabelle",
         "act_standings_pdf": "Tabelle (PDF)",
@@ -652,18 +652,18 @@ TEXTS: dict[str, dict[str, str]] = {
         "msg_registration_ok": "Anmeldung geprüft: keine Fehler.",
         "msg_registration_errors": "Anmeldeprüfung: {n} Fehler – bitte vor der Auslosung beheben.",
         "msg_window_opened": "Das Anmeldefenster wurde geöffnet (es erscheint eventuell hinter dem Browser).",
-        "msg_file_opened": "{name} wurde geöffnet. Im .ods-Format speichern und schließen, wenn Sie fertig sind.",
+        "msg_file_opened": "{name} wurde geöffnet. Im CSV-Format speichern und schließen, wenn Sie fertig sind.",
         "msg_missing_board": "Brett {board}: {white} – {black}",
         "problem": "Nicht möglich",
         "warning": "Hinweis",
-        "pr_file_open": "{name} ist in LibreOffice geöffnet. Dort speichern und schließen, dann erneut versuchen.",
+        "pr_file_open": "{name} ist in einem anderen Programm (LibreOffice, Excel) geöffnet. Dort speichern und schließen, dann erneut versuchen.",
         "pr_previous_incomplete": "Runde {next} kann noch nicht ausgelost werden: In Runde {r} fehlen Ergebnisse. Tragen Sie sie auf der Seite von Runde {r} ein. Eine Partie, die nicht gespielt wird, wird als kampflos eingetragen (unter „Mehr“).",
         "pr_open_results": "Einige Bretter haben schon Ergebnisse, stehen aber nicht fest. Starten Sie die Runde, um "
                            "sie zu behalten.",
         "pr_names_need_confirmation": "In Runde {r} wurden Bretter mit Spielernamen eingetragen. Bestätigen Sie sie auf der Seite von Runde {r}.",
         "help_title": "Wie läuft ein Turnier ab?",
         "help_steps": "1. Spieler anmelden.|2. Anmeldung prüfen und Runde 1 auslosen.|3. Auslosung drucken und die Runde starten, wenn die Partien beginnen.|4. Ergebnisse eintragen: auf der Rundenseite bei jeder Partie auf den Sieger klicken.|5. Tabelle anzeigen und die nächste Runde auslosen – bis zur letzten Runde.|6. Wandtabelle, EGD-Ergebnisdatei und Folien für die Siegerehrung erstellen.",
-        "help_files": "Alles wird automatisch im Turnierordner gespeichert. Wenn Sie möchten, können Sie die Dateien auch in LibreOffice öffnen – diese Seite aktualisiert sich selbst.",
+        "help_files": "Alles wird automatisch im Turnierordner gespeichert. Wenn Sie möchten, können Sie die Dateien auch in LibreOffice oder Excel öffnen – diese Seite aktualisiert sich selbst.",
         "pr_no_complete_pairing": "Runde {r} lässt sich nicht vollständig ohne Wiederholungen oder verbotene Paare auslosen. Noch ohne Gegner: {names}. Paaren Sie einige von ihnen auf der Rundenseite von Hand („Zwei Spieler von Hand paaren“), dann erneut auslosen – oder lockern Sie eine Auslosungsregel in den Einstellungen.",
         "pr_no_joker": "Runde {r} kann nicht ausgelost werden: {n} Spieler sind angemeldet – eine ungerade Zahl – und keiner ist Joker. Kreuzen Sie auf der Spielerseite bei einem Spieler, der aussetzen darf, „Joker“ an (oder wählen Sie die Runde bei jemandem ab, der nicht spielt), dann erneut auslosen.",
         "pc_button": "Spieler vervollständigen",
@@ -672,15 +672,15 @@ TEXTS: dict[str, dict[str, str]] = {
         "pc_col_result": "Wird ergänzt zu",
         "pc_col_typed": "Eingetragen",
         "pc_done": "{name} vervollständigt (ID {id}): {changes}",
-        "pc_duplicate": "Schon angemeldet als {other}. Löschen Sie diese Zeile in players.ods.",
-        "pc_intro": "Diese Spieler wurden von Hand in players.ods eingetragen – zum Beispiel nur ein Name oder eine EGD-PIN. Die EGD kennt sie: Das Programm ergänzt Name in EGD-Schreibweise, Land, Klub, Rang, GoR und EGD-PIN. Was Sie eingetragen haben (z. B. Rang, Klub, Runden, Zusatzangaben), bleibt erhalten. Alles Weitere lässt sich wie bei jedem Spieler im Formular ergänzen.",
+        "pc_duplicate": "Schon angemeldet als {other}. Löschen Sie diese Zeile in players.csv.",
+        "pc_intro": "Diese Spieler wurden von Hand in players.csv eingetragen – zum Beispiel nur ein Name oder eine EGD-PIN. Die EGD kennt sie: Das Programm ergänzt Name in EGD-Schreibweise, Land, Klub, Rang, GoR und EGD-PIN. Was Sie eingetragen haben (z. B. Rang, Klub, Runden, Zusatzangaben), bleibt erhalten. Alles Weitere lässt sich wie bei jedem Spieler im Formular ergänzen.",
         "pc_left": "{n} von Hand eingetragene Zeile(n) brauchen noch Aufmerksamkeit (siehe Spieler).",
-        "pc_not_in_egd": "nicht in der EGD (Rang aus players.ods)",
+        "pc_not_in_egd": "nicht in der EGD (Rang aus players.csv)",
         "pc_title": "Aus der EGD ergänzbar ({n})",
-        "pc_choose_hint": "Sortiert nach dem letzten Turnier. Nicht in der Liste? Tragen Sie in players.ods den Vornamen ein.",
+        "pc_choose_hint": "Sortiert nach dem letzten Turnier. Nicht in der Liste? Tragen Sie in players.csv den Vornamen ein.",
         "ph_unrated_extra": "Rang fehlt bei: {names}. Tragen Sie ihn auf der Spielerseite ein – ohne Rang können sie nicht ausgelost werden.",
-        "pl_badge_hand": "aus players.ods",
-        "pl_badge_hand_help": "Von Hand in players.ods eingetragen; die ID wird bei der nächsten Änderung oder Auslosung gespeichert.",
+        "pl_badge_hand": "aus players.csv",
+        "pl_badge_hand_help": "Von Hand in players.csv eingetragen; die ID wird bei der nächsten Änderung oder Auslosung gespeichert.",
         "pl_rank_missing": "Rang fehlt",
         "pr_players_unrated": "Noch nicht ausgelost: {names} haben weder Rang noch GoR. Öffnen Sie sie auf der Spielerseite, tragen Sie den Rang ein (oder wählen Sie sie aus der EGD-Suche), dann erneut auslosen.",
         "pl_switched_to_new": "Sie haben {name} bearbeitet; der gewählte Spieler wird stattdessen neu angemeldet – {name} bleibt, wie er ist.",

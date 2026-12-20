@@ -88,7 +88,7 @@ def check_rule_fields(t: Tournament) -> None:
     for rule in t.cfg.pairing.rules:
         if rule.field.lower() not in known:
             raise PairingError(
-                f"pairing rule '{rule.describe()}': there is no column {rule.field!r} in players.ods "
+                f"pairing rule '{rule.describe()}': there is no column {rule.field!r} in players.csv "
                 f"(rules can use {', '.join(RULE_BUILTIN_FIELDS)} or an additional field)")
 
 
@@ -178,7 +178,7 @@ def pair_round(t: Tournament, round_no: int, finalized_games: list[Game] | None 
         if not jokers:
             raise PairingError(
                 f"round {round_no} has an odd number of players to pair ({len(participants)}) and no "
-                f"joker among them. Mark a joker in players.ods (Joker column) and try again.",
+                f"joker among them. Mark a joker in players.csv (Joker column) and try again.",
                 "no_joker", {"round": round_no, "players": len(participants)})
         joker = choose_joker(t, round_no, jokers)
         participants.remove(joker)

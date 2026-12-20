@@ -84,7 +84,7 @@ def test_init_language_and_translation_file(tmp_path):
 def test_default_prize_titles_follow_language(make_tournament):
     d = make_tournament([(2000,), (1900,)], rounds=1, language='"de"')
     t = Tournament.load(d)
-    save_round(d / "round_1.ods", [Game(1, 1, 2, 1, 0.5, Result.WHITE_WINS)], {1: "a", 2: "b"}, t.rating_before(1))
+    save_round(d / "round_1.csv", [Game(1, 1, 2, 1, 0.5, Result.WHITE_WINS)], {1: "a", 2: "b"}, t.rating_before(1))
     t = Tournament.load(d)
     tr, _ = get_translator(t.cfg, d)
     titles = [a.title for a in compute_awards(t, tr)[0]]
@@ -100,7 +100,7 @@ def test_pdfs_in_german(make_tournament):
     t = Tournament.load(d)
     g = t.rounds[1].games
     g[0].result = Result.WHITE_WINS
-    save_round(d / "round_1.ods", g, {1: "a", 2: "b"}, t.rating_before(1))
+    save_round(d / "round_1.csv", g, {1: "a", 2: "b"}, t.rating_before(1))
     assert runner.invoke(app, ["awards", "-d", str(d)]).exit_code == 0
     text = subprocess.run(["pdftotext", "-enc", "UTF-8", str(d / "awards.pdf"), "-"], capture_output=True, text=True, encoding="utf-8").stdout
     assert "Siegerehrung" in text and "1. Platz" in text and "Partien gewonnen" in text

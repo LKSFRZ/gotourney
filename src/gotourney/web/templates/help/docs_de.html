@@ -32,9 +32,9 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     <li><b>Dateien:</b> Jedes Turnier ist ein Ordner mit wenigen Dateien – Einstellungen, Spieler, eine Datei pro Runde.
       Diese Dateien sind die einzige Aufzeichnung: Es gibt keine versteckte Datenbank. Jede Seite liest sie neu, jeder
       Knopf schreibt sie.</li>
-    <li><b>LibreOffice:</b> Spieler- und Rundendateien sind Tabellen (<code>.ods</code>). Sie können sie jederzeit in
-      LibreOffice Calc öffnen, prüfen, ändern und speichern – die Browserseite aktualisiert sich nach wenigen Sekunden.
-      Browser und LibreOffice sind gleichwertig: Nehmen Sie für jeden Schritt, was bequemer ist.</li>
+    <li><b>LibreOffice oder Excel:</b> Spieler- und Rundendateien sind Tabellen (<code>.csv</code>). Sie können sie
+      jederzeit in LibreOffice Calc oder Excel öffnen, prüfen, ändern und speichern – die Browserseite aktualisiert sich
+      nach wenigen Sekunden. Browser und Tabellenprogramm sind gleichwertig: Nehmen Sie für jeden Schritt, was bequemer ist.</li>
     <li><b>Nächster Schritt:</b> Die <b>Übersicht</b> zeigt immer, was als Nächstes zu tun ist, mit den passenden Knöpfen.</li>
   </ul>
 </section>
@@ -114,8 +114,8 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     zurückliegt, und als <b>zweifelhaft</b>, wenn sie um mehr als die Toleranz vom angegebenen Rang abweicht.</p>
   <p><b>Zusätzliche Spielerangaben</b> sind eigene Spalten, z. B. <i>Fee paid</i> (Startgeld bezahlt) oder <i>Age group</i>
     (Altersklasse). Mit Werten (<code>yes, no</code>) wird das Feld eine Auswahlliste, ohne ist es freier Text. Es gibt nur
-    die Felder, die hier stehen: Sie erscheinen im Anmeldeformular, in <code>players.ods</code> und in der Tabelle.
-    Entfernen Sie ein Feld, verschwindet es (seine Spalte in <code>players.ods</code> bleibt nur, wenn noch Daten darin
+    die Felder, die hier stehen: Sie erscheinen im Anmeldeformular, in <code>players.csv</code> und in der Tabelle.
+    Entfernen Sie ein Feld, verschwindet es (seine Spalte in <code>players.csv</code> bleibt nur, wenn noch Daten darin
     stehen). Eine Regel oder ein Preis, der ein Feld nutzt, muss vorher entfernt werden.</p>
   <h3>Siegerehrung</h3>
   <p>Preise werden als Folien gezeigt, eine pro Preisträger, in der Reihenfolge der Liste (den 1. Platz ans Ende setzen,
@@ -156,13 +156,13 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     <li><b>Spieler ändern:</b> auf den Namen in der Liste klicken. <b>Entfernen:</b> nur, solange der Spieler in keiner
       Runde steht; danach stattdessen seine restlichen Runden abwählen.</li>
     <li><span class="btnlike">Anmeldung prüfen</span> zeigt vor der Auslosung Fehler (z. B. fehlender Rang) und Hinweise.</li>
-    <li>Alles steht in <code>players.ods</code>. Jeder Spieler hat eine feste <b>ID</b>, die die Rundendateien verwenden.</li>
+    <li>Alles steht in <code>players.csv</code>. Jeder Spieler hat eine feste <b>ID</b>, die die Rundendateien verwenden.</li>
   </ul>
-  <h3>Spieler von Hand in players.ods eintragen</h3>
-  <p>Sie können Spieler auch direkt in LibreOffice in <code>players.ods</code> eintragen – etwa von einer Papierliste.
+  <h3>Spieler von Hand in players.csv eintragen</h3>
+  <p>Sie können Spieler auch direkt in LibreOffice oder Excel in <code>players.csv</code> eintragen – etwa von einer Papierliste.
     Lassen Sie die <b>ID</b> leer und tragen Sie nur ein, was Sie haben: eine <b>EGD-PIN</b> oder einen <b>Namen</b>
     (Nachname, am besten auch Vorname). Leere Rundenzellen bedeuten „spielt mit“; <code>-</code> heißt: diese Runde nicht.</p>
-  <p>Solche Spieler erscheinen sofort in der Spielerliste (markiert mit <i>aus players.ods</i>) und werden wie alle
+  <p>Solche Spieler erscheinen sofort in der Spielerliste (markiert mit <i>aus players.csv</i>) und werden wie alle
     anderen ausgelost; ihre IDs kommen bei der nächsten Änderung in die Datei, spätestens beim Auslosen der nächsten Runde.</p>
   <ul>
     <li><b>Die EGD kennt sie</b> (eine PIN, ein Name, der genau zu einem EGD-Spieler passt, oder mehrere zur Auswahl): Der
@@ -178,7 +178,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
 <section id="pair">
   <h2>Eine Runde auslosen</h2>
   <p><span class="btnlike">Runde 1 auslosen</span> lost alle für die Runde angemeldeten Spieler aus (siehe
-    <a href="{{ url_for('system_page') }}#pairing">wie die Auslosung funktioniert</a>) und legt <code>round_1.ods</code> an.
+    <a href="{{ url_for('system_page') }}#pairing">wie die Auslosung funktioniert</a>) und legt <code>round_1.csv</code> an.
     Die Rundenseite zeigt die Bretter. Die Auslosung lässt sich in zwei Formen drucken:
     <span class="btnlike">Auslosung (nach Brett)</span> und <span class="btnlike">Auslosung (A–Z)</span> (Spieler nach
     Nachnamen – so findet jeder sein Brett schnell). Beide PDFs werden immer frisch aus der Rundendatei erstellt.</p>
@@ -194,7 +194,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <p><b>Zwei Spieler von Hand paaren:</b> Weiß, Schwarz und wahlweise die Vorgabe wählen. Sie bekommen ein festes Brett;
     ihre bisherigen Gegner werden neu ausgelost.</p>
   <p><b>Neu auslosen</b> ersetzt alle Bretter, die nicht festgehalten sind – nützlich nach einer späten Absage oder Anmeldung.</p>
-  <p>In LibreOffice können Sie eine Paarung auch selbst in <code>round_N.ods</code> eintragen: Spieler-IDs oder einfach
+  <p>In LibreOffice oder Excel können Sie eine Paarung auch selbst in <code>round_N.csv</code> eintragen: Spieler-IDs oder einfach
     Namen (<code>Becker</code>, <code>becker a</code>). Namen werden den Spielern zugeordnet und zur Bestätigung angezeigt;
     markieren Sie solche Bretter in der Spalte <i>Finalized</i>, damit sie erhalten bleiben.</p>
   <div class="box warn">Eine Runde kann erst ausgelost werden, wenn alle Ergebnisse der vorigen Runden eingetragen sind.
@@ -213,7 +213,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     kampflose Ergebnisse – <i>Weiß/Schwarz gewinnt kampflos</i>, <i>Beide verlieren kampflos</i> – und <i>Ergebnis löschen</i>.
     <i>Nur fehlende Ergebnisse zeigen</i> und <i>Spieler suchen</i> helfen in großen Runden. Eine Korrektur ist einfach
     ein weiterer Klick.</p>
-  <p>In LibreOffice sind die Ergebnisse Markierungen in <code>round_N.ods</code>:</p>
+  <p>In LibreOffice oder Excel sind die Ergebnisse Markierungen in <code>round_N.csv</code>:</p>
   <table class="info">
     <thead><tr><th>Ergebnis</th><th>White win</th><th>Draw</th><th>Black win</th></tr></thead>
     <tr><td>Weiß gewinnt</td><td>x</td><td></td><td></td></tr>
@@ -234,8 +234,8 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <p>Die Seite <b>Tabelle</b> zeigt den aktuellen Stand und alles, was Sie am Ende brauchen:</p>
   <ul>
     <li><b>Tabelle</b> – <code>standings.pdf</code> (zum Aushängen: Name, Rang, TGoR mit Änderung, Gegner pro Runde) und
-      <code>standings.ods</code> (mit allen Spalten, auch den zusätzlichen Angaben). Immer mit den neuesten Ergebnissen.</li>
-    <li><b>Wandtabelle</b> – die Endplätze in <code>wall_list.ods</code>. Nach der letzten Runde
+      <code>standings.csv</code> (mit allen Spalten, auch den zusätzlichen Angaben). Immer mit den neuesten Ergebnissen.</li>
+    <li><b>Wandtabelle</b> – die Endplätze in <code>wall_list.csv</code>. Nach der letzten Runde
       <span class="btnlike">Erstellen</span>; danach können Sie Namen darin von Hand korrigieren.</li>
     <li><b>EGD-Ergebnisdatei</b> – die <code>.h9</code>-Datei, aus der Wandtabelle erstellt. Schicken Sie sie an den
       Ratingverantwortlichen Ihres Landesverbands. Eine Vorschau des Inhalts steht auf der Seite.</li>
@@ -255,19 +255,19 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <table class="info">
     <thead><tr><th>Datei</th><th>Inhalt</th></tr></thead>
     <tr><td><code>tournament.toml</code></td><td>Einstellungen</td></tr>
-    <tr><td><code>players.ods</code></td><td>Angemeldete Spieler: ID, Name, Rang, GoR, Klub, Runden, Joker, zusätzliche Angaben</td></tr>
-    <tr><td><code>round_1.ods</code>, …</td><td>Auslosung und Ergebnisse jeder Runde</td></tr>
+    <tr><td><code>players.csv</code></td><td>Angemeldete Spieler: ID, Name, Rang, GoR, Klub, Runden, Joker, zusätzliche Angaben</td></tr>
+    <tr><td><code>round_1.csv</code>, …</td><td>Auslosung und Ergebnisse jeder Runde</td></tr>
     <tr><td><code>round_1.pdf</code>, <code>round_1_alphabetical.pdf</code></td><td>Auslosungen zum Drucken</td></tr>
-    <tr><td><code>standings.ods</code>, <code>standings.pdf</code></td><td>Tabelle mit der TGoR nach jeder Runde</td></tr>
-    <tr><td><code>wall_list.ods</code></td><td>Endgültige Wandtabelle (bearbeitbar)</td></tr>
+    <tr><td><code>standings.csv</code>, <code>standings.pdf</code></td><td>Tabelle mit der TGoR nach jeder Runde</td></tr>
+    <tr><td><code>wall_list.csv</code></td><td>Endgültige Wandtabelle (bearbeitbar)</td></tr>
     <tr><td><code>*.h9</code></td><td>Ergebnisdatei für die EGD</td></tr>
     <tr><td><code>awards.pdf</code></td><td>Folien für die Siegerehrung</td></tr>
     <tr><td><code>translation.toml</code></td><td>Texte für die Sprache <i>eigene</i></td></tr>
     <tr><td><code>clubs.csv</code> (freiwillig)</td><td>Zusätzliche oder korrigierte Klubnamen: <code>Kürzel,Name</code></td></tr>
     <tr><td><code>backups/</code></td><td>Automatische Sicherungen</td></tr>
   </table>
-  <p>Wenn Sie eine Datei in LibreOffice ändern: beim Speichern das <b>.ods-Format behalten</b> und die Datei danach
-    <b>schließen</b>. Solange eine Datei in LibreOffice offen ist (🔒), ändert das Programm sie nicht.</p>
+  <p>Wenn Sie eine Datei in LibreOffice oder Excel ändern: beim Speichern das <b>CSV-Format behalten</b> und die Datei
+    danach <b>schließen</b>. Solange eine Datei dort offen ist (🔒), ändert das Programm sie nicht.</p>
 </section>
 
 <section id="cli">
@@ -280,8 +280,8 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
 
 <section id="problems">
   <h2>Probleme und Lösungen</h2>
-  <h3>„… ist in LibreOffice geöffnet“</h3>
-  <p>Datei in LibreOffice speichern (.ods-Format behalten), schließen und erneut klicken. Ist LibreOffice abgestürzt, liegt
+  <h3>„… ist in einem anderen Programm geöffnet“</h3>
+  <p>Datei in LibreOffice oder Excel speichern (CSV-Format behalten), schließen und erneut klicken. Ist LibreOffice abgestürzt, liegt
     vielleicht noch eine Sperrdatei <code>.~lock.…#</code> im Ordner; löschen Sie sie.</p>
   <h3>„Ungerade Spielerzahl und kein Joker“</h3>
   <p>Markieren Sie auf der Spielerseite einen Spieler als Joker (oder bitten Sie jemanden auszusetzen und wählen für ihn die

@@ -1,6 +1,6 @@
 """Registration window (Tkinter) with autocomplete from the EGD player list.
 
-Every change is written to players.ods immediately. The file is re-read before each
+Every change is written to players.csv immediately. The file is re-read before each
 write, so edits made by hand in LibreOffice (after saving and closing it) are kept.
 """
 
@@ -16,7 +16,7 @@ from tkinter import messagebox, ttk
 from . import egd
 from .config import Config
 from .models import Player
-from .ods import OdsError
+from .table import TableError
 from .players import PLAYERS_FILE, extra_value, load_players, merge_fields, save_players
 from .rank import Rank, RankError
 from .registration import RegistrationError, check_players, new_player, tournament_date
@@ -47,12 +47,12 @@ class RegistrationApp:
         self.events: queue.Queue = queue.Queue()
         self._search_job = None
         self._file_mtime = None
-        # additional fields: from the settings plus any extra columns already in players.ods
+        # additional fields: from the settings plus any extra columns already in players.csv
         self.extra_fields = list(cfg.registration.extra_fields)
         self.file_fields: list[str] = []
         try:
             self.extra_fields = load_players(self.dir, self.rounds, self.extra_fields).extra_fields
-        except OdsError:
+        except TableError:
             pass
 
         root.title(f"Registration - {cfg.tournament.name or self.dir.resolve().name}")
@@ -372,7 +372,7 @@ class RegistrationApp:
         )
         player.egd_gor = self.egd_extra["egd_gor"]
         player.egd_last_tournament = self.egd_extra["egd_last_tournament"]
-        # keep data of columns that are not in the form (e.g. added to players.ods meanwhile)
+        # keep data of columns that are not in the form (e.g. added to players.csv meanwhile)
         old = next((p for p in self.players if p.id == self.editing_id), None)
         extra = dict(old.extra) if old else {}
         for name, var in self.extra_vars.items():
@@ -415,8 +415,8 @@ class RegistrationApp:
     def reload_players(self):
         try:
             pl = load_players(self.dir, self.rounds, self.cfg.registration.extra_fields)
-        except OdsError as e:
-            messagebox.showerror("players.ods", str(e))
+        except TableError as e:
+            messagebox.showerror("players.csv", str(e))
             return False
         self.players = pl.players
         self.unfinished = pl.unfinished                 # rows entered by hand, kept when saving
@@ -450,9 +450,9 @@ class RegistrationApp:
             self._search()
 
     def _write(self, players: list[Player]) -> bool:
-        lock = self.path.with_name(f".~lock.{self.path.name}#")
-        if lock.exists():
-            messagebox.showerror("players.ods", "players.ods is open in LibreOffice.\n"
+        from .workflow import is_open_elsewhere
+        if is_open_elsewhere(self.path):
+            messagebox.showerror("players.csv", "players.csv is open in another program (LibreOffice, Excel).\n"
                                  "Save and close it there first, then try again.")
             return False
         save_players(self.dir, players, self.rounds, merge_fields(self.extra_fields, self.file_fields),
@@ -472,7 +472,7 @@ class RegistrationApp:
             else:
                 others = [p for p in self.players if p.id != self.editing_id]
                 if len(others) == len(self.players):
-                    raise RegistrationError(f"ID {self.editing_id} is no longer in players.ods")
+                    raise RegistrationError(f"ID {self.editing_id} is no longer in players.csv")
                 player = self._form_player(others)
                 player.id = self.editing_id
                 players = others + [player]

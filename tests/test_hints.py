@@ -4,7 +4,7 @@ from typer.testing import CliRunner
 
 from gotourney.cli import app
 from gotourney.models import Result
-from gotourney.rounds import player_label, read_not_playing, save_round
+from gotourney.rounds import player_label, save_round
 from gotourney.tournament import Tournament
 
 runner = CliRunner()
@@ -15,8 +15,7 @@ def finish_round(d, r):
     rg = t.rounds[r]
     for g in rg.games:
         g.result = Result.WHITE_WINS
-    save_round(rg.path, rg.games, {p: player_label(t.players[p]) for p in t.players}, t.rating_before(r),
-               read_not_playing(rg.path))
+    save_round(rg.path, rg.games, {p: player_label(t.players[p]) for p in t.players}, t.rating_before(r))
 
 
 def test_hints_guide_through_a_tournament(make_tournament, monkeypatch):
@@ -26,7 +25,7 @@ def test_hints_guide_through_a_tournament(make_tournament, monkeypatch):
     r = runner.invoke(app, ["players", "check", "-d", s])
     assert "Next steps:" in r.output and f"gotourney pair 1 -d {s}" in r.output
     r = runner.invoke(app, ["pair", "1", "-d", s])
-    assert f"gotourney start 1 -d {s}" in r.output and "round_1.ods" in r.output
+    assert f"gotourney start 1 -d {s}" in r.output and "round_1.csv" in r.output
     r = runner.invoke(app, ["start", "1", "-d", s])
     assert "Latecomers" in r.output and f"gotourney results check 1 -d {s}" in r.output
     r = runner.invoke(app, ["results", "check", "1", "-d", s])
@@ -83,6 +82,6 @@ def test_pairing_with_unfinished_previous_round_explains_what_to_do(make_tournam
     assert "round 1 still has 2 missing result(s)" in r.output
     assert "board 1:" in r.output and "board 2:" in r.output
     assert "forfeit" in r.output and f"gotourney results check 1 -d {s}" in r.output
-    assert not (d / "round_2.ods").exists()
+    assert not (d / "round_2.csv").exists()
     r = runner.invoke(app, ["pair", "3", "-d", s])
     assert r.exit_code == 1 and f"gotourney pair 2 -d {s}" in r.output

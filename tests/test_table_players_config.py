@@ -4,29 +4,47 @@ from typer.testing import CliRunner
 from gotourney.cli import app
 from gotourney.config import ConfigError, load_config, parse_config
 from gotourney.models import Player
-from gotourney.ods import Column, OdsError, read_sheet, write_sheet
+from gotourney.table import TableError, number, read_table, write_table
 from gotourney.players import load_players, save_players, starting_rating
 from gotourney.rank import Rank
 
 
-def test_ods_roundtrip(tmp_path):
-    path = tmp_path / "t.ods"
-    write_sheet(path, "S", [Column("A"), Column("B"), Column("C")],
-                [[1, "two  spaces", None], ["x", 2.5, "multi\nline"], [None, None, None]])
-    sheet = read_sheet(path)
+def test_table_roundtrip(tmp_path):
+    path = tmp_path / "t.csv"
+    write_table(path, ["A", "B", "C"],
+                [[1, "two  spaces", None], ["x", 2.5, "multi\nline; with separator"], [None, None, None], [6.0, True, False]])
+    raw = path.read_bytes()
+    assert raw.startswith(b"\xef\xbb\xbf")                      # BOM: Excel reads it as UTF-8
+    assert raw.decode("utf-8-sig").splitlines()[0] == "A;B;C"
+    sheet = read_table(path)
     assert sheet.header == ["A", "B", "C"]
-    assert len(sheet.rows) == 2
-    assert sheet.rows[0].get("a") == 1.0
-    assert sheet.rows[0].text("A") == "1"
-    assert sheet.rows[0].text("B") == "two  spaces"
-    assert sheet.rows[1].get("B") == 2.5
-    assert sheet.rows[1].text("C") == "multi\nline"
+    assert len(sheet.rows) == 3
+    assert sheet.rows[0].get("a") == "1" and sheet.rows[0].text("A") == "1"
+    assert sheet.rows[0].text("B") == "two  spaces" and sheet.rows[0].get("C") is None
+    assert sheet.rows[1].text("B") == "2,5"                       # decimal comma for German Excel
+    assert number(sheet.rows[1].text("B")) == 2.5 and number("2.5") == 2.5
+    assert sheet.rows[1].text("C") == "multi\nline; with separator"
     assert sheet.rows[1].line == 3
+    assert (sheet.rows[2].text("A"), sheet.rows[2].text("B"), sheet.rows[2].text("C")) == ("6", "x", "")
 
 
-def test_ods_missing_file(tmp_path):
-    with pytest.raises(OdsError):
-        read_sheet(tmp_path / "nope.ods")
+@pytest.mark.parametrize("data", [
+    "A,B\r\n1,Müller\r\n".encode("utf-8"),                     # comma separated (e.g. LibreOffice default)
+    "A\tB\n1\tMüller\n".encode("utf-8"),                         # tab separated
+    "A;B\r\n1;Müller\r\n".encode("cp1252"),                       # "CSV" saved by Excel on Windows
+    "\ufeffA;B\r\n1;Müller\r\n\r\n;\r\n".encode("utf-8"),        # BOM, empty rows at the end
+])
+def test_table_reads_files_saved_by_other_programs(tmp_path, data):
+    path = tmp_path / "t.csv"
+    path.write_bytes(data)
+    sheet = read_table(path)
+    assert sheet.header == ["A", "B"]
+    assert [(r.text("A"), r.text("B")) for r in sheet.rows] == [("1", "Müller")]
+
+
+def test_table_missing_file(tmp_path):
+    with pytest.raises(TableError):
+        read_table(tmp_path / "nope.csv")
 
 
 def sample_players():
@@ -51,9 +69,9 @@ def test_players_roundtrip(tmp_path):
 
 def test_players_errors_name_the_row(tmp_path):
     from gotourney.players import columns
-    write_sheet(tmp_path / "players.ods", "Players", columns(2),
+    write_table(tmp_path / "players.csv", columns(2),
                 [[1, "A", "a", "3k", ""], [1, "B", "b", "xx", ""]])
-    with pytest.raises(OdsError) as e:
+    with pytest.raises(TableError) as e:
         load_players(tmp_path, rounds=2)
     assert "row 3" in str(e.value)
 

@@ -4,7 +4,7 @@ from typer.testing import CliRunner
 from gotourney.cli import app
 from gotourney.config import write_template
 from gotourney.models import Player
-from gotourney.ods import write_sheets
+from gotourney.table import write_table
 from gotourney.players import save_players
 from gotourney.rank import Rank
 from gotourney.resolve import clean, match_players
@@ -34,7 +34,7 @@ def manual_rows(d, rows):
     """rows: (white id, white text, black id, black text, handicap)"""
     data = [[None, w_id, None, w_txt, None, None, None, b_txt, None, b_id, h, None, ""]
             for w_id, w_txt, b_id, b_txt, h in rows]
-    write_sheets(d / "round_1.ods", [("Pairing", COLUMNS, data)])
+    write_table(d / "round_1.csv", COLUMNS, data)
 
 
 def test_clean():

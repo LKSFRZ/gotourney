@@ -15,8 +15,8 @@ from typing import Protocol
 from .config import ConfigError
 from .i18n import TranslationError, Translator, get_translator
 from .models import Game, Player
-from .ods import OdsError
-from .rounds import RoundGames, player_label, read_not_playing, round_file, save_round
+from .table import TableError
+from .rounds import RoundGames, player_label, round_file, save_round
 from .tournament import Tournament, TournamentError
 
 
@@ -38,20 +38,31 @@ def lock_file(path: Path) -> Path:
     return path.with_name(f".~lock.{path.name}#")
 
 
-def is_open_in_libreoffice(path: Path) -> bool:
-    return lock_file(path).exists()
+def is_open_elsewhere(path: Path) -> bool:
+    """True if a spreadsheet program has the file open: LibreOffice leaves a lock file next to it,
+    Excel (on Windows) locks the file itself."""
+    if lock_file(path).exists():
+        return True
+    try:
+        with open(path, "r+b"):
+            return False
+    except FileNotFoundError:
+        return False
+    except PermissionError:
+        return True
 
 
 def check_writable(path: Path) -> None:
-    if is_open_in_libreoffice(path):
-        raise Problem("file_open", f"{path} is open in LibreOffice. Save and close it first, then try again.",
+    if is_open_elsewhere(path):
+        raise Problem("file_open", f"{path} is open in another program (LibreOffice, Excel). Save and close it first, "
+                      f"then try again.",
                       {"path": path})
 
 
 def load(directory: Path, names_allowed_in_round: int | None = None) -> Tournament:
     try:
         return Tournament.load(directory, names_allowed_in_round=names_allowed_in_round)
-    except (ConfigError, OdsError, TournamentError) as e:
+    except (ConfigError, TableError, TournamentError) as e:
         raise Problem("load", str(e)) from None
 
 
@@ -89,7 +100,7 @@ class Status:
     boards: int = 0
     missing: int = 0                # missing results in that round
     started: bool = False
-    unfinished: int = 0             # rows of players.ods entered by hand (ID not saved yet)
+    unfinished: int = 0             # rows of players.csv entered by hand (ID not saved yet)
     unrated: list = field(default_factory=list)   # names of players without rank and GoR (cannot be paired)
 
 
@@ -188,7 +199,7 @@ def _check_can_pair(t: Tournament, round_no: int, force: bool) -> None:
         if open_results and not force:
             raise Problem(
                 "open_results",
-                f"round_{round_no}.ods: board(s) {', '.join(map(str, open_results))} have results but are not "
+                f"round_{round_no}.csv: board(s) {', '.join(map(str, open_results))} have results but are not "
                 f"finalized. Start the round (or put an x in the Finalized column) to keep them, or pair "
                 f"again with force (their results are lost).", {"boards": open_results})
 
@@ -237,7 +248,7 @@ def resolve_names(t: Tournament, rg: RoundGames, round_no: int, resolver: Resolv
     from .resolve import match_players
 
     if rg.unresolved and resolver is None:
-        raise Problem("names_need_confirmation", f"round_{round_no}.ods has players given by name; they must be "
+        raise Problem("names_need_confirmation", f"round_{round_no}.csv has players given by name; they must be "
                       f"confirmed", {"rows": [u.line for u in rg.unresolved]})
     used = {pid for g in rg.games for pid in g.players()}
     done = []
@@ -279,7 +290,7 @@ def resolve_names(t: Tournament, rg: RoundGames, round_no: int, resolver: Resolv
 def pair(directory: Path, round_no: int, *, force: bool = False,
          resolver: Resolver | None = None) -> PairOutcome:
     """Pair a round: finalized boards stay unchanged, everybody else registered for the round is paired.
-    Writes round_<r>.ods and the pairing PDFs."""
+    Writes round_<r>.csv and the pairing PDFs."""
     from .pairing import PairingError, pair_round
 
     t = load(directory, names_allowed_in_round=round_no)
@@ -294,8 +305,8 @@ def pair(directory: Path, round_no: int, *, force: bool = False,
     unrated = [p for p in t.unrated if p.plays(round_no)]
     if unrated:
         names = [p.name or f"ID {p.id}" for p in unrated]
-        raise Problem("players_unrated", f"{', '.join(names)}: neither rank nor GoR in players.ods. Enter the rank "
-                      f"(gotourney gui, or in players.ods), then pair again.", {"names": names})
+        raise Problem("players_unrated", f"{', '.join(names)}: neither rank nor GoR in players.csv. Enter the rank "
+                      f"(gotourney gui, or in players.csv), then pair again.", {"names": names})
     backup(directory, f"before_pairing_round_{round_no}")
     save_new_ids(directory, t)
     warnings: list[str] = [w for w in t.warnings if not w.startswith(f"round {round_no}:")]
@@ -310,8 +321,7 @@ def pair(directory: Path, round_no: int, *, force: bool = False,
     except PairingError as e:
         raise Problem(e.code, str(e), e.data) from None
     labels = {pid: player_label(p) for pid, p in t.players.items()}
-    save_round(path, result.games, labels, ratings,
-               not_playing=[(pid, labels[pid], reason) for pid, reason in result.sitting_out])
+    save_round(path, result.games, labels, ratings)
     outcome = PairOutcome(
         t, round_no, result.games, result.sitting_out, result.rule_hits, ratings, kept=len(kept),
         repaired=(len(existing.games) - len(kept)) if existing else 0,
@@ -339,8 +349,25 @@ def pairing_pdfs(directory: Path, round_no: int) -> tuple[list[Path], str, list[
     return paths, "", warnings
 
 
+def joker_sitting_out(t: Tournament, round_no: int) -> int | None:
+    """The joker who sits out a paired round: if an odd number of the round's players have no board,
+    one of the jokers among them sits out, chosen as when pairing (most games played, then the stored
+    seed). None if the count is even (e.g. a latecomer came, who can play the joker) or no joker waits."""
+    from .pairing import choose_joker
+
+    rg = t.rounds.get(round_no)
+    if rg is None or not rg.games:
+        return None
+    on_board = {pid for g in rg.games for pid in g.players()}
+    waiting = [pid for pid, p in t.players.items() if p.plays(round_no) and pid not in on_board]
+    jokers = [pid for pid in waiting if t.players[pid].joker]
+    if len(waiting) % 2 == 0 or not jokers:
+        return None
+    return choose_joker(t, round_no, jokers)
+
+
 def template(directory: Path, round_no: int, *, force: bool = False) -> Path:
-    """An empty round file for boards the director pairs by hand (with a 'Participants' sheet)."""
+    """An empty round file for boards the director pairs by hand."""
     t = load(directory, names_allowed_in_round=round_no)
     path = round_file(directory, round_no)
     check_writable(path)
@@ -348,11 +375,7 @@ def template(directory: Path, round_no: int, *, force: bool = False) -> Path:
     if path.exists() and not force:
         raise Problem("exists", f"{path.name} already exists. Use force to replace it with an empty template.",
                       {"path": path})
-    ratings = t.rating_before(round_no)
-    labels = {pid: player_label(p) for pid, p in t.players.items()}
-    parts = [(pid, labels[pid], ratings[pid], p.club)
-             for pid, p in sorted(t.players.items(), key=lambda x: -ratings[x[0]]) if p.plays(round_no)]
-    save_round(path, [], labels, ratings, participants=parts)
+    save_round(path, [], {}, t.rating_before(round_no))
     return path
 
 
@@ -382,7 +405,7 @@ def start(directory: Path, round_no: int) -> StartOutcome:
     finalized_boards(t, rg, round_no, ratings)          # fills an empty handicap / board number
     number_boards(rg.games, ratings)
     labels = {pid: player_label(p) for pid, p in t.players.items()}
-    save_round(path, rg.games, labels, ratings, not_playing=read_not_playing(path))
+    save_round(path, rg.games, labels, ratings)
     return StartOutcome(round_no, len(rg.games), newly)
 
 
@@ -425,14 +448,14 @@ class StandingsOutcome:
     round: int
     columns: list
     rows: list
-    ods: Path
+    table: Path
     pdf: Path | None
     pdf_error: str = ""
     warnings: list[str] = field(default_factory=list)
 
 
 def make_standings(directory: Path, round_no: int | None = None) -> StandingsOutcome:
-    """standings.ods and standings.pdf after a round (default: the last round paired)."""
+    """standings.csv and standings.pdf after a round (default: the last round paired)."""
     from .printing import PrintError, standings_pdf
     from .wall import STANDINGS_FILE, standings_rows, write_standings
 
@@ -443,9 +466,9 @@ def make_standings(directory: Path, round_no: int | None = None) -> StandingsOut
                       {"rounds": t.last_round})
     check_writable(Path(directory) / STANDINGS_FILE)
     cols, rows = standings_rows(t, r)
-    ods = write_standings(t, r)
+    table = write_standings(t, r)
     tr, warnings = translator(t)
-    out = StandingsOutcome(t, r, cols, rows, ods, None, warnings=list(t.warnings) + warnings)
+    out = StandingsOutcome(t, r, cols, rows, table, None, warnings=list(t.warnings) + warnings)
     try:
         out.pdf = standings_pdf(t, r, Path(directory) / "standings.pdf", tr)
     except (PrintError, OSError) as e:
@@ -465,14 +488,14 @@ def make_wall(directory: Path) -> tuple[Path, Tournament]:
 
 
 def make_h9(directory: Path, output: Path | None = None) -> tuple[Path, int, list[str]]:
-    """The EGD result file from wall_list.ods. Returns (path, number of players, warnings)."""
+    """The EGD result file from wall_list.csv. Returns (path, number of players, warnings)."""
     from .config import load_config
     from .wall import WallError, h9_filename, h9_text, read_wall_list
 
     try:
         cfg = load_config(directory)
         lines, warnings = read_wall_list(directory)
-    except (ConfigError, OdsError, WallError) as e:
+    except (ConfigError, TableError, WallError) as e:
         raise Problem("h9", str(e)) from None
     for name, value in [("name", cfg.tournament.name), ("place", cfg.tournament.place),
                         ("dates", cfg.tournament.dates)]:
@@ -539,7 +562,7 @@ def make_summary(directory: Path, output: Path | None = None) -> tuple[Path, lis
 # ---------------------------------------------------------------- creating a tournament
 
 def create_tournament(directory: Path, name: str, rounds: int = 5, language: str = "en"):
-    """A new tournament folder: tournament.toml, an empty players.ods and translation.toml."""
+    """A new tournament folder: tournament.toml, an empty players.csv and translation.toml."""
     from .config import CONFIG_FILE, load_config, write_template
     from .i18n import TRANSLATION_FILE, translation_template
     from .players import PLAYERS_FILE, save_players
@@ -554,7 +577,7 @@ def create_tournament(directory: Path, name: str, rounds: int = 5, language: str
         write_template(directory, name or directory.resolve().name, rounds, language)
         cfg = load_config(directory)
         save_players(directory, [], cfg.tournament.rounds, cfg.registration.extra_fields)
-    except (ConfigError, OdsError, OSError) as e:
+    except (ConfigError, TableError, OSError) as e:
         raise Problem("create", str(e)) from None
     if not (directory / TRANSLATION_FILE).exists():
         (directory / TRANSLATION_FILE).write_text(translation_template("de"), encoding="utf-8")
@@ -611,7 +634,7 @@ def set_result(directory: Path, round_no: int, board: int, value: str) -> SetRes
     if finalized_now:
         game.finalized = True
     labels = {pid: player_label(p) for pid, p in t.players.items()}
-    save_round(path, rg.games, labels, t.rating_before(round_no), not_playing=read_not_playing(path))
+    save_round(path, rg.games, labels, t.rating_before(round_no))
     return SetResultOutcome(t, round_no, game, len(rg.games), sum(1 for g in rg.games if g.result is None),
                             finalized_now, any(r > round_no for r in t.rounds))
 
@@ -645,7 +668,7 @@ def load_registration(directory: Path):
     try:
         cfg = load_config(directory)
         return cfg, load_players(directory, cfg.tournament.rounds, cfg.registration.extra_fields)
-    except (ConfigError, OdsError) as e:
+    except (ConfigError, TableError) as e:
         raise Problem("load", str(e)) from None
 
 
@@ -695,7 +718,7 @@ def save_player(directory: Path, data: PlayerData, player_id: int | None = None)
         raise Problem("invalid", str(e)) from None
     if old is not None:
         player.id = old.id
-        # keep data of columns the form does not show (e.g. added to players.ods meanwhile)
+        # keep data of columns the form does not show (e.g. added to players.csv meanwhile)
         player.extra = {**{k: v for k, v in old.extra.items()
                            if k.casefold() not in {n.casefold() for n in data.extra}}, **extra}
     else:
@@ -723,7 +746,7 @@ def remove_player(directory: Path, player_id: int):
             continue
         try:
             rg = load_round(directory, r, cfg.handicap.komi_even)
-        except OdsError:
+        except TableError:
             continue
         if any(player_id in g.players() for g in rg.games):
             raise Problem("in_round", f"{player.name} plays in round {r} and cannot be removed. Unregister them "
@@ -735,15 +758,15 @@ def remove_player(directory: Path, player_id: int):
 
 
 def sync_player_columns(directory: Path) -> bool:
-    """Rewrite players.ods so its columns match the configured additional fields.
+    """Rewrite players.csv so its columns match the configured additional fields.
 
     New fields get an (empty) column; columns of removed fields go away if they are empty
-    (data is never thrown away). Returns False if players.ods is open in LibreOffice."""
+    (data is never thrown away). Returns False if players.csv is open in another program."""
     from .players import PLAYERS_FILE, save_players
     path = Path(directory) / PLAYERS_FILE
     if not path.exists():
         return True
-    if is_open_in_libreoffice(path):
+    if is_open_elsewhere(path):
         return False
     cfg, pl = load_registration(directory)
     save_players(directory, pl.players, cfg.tournament.rounds, pl.extra_fields, pl.unfinished)
@@ -772,7 +795,7 @@ def egd_lookup(online: bool):
 
 
 def completion_plan(directory: Path, index, choices: dict[int, str] | None = None, lookup_pin=None):
-    """(config, player list, plans) for the rows of players.ods entered by hand. Changes nothing."""
+    """(config, player list, plans) for the rows of players.csv entered by hand. Changes nothing."""
     from .completion import plan
     cfg, pl = load_registration(directory)
     hand = {id(p) for _, p in pl.unfinished}
@@ -809,7 +832,7 @@ def _load_round_for_change(directory: Path, round_no: int):
 
 
 def save_new_ids(directory: Path, t: Tournament) -> None:
-    """Write the IDs of players entered by hand into players.ods before a round file refers to them."""
+    """Write the IDs of players entered by hand into players.csv before a round file refers to them."""
     from .players import PLAYERS_FILE, save_players
     if not t.unfinished:
         return
@@ -822,7 +845,7 @@ def save_new_ids(directory: Path, t: Tournament) -> None:
 def _save_round(t: Tournament, rg: RoundGames, path: Path, round_no: int) -> None:
     save_new_ids(t.directory, t)
     labels = {pid: player_label(p) for pid, p in t.players.items()}
-    save_round(path, rg.games, labels, t.rating_before(round_no), not_playing=read_not_playing(path))
+    save_round(path, rg.games, labels, t.rating_before(round_no))
 
 
 def _board(rg: RoundGames, board: int) -> Game:
@@ -924,7 +947,7 @@ def name_candidates(directory: Path, round_no: int) -> list[dict]:
 
 BACKUP_DIR = "backups"
 BACKUP_KEEP = 30
-BACKUP_SUFFIXES = {".ods", ".toml", ".csv", ".h9", ".pdf"}
+BACKUP_SUFFIXES = {".toml", ".csv", ".h9", ".pdf"}
 
 
 def backup(directory: Path, reason: str) -> Path | None:

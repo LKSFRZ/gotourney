@@ -25,7 +25,7 @@ from ..config import CONFIG_FILE
 from ..summary import SUMMARY_FILE
 from .texts import LANGUAGES, field_label, text
 
-DOWNLOADABLE = {".pdf", ".ods", ".h9", ".toml", ".csv"}
+DOWNLOADABLE = {".pdf", ".h9", ".toml", ".csv"}
 
 
 # ---------------------------------------------------------------- recent tournaments / folders
@@ -84,7 +84,7 @@ def find_tournaments() -> list[str]:
 
 
 def open_with_system(path: Path) -> None:
-    """Open a file with its usual program (e.g. LibreOffice for .ods)."""
+    """Open a file with its usual program (e.g. LibreOffice or Excel for .csv)."""
     if sys.platform.startswith("win"):
         os.startfile(str(path))                     # type: ignore[attr-defined]
     elif sys.platform == "darwin":
@@ -401,8 +401,7 @@ def create_app(directory: Path | None = None) -> Flask:
             return redirect(url_for("dashboard"))
         started = bool(rg.games) and all(g.finalized for g in rg.games)
         on_board = {pid for g in rg.games for pid in g.players()}
-        from ..rounds import read_not_playing
-        joker_out = {pid for pid, _, reason in read_not_playing(rg.path) if "joker" in reason.lower()}
+        joker_out = {workflow.joker_sitting_out(t, r)}
         waiting = [p for p in sorted(t.players.values(), key=lambda p: p.name.casefold())
                    if p.plays(r) and p.id not in on_board]
         unpaired = [p for p in waiting if p.id not in joker_out]
@@ -417,7 +416,7 @@ def create_app(directory: Path | None = None) -> Flask:
                                summary=round_summary(t, r), started=started, unpaired=unpaired,
                                sitting_out=sitting_out,
                                participants=participants, names=workflow.name_candidates(d, r) if rg.unresolved else [],
-                               locked=workflow.is_open_in_libreoffice(d / f"round_{r}.ods"),
+                               locked=workflow.is_open_elsewhere(d / f"round_{r}.csv"),
                                later=any(x > r for x in t.rounds), folder_version=folder_version(d))
 
     @app.post("/round/<int:r>/board")
@@ -495,7 +494,7 @@ def create_app(directory: Path | None = None) -> Flask:
         except workflow.Problem as e:
             if partial:
                 key = "pr_file_open" if e.code == "file_open" else None
-                msg = text(lang(), key, name=f"round_{r}.ods") if key else str(e)
+                msg = text(lang(), key, name=f"round_{r}.csv") if key else str(e)
                 return jsonify(ok=False, message=msg), 409
             explain(e, r)
             return redirect(url_for("round_page", r=r))
@@ -536,7 +535,7 @@ def create_app(directory: Path | None = None) -> Flask:
                                hand_rows=hand_rows, not_in_egd=NOT_IN_EGD, hand_ids={p.id for _, p in pl.unfinished},
                                hand_ready=sum(1 for rp in hand_rows if rp.action in ("egd", "choose")),
                                rounds=range(1, cfg.tournament.rounds + 1), egd_status=app.config["EGD"].status(),
-                               locked=workflow.is_open_in_libreoffice(d / "players.ods"),
+                               locked=workflow.is_open_elsewhere(d / "players.csv"),
                                form_unsaved=status >= 400,            # shown again after an error: not saved
                                folder_version=folder_version(d)), status
 
@@ -560,7 +559,7 @@ def create_app(directory: Path | None = None) -> Flask:
 
     @app.post("/players/complete")
     def players_complete():
-        """Complete the rows entered by hand in players.ods (with the choices made on the page)."""
+        """Complete the rows entered by hand in players.csv (with the choices made on the page)."""
         d = tdir()
         if d is None:
             abort(404)
@@ -606,7 +605,7 @@ def create_app(directory: Path | None = None) -> Flask:
             player, issues = workflow.save_player(d, data, player_id)
         except workflow.Problem as e:
             if e.code == "file_open":
-                say("error", "pr_file_open", name="players.ods")
+                say("error", "pr_file_open", name="players.csv")
             elif e.code == "replaces_player":
                 say("error", "pr_replaces_player", old=e.data["old"], id=e.data["id"], new=e.data["new"])
                 player_id = None                     # show the data as a new player, ready to be added
@@ -632,7 +631,7 @@ def create_app(directory: Path | None = None) -> Flask:
             say("success", "pl_removed", name=player.name)
         except workflow.Problem as e:
             if e.code == "file_open":
-                say("error", "pr_file_open", name="players.ods")
+                say("error", "pr_file_open", name="players.csv")
             else:
                 flash(str(e), "error")
         return redirect(url_for("players_page"))
@@ -694,7 +693,7 @@ def create_app(directory: Path | None = None) -> Flask:
             flash(str(e), "error")
             return redirect(url_for("dashboard"))
         complete = bool(t.rounds) and all(rg.complete for rg in t.rounds.values())
-        if (d / "wall_list.ods").exists():
+        if (d / "wall_list.csv").exists():
             try:
                 workflow.make_h9(d)                   # keep the preview up to date
             except workflow.Problem:
@@ -957,7 +956,7 @@ GENERATED_ROUND = re.compile(r"^round_(\d+)(_alphabetical)?\.pdf$")
 
 
 def refresh_generated(d: Path, name: str) -> None:
-    """Create a generated document (PDFs, standings.ods, .h9) fresh before it is shown."""
+    """Create a generated document (PDFs, standings.csv, .h9) fresh before it is shown."""
     from ..config import load_config
     from ..wall import h9_filename
     m = GENERATED_ROUND.match(name)
@@ -965,7 +964,7 @@ def refresh_generated(d: Path, name: str) -> None:
         paths, error, _ = workflow.pairing_pdfs(d, int(m.group(1)))
         if error:
             raise workflow.Problem("pdf", f"PDF not written: {error}")
-    elif name in ("standings.pdf", "standings.ods"):
+    elif name in ("standings.pdf", "standings.csv"):
         out = workflow.make_standings(d)
         if out.pdf_error and name.endswith(".pdf"):
             raise workflow.Problem("pdf", f"PDF not written: {out.pdf_error}")
@@ -996,10 +995,10 @@ def document_cards(t, complete: bool) -> list[dict]:
     """What can be created at the end (or now), with state and files."""
     from ..wall import h9_filename
     d = t.directory
-    newest_input = max([p.stat().st_mtime for p in d.glob("round_*.ods")] + [(d / "players.ods").stat().st_mtime])
+    newest_input = max([p.stat().st_mtime for p in d.glob("round_*.csv")] + [(d / "players.csv").stat().st_mtime])
 
     def card(key, action, names, needs=None, generated=False):
-        files = [{"name": n, "exists": (d / n).exists(), "locked": workflow.is_open_in_libreoffice(d / n)}
+        files = [{"name": n, "exists": (d / n).exists(), "locked": workflow.is_open_elsewhere(d / n)}
                  for n in names]
         main = d / names[0]
         made = main.stat().st_mtime if main.exists() else None
@@ -1013,10 +1012,10 @@ def document_cards(t, complete: bool) -> list[dict]:
     h9 = h9_filename(t.cfg)
     return [
         card("summary", "summary", [SUMMARY_FILE], generated=True),
-        card("standings", "standings", ["standings.pdf", "standings.ods"], None if t.rounds else "doc_needs_round",
+        card("standings", "standings", ["standings.pdf", "standings.csv"], None if t.rounds else "doc_needs_round",
              generated=True),
-        card("wall", "wall", ["wall_list.ods"], None if complete else "doc_needs_results"),
-        card("h9", "h9", [h9], None if (d / "wall_list.ods").exists() else "doc_needs_wall", generated=True),
+        card("wall", "wall", ["wall_list.csv"], None if complete else "doc_needs_results"),
+        card("h9", "h9", [h9], None if (d / "wall_list.csv").exists() else "doc_needs_wall", generated=True),
         card("awards", "awards", ["awards.pdf"], None if complete else "doc_needs_results", generated=True),
     ]
 
@@ -1048,10 +1047,10 @@ def round_rows(t) -> list[dict]:
                 row["status"] = "st_paired"
             row["action"] = {"st_names": "act_confirm_names", "st_complete": "act_view_results",
                              "st_running": "act_enter_results", "st_paired": "act_show_boards"}[row["status"]]
-            for name in (f"round_{r}.ods", f"round_{r}.pdf", f"round_{r}_alphabetical.pdf"):
+            for name in (f"round_{r}.csv", f"round_{r}.pdf", f"round_{r}_alphabetical.pdf"):
                 p = t.directory / name
                 if p.exists():
-                    row["files"].append({"name": name, "locked": workflow.is_open_in_libreoffice(p)})
+                    row["files"].append({"name": name, "locked": workflow.is_open_elsewhere(p)})
         rows.append(row)
     return rows
 
@@ -1084,10 +1083,10 @@ def round_summary(t, r: int) -> dict:
 
 
 def other_files(d: Path) -> list[dict]:
-    names = ["players.ods", SUMMARY_FILE, "standings.pdf", "standings.ods", "wall_list.ods", "awards.pdf", CONFIG_FILE]
+    names = ["players.csv", SUMMARY_FILE, "standings.pdf", "standings.csv", "wall_list.csv", "awards.pdf", CONFIG_FILE]
     names += sorted(p.name for p in d.glob("*.h9"))
     always = {SUMMARY_FILE}                         # created when opened, so listed even before it exists
-    return [{"name": n, "locked": workflow.is_open_in_libreoffice(d / n)} for n in names
+    return [{"name": n, "locked": workflow.is_open_elsewhere(d / n)} for n in names
             if n in always or (d / n).exists()]
 
 
@@ -1100,7 +1099,7 @@ def phase_card(t, lang: str) -> dict:
         "label": label, "action": action, "primary": primary, "confirm": confirm, "form": form}
     files = lambda *names: [{"label": label, "file": name} for label, name in names]   # created when opened
     card = {"title": "", "text": "", "extra": "", "actions": [], "files": [], "link": None, "link_primary": False}
-    if s.unrated:             # e.g. typed into players.ods by hand without a rank
+    if s.unrated:             # e.g. typed into players.csv by hand without a rank
         card["extra"] = tx("ph_unrated_extra", names=", ".join(s.unrated))
     if s.phase == "no_players":
         card.update(title=tx("ph_no_players_title"), text=tx("ph_no_players_text"),

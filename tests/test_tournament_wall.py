@@ -15,7 +15,7 @@ runner = CliRunner()
 def play(d, r, games):
     t = Tournament.load(d)
     names = {pid: p.name for pid, p in t.players.items()}
-    save_round(d / f"round_{r}.ods", games, names, t.rating_before(r))
+    save_round(d / f"round_{r}.csv", games, names, t.rating_before(r))
 
 
 def test_ratings_history_forfeit_and_jigo(make_tournament):
@@ -88,17 +88,17 @@ def test_cli_full_flow(make_tournament):
     assert r.exit_code == 1 and "not finalized" in r.output
     assert runner.invoke(app, ["pair", "2", "-d", s]).exit_code == 0
     r = runner.invoke(app, ["standings", "-d", s])
-    assert r.exit_code == 0 and (d / "standings.ods").exists()
+    assert r.exit_code == 0 and (d / "standings.csv").exists()
 
 
 def test_cli_template_and_manual_board(make_tournament):
-    from gotourney.ods import write_sheets
+    from gotourney.table import write_table
     from gotourney.rounds import COLUMNS
     d = make_tournament([(2000,), (1990,), (1700,), (1690,)], rounds=1)
     s = str(d)
     assert runner.invoke(app, ["pair", "1", "--template", "-d", s]).exit_code == 0
     # director pairs 1 vs 4 by hand, handicap left empty
-    write_sheets(d / "round_1.ods", [("Pairing", COLUMNS, [[None, 1, None, "", None, None, None, "", None, 4, None, None, "x"]])])
+    write_table(d / "round_1.csv", COLUMNS, [[None, 1, None, "", None, None, None, "", None, 4, None, None, "x"]])
     r = runner.invoke(app, ["pair", "1", "-d", s])
     assert r.exit_code == 0, r.output
     t = Tournament.load(d)

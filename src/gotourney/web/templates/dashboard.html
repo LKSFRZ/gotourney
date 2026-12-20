@@ -56,7 +56,7 @@
           <td>{% if row.boards %}{{ row.done }} / {{ row.boards }}{% endif %}</td>
           <td class="files">
             {% for f in row.files %}
-              {% if f.name.endswith('.ods') %}
+              {% if f.name.endswith('.csv') %}
                 {{ open_form(f.name, f.name) }}{% if f.locked %} <span class="lock" title="{{ t('locked_note', name=f.name) }}">&#128274;</span>{% endif %}
               {% else %}
                 <a href="{{ url_for('download', name=f.name) }}" target="_blank" rel="noopener">{{ f.name }}</a>

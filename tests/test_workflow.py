@@ -3,7 +3,7 @@ import pytest
 
 from gotourney import workflow
 from gotourney.models import Result
-from gotourney.rounds import player_label, read_not_playing, save_round
+from gotourney.rounds import player_label, save_round
 from gotourney.tournament import Tournament
 
 
@@ -12,8 +12,7 @@ def finish(d, r):
     rg = t.rounds[r]
     for g in rg.games:
         g.result = Result.WHITE_WINS
-    save_round(rg.path, rg.games, {p: player_label(t.players[p]) for p in t.players}, t.rating_before(r),
-               read_not_playing(rg.path))
+    save_round(rg.path, rg.games, {p: player_label(t.players[p]) for p in t.players}, t.rating_before(r))
 
 
 def test_status_follows_the_tournament(make_tournament):
@@ -48,18 +47,18 @@ def test_problems_have_codes(make_tournament):
 
 def test_file_open_in_libreoffice(make_tournament):
     d = make_tournament([(2000,), (1990,)], rounds=1)
-    (d / ".~lock.round_1.ods#").write_text("x", encoding="utf-8")
+    (d / ".~lock.round_1.csv#").write_text("x", encoding="utf-8")
     with pytest.raises(workflow.Problem) as e:
         workflow.pair(d, 1)
     assert e.value.code == "file_open"
 
 
 def test_resolver_callback(make_tournament):
-    from gotourney.ods import write_sheets
+    from gotourney.table import write_table
     from gotourney.rounds import COLUMNS
     d = make_tournament([(2000,), (1990,), (1500,), (1490,)], rounds=1)
-    write_sheets(d / "round_1.ods", [("Pairing", COLUMNS, [[None, None, None, "P1", None, None, None, "P4",
-                                                           None, None, None, None, ""]])])
+    write_table(d / "round_1.csv", COLUMNS, [[None, None, None, "P1", None, None, None, "P4",
+                                                           None, None, None, None, ""]])
     with pytest.raises(workflow.Problem) as e:
         workflow.pair(d, 1)                                   # names need a resolver
     assert e.value.code == "names_need_confirmation"
@@ -135,10 +134,22 @@ def test_backups(make_tournament):
     names = [b["name"] for b in workflow.list_backups(d)]
     assert len(names) == 2 and "before_start_round_1" in names[0] and "before_pairing_round_1" in names[1]
     with zipfile.ZipFile(d / "backups" / names[0]) as z:
-        assert {"players.ods", "tournament.toml", "round_1.ods"} <= set(z.namelist())
+        assert {"players.csv", "tournament.toml", "round_1.csv"} <= set(z.namelist())
     for i in range(35):
         workflow.backup(d, f"test{i}")
     assert len(workflow.list_backups(d)) == workflow.BACKUP_KEEP
-    (d / ".~lock.players.ods#").write_text("x", encoding="utf-8")
+    (d / ".~lock.players.csv#").write_text("x", encoding="utf-8")
     with zipfile.ZipFile(workflow.backup(d, "lock")) as z:
         assert not any(n.startswith(".~lock") for n in z.namelist())
+
+
+def test_joker_sitting_out_is_computed_from_the_boards(make_tournament):
+    # 5 players, two jokers: one of them sits out; the round file does not need to say who
+    d = make_tournament([(2000,), (1990,), (1500, None, True), (1490,), (1000, None, True)], rounds=2)
+    out = workflow.pair(d, 1)
+    t = workflow.load(d)
+    out_id = workflow.joker_sitting_out(t, 1)
+    assert out_id in (3, 5) and [pid for pid, _ in out.sitting_out] == [out_id]
+    on_board = {pid for g in t.rounds[1].games for pid in g.players()}
+    assert out_id not in on_board
+    assert workflow.joker_sitting_out(t, 2) is None                  # not paired yet
