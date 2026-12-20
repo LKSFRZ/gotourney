@@ -249,7 +249,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_egd_error": "The EGD player list is not available ({error}). You can still type the players' data.",
         "pl_egd_update": "Update EGD list",
         "pl_egd_updating": "The EGD player list is being downloaded; search again in a moment.",
-        "pl_no_results": "No player found in the EGD. Not in the EGD? Type the data into this line.",
+        "pl_no_results": "No player found in the EGD. Not in the EGD? Click 'Add player' and type the data into the new line.",
         "pl_registered": "already registered (ID {id})",
         "pl_outdated": "last EGD tournament {years} years ago – GoR may be outdated",
         "pl_live_updated": "GoR updated from the EGD: {old} → {new}",
@@ -272,13 +272,16 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_removed": "Removed {name}.",
         "pl_list_title": "Registered players ({n})",
         "pl_filter": "Filter",
-        "pl_table_help": "New player: type part of the name or the EGD PIN into the first line and choose the player "
-                         "from the EGD list (arrow keys and Enter, or the mouse) – the line is filled in. Not in the EGD? "
-                         "Type the data yourself (at least surname and rank). Change any value of registered players "
-                         "right in the table. Then click 'Save changes' (or press Enter). Changed rows are marked. "
-                         "Click a column heading to sort; click again to reverse. ✕ removes a player who is in no round yet.",
-        "pl_new_placeholder": "New: name or PIN", "pl_new_help": "New player: type a name or EGD PIN to search the EGD",
+        "pl_table_help": "Add players: type part of the name or the EGD PIN into the search field and choose the player (arrow keys "
+                         "and Enter, or the mouse) – a filled-in line is added to the table, and you can search for the next "
+                         "one right away. Not in the EGD? 'Add player' adds an empty line to type into (at least surname and "
+                         "rank). Change any value of registered players right in the table. Nothing is saved until you click "
+                         "'Save changes' (or press Enter in the table); new and changed lines are marked. Click a column "
+                         "heading to sort; click again to reverse. ✕ removes a player who is in no round yet, or a new line.",
+        "pl_search_placeholder": "Search the EGD: name or EGD PIN", "pl_add_help": "Add a new player: an empty line to fill in",
         "pl_table_lose_remove": "Unsaved changes in the table are lost.",
+        "pl_add_player": "Add player", "pl_drop_new": "Remove this new line",
+        "pl_already_new": "This player is already in a new line of the table (not saved yet).",
         "pl_col_egd_gor": "EGD GoR", "pl_col_egd_last": "Last EGD tournament",
         "pl_col_egd_help": "From the EGD; updated when the player is picked from the EGD search",
         "pl_table_save": "Save changes", "pl_table_reset": "Discard changes",
@@ -597,7 +600,7 @@ TEXTS: dict[str, dict[str, str]] = {
                         "eintippen.",
         "pl_egd_update": "EGD-Liste aktualisieren",
         "pl_egd_updating": "Die EGD-Spielerliste wird heruntergeladen; suchen Sie gleich noch einmal.",
-        "pl_no_results": "Kein Spieler in der EGD gefunden. Nicht in der EGD? Tragen Sie die Daten in diese Zeile ein.",
+        "pl_no_results": "Kein Spieler in der EGD gefunden. Nicht in der EGD? Auf „Spieler hinzufügen“ klicken und die Angaben in die neue Zeile tippen.",
         "pl_registered": "schon angemeldet (ID {id})",
         "pl_outdated": "letztes EGD-Turnier vor {years} Jahren – GoR ist vielleicht veraltet",
         "pl_live_updated": "GoR aus der EGD aktualisiert: {old} → {new}",
@@ -620,16 +623,18 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_removed": "{name} entfernt.",
         "pl_list_title": "Angemeldete Spieler ({n})",
         "pl_filter": "Filtern",
-        "pl_table_help": "Neuer Spieler: einen Teil des Namens oder die EGD-PIN in die erste Zeile tippen und den Spieler "
-                         "aus der EGD-Liste wählen (Pfeiltasten und Enter oder mit der Maus) – die Zeile wird ausgefüllt. "
-                         "Nicht in der EGD? Die Angaben selbst eintragen (mindestens Nachname und Rang). Werte "
-                         "angemeldeter Spieler direkt in der Tabelle ändern. Dann auf „Änderungen speichern“ klicken "
-                         "(oder Enter drücken). Geänderte Zeilen sind markiert. Ein Klick auf eine Spaltenüberschrift "
-                         "sortiert, ein zweiter Klick dreht die Reihenfolge um. ✕ entfernt einen Spieler, der noch in "
-                         "keiner Runde steht.",
-        "pl_new_placeholder": "Neu: Name oder PIN",
-        "pl_new_help": "Neuer Spieler: Namen oder EGD-PIN tippen, um in der EGD zu suchen",
+        "pl_table_help": "Spieler hinzufügen: einen Teil des Namens oder die EGD-PIN ins Suchfeld tippen und den Spieler wählen "
+                         "(Pfeiltasten und Enter oder mit der Maus) – eine ausgefüllte Zeile kommt in die Tabelle, und Sie "
+                         "können gleich den nächsten suchen. Nicht in der EGD? „Spieler hinzufügen“ fügt eine leere Zeile "
+                         "zum Ausfüllen ein (mindestens Nachname und Rang). Werte angemeldeter Spieler direkt in der Tabelle "
+                         "ändern. Gespeichert wird erst mit „Änderungen speichern“ (oder Enter in der Tabelle); neue und "
+                         "geänderte Zeilen sind markiert. Ein Klick auf eine Spaltenüberschrift sortiert, ein zweiter Klick "
+                         "dreht die Reihenfolge um. ✕ entfernt einen Spieler, der noch in keiner Runde steht, oder eine neue Zeile.",
+        "pl_search_placeholder": "In der EGD suchen: Name oder EGD-PIN",
+        "pl_add_help": "Neuen Spieler hinzufügen: eine leere Zeile zum Ausfüllen",
         "pl_table_lose_remove": "Ungespeicherte Änderungen in der Tabelle gehen verloren.",
+        "pl_add_player": "Spieler hinzufügen", "pl_drop_new": "Diese neue Zeile entfernen",
+        "pl_already_new": "Dieser Spieler steht schon in einer neuen Zeile der Tabelle (noch nicht gespeichert).",
         "pl_col_egd_gor": "EGD-GoR", "pl_col_egd_last": "Letztes EGD-Turnier",
         "pl_col_egd_help": "Aus der EGD; wird aktualisiert, wenn der Spieler in der EGD-Suche ausgewählt wird",
         "pl_table_save": "Änderungen speichern", "pl_table_reset": "Änderungen verwerfen",

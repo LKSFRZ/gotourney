@@ -51,6 +51,24 @@
 
 <section class="card player-table-card">
   <h2>{{ t("pl_list_title", n=players|length) }}</h2>
+  <div class="add-bar">
+    <div class="search-box">
+      <input type="search" id="egd-search" autocomplete="off" autofocus
+             placeholder="{{ t('pl_search_placeholder') }}" aria-label="{{ t('pl_search_placeholder') }}"
+             aria-controls="egd-results">
+    </div>
+    <button type="button" id="add-empty" title="{{ t('pl_add_help') }}">{{ t("pl_add_player") }}</button>
+  </div>
+  <p class="muted small" id="egd-status"
+     data-loading="{{ t('pl_egd_loading') }}"
+     data-error="{{ t('pl_egd_error', error='{error}') }}"
+     data-ok="{{ t('pl_egd_status', date='{date}', n='{n}') }}">
+    {% if egd_status.loaded %}{{ t("pl_egd_status", date=egd_status.date, n=egd_status.players) }}
+    {% elif egd_status.error %}{{ t("pl_egd_error", error=egd_status.error) }}
+    {% else %}{{ t("pl_egd_loading") }}{% endif %}
+  </p>
+  <p class="muted small">{{ t("pl_table_help") }}</p>
+  <p id="form-notes" class="note" hidden></p>
   <div class="tools">
     <input type="search" id="player-filter" placeholder="{{ t('pl_filter') }}" aria-label="{{ t('pl_filter') }}">
     <form method="post" action="{{ url_for('do', action='check_players') }}" class="inline">
@@ -63,16 +81,6 @@
       <button type="submit" class="link small">{{ t("pl_egd_update") }}</button>
     </form>
   </div>
-  <p class="muted small" id="egd-status"
-     data-loading="{{ t('pl_egd_loading') }}"
-     data-error="{{ t('pl_egd_error', error='{error}') }}"
-     data-ok="{{ t('pl_egd_status', date='{date}', n='{n}') }}">
-    {% if egd_status.loaded %}{{ t("pl_egd_status", date=egd_status.date, n=egd_status.players) }}
-    {% elif egd_status.error %}{{ t("pl_egd_error", error=egd_status.error) }}
-    {% else %}{{ t("pl_egd_loading") }}{% endif %}
-  </p>
-  <p class="muted small">{{ t("pl_table_help") }}</p>
-  <p id="form-notes" class="note" hidden></p>
   <form method="post" action="{{ url_for('players_table_save') }}" id="table-form">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="stamp" value="{{ stamp }}">
@@ -96,11 +104,8 @@
         <th data-sort="text" title="{{ t('pl_col_egd_help') }}">{{ t("pl_col_egd_last") }}</th>
         <th></th>
       </tr></thead>
-      {% macro cells(k, v, egd_gor, egd_last, new=false) %}
-          <td>{% if new %}<input name="{{ k }}surname" id="egd-search" value="{{ v.surname }}" autocomplete="off" autofocus
-                 style="width: calc(12ch + 14px)" placeholder="{{ t('pl_new_placeholder') }}" title="{{ t('pl_new_help') }}"
-                 aria-label="{{ t('pl_new_help') }}" aria-controls="egd-results">{% else %}<input name="{{ k }}surname" value="{{ v.surname }}"
-                 style="width: calc(12ch + 14px)" aria-label="{{ t('pl_surname') }}">{% endif %}</td>
+      {% macro cells(k, v, egd_gor, egd_last) %}
+          <td><input name="{{ k }}surname" value="{{ v.surname }}" style="width: calc(12ch + 14px)" aria-label="{{ t('pl_surname') }}"></td>
           <td><input name="{{ k }}first_name" value="{{ v.first_name }}" style="width: calc(8ch + 14px)" aria-label="{{ t('pl_first_name') }}"></td>
           <td><input name="{{ k }}rank" value="{{ v.rank }}" style="width: calc(3.5ch + 14px)" aria-label="{{ t('pl_rank') }}"></td>
           <td><input name="{{ k }}gor" value="{{ v.gor }}" style="width: calc(5ch + 14px)" inputmode="numeric" aria-label="{{ t('pl_gor') }}"></td>
@@ -125,17 +130,19 @@
           <td class="muted" data-egd="gor">{{ egd_gor }}</td>
           <td class="muted small" data-egd="last">{{ egd_last }}</td>
       {% endmacro %}
-      <tbody id="new-body">
-        {% set v = new_row.v %}
-        <tr class="new-row{{ ' has-error' if new_row.error else '' }}" data-new="true"
-            data-start-changed="{{ 'true' if new_row.changed else 'false' }}">
+      {% macro new_line(key, v, error="") %}
+        <tr class="new-row{{ ' has-error' if error else '' }}" data-new="{{ key }}">
           <td class="muted" title="{{ t('pl_new') }}">＋
-            <input type="hidden" name="new_egd_gor" id="f-egd_gor" value="{{ v.egd_gor }}">
-            <input type="hidden" name="new_egd_last_tournament" id="f-egd_last" value="{{ v.egd_last_tournament }}"></td>
-          {{ cells("new_", v, v.egd_gor, v.egd_last_tournament, true) }}
-          <td></td>
+            <input type="hidden" name="{{ key }}_egd_gor" value="{{ v.egd_gor }}">
+            <input type="hidden" name="{{ key }}_egd_last_tournament" value="{{ v.egd_last_tournament }}"></td>
+          {{ cells(key ~ "_", v, v.egd_gor, v.egd_last_tournament) }}
+          <td><button type="button" class="link remove-player drop-new" title="{{ t('pl_drop_new') }}"
+                      aria-label="{{ t('pl_drop_new') }}">✕</button></td>
         </tr>
-        {% if new_row.error %}<tr class="row-error" data-for="new"><td></td><td colspan="40" class="warn-text">{{ new_row.error }}</td></tr>{% endif %}
+        {% if error %}<tr class="row-error" data-for="{{ key }}"><td></td><td colspan="40" class="warn-text">{{ error }}</td></tr>{% endif %}
+      {% endmacro %}
+      <tbody id="new-body">
+        {% for n in new_rows %}{{ new_line(n.key, n.v, n.error) }}{% endfor %}
       </tbody>
       <tbody id="player-body">
       {% for row in rows %}{% set p = row.p %}
@@ -160,8 +167,9 @@
       <span id="table-unsaved" class="unsaved" hidden>{{ t("pl_table_unsaved") }}</span>
     </div>
   </form>
-  {% if not players %}<p class="muted">{{ t("pl_empty") }}</p>{% endif %}
+  {% if not players %}<p class="muted" id="no-players">{{ t("pl_empty") }}</p>{% endif %}
 </section>
+<template id="new-template">{{ new_line("__K__", empty) }}</template>
 <form method="post" id="remove-form" hidden><input type="hidden" name="csrf" value="{{ csrf }}"></form>
 <ul id="egd-results" class="suggestions floating" role="listbox" hidden></ul>
 {% endblock %}
@@ -171,7 +179,8 @@
 (function () {
   var texts = {registered: {{ t("pl_registered", id="{id}")|tojson }}, outdated: {{ t("pl_outdated", years="{years}")|tojson }},
                none: {{ t("pl_no_results")|tojson }}, live: {{ t("pl_live_updated", old="{old}", new="{new}")|tojson }},
-               remove: {{ t("pl_confirm_remove", name="{name}")|tojson }}, lose: {{ t("pl_table_lose_remove")|tojson }}};
+               remove: {{ t("pl_confirm_remove", name="{name}")|tojson }}, lose: {{ t("pl_table_lose_remove")|tojson }},
+               inTable: {{ t("pl_already_new")|tojson }}};
   var input = document.getElementById("egd-search");
   var list = document.getElementById("egd-results");
   var statusLine = document.getElementById("egd-status");
@@ -179,20 +188,58 @@
   var tableForm = document.getElementById("table-form");
   var table = document.getElementById("player-table");
   var body = document.getElementById("player-body");
-  var newRow = document.querySelector("tr.new-row");
+  var newBody = document.getElementById("new-body");
+  var template = document.getElementById("new-template");
   var results = [], active = -1, timer = null, version = {{ folder_version|tojson }}, leaving = false;
+  var counter = 0;
+  newBody.querySelectorAll("tr[data-new]").forEach(function (tr) {
+    counter = Math.max(counter, parseInt(tr.dataset.new.slice(3), 10) || 0);
+  });
 
   function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
-  function field(name) { return tableForm.querySelector('[name="new_' + name + '"]'); }
-  function set(name, value) { var el = field(name); if (el) el.value = value == null ? "" : value; }
-
   function showStatus(st) {
     if (st.loaded) statusLine.textContent = statusLine.dataset.ok.replace("{date}", st.date).replace("{n}", st.players);
     else if (st.error) statusLine.textContent = statusLine.dataset.error.replace("{error}", st.error);
     else statusLine.textContent = statusLine.dataset.loading;
   }
 
-  // ---- EGD autocomplete in the new player's line
+  // ---- new lines: added by the EGD search or the button, saved with the table
+  function lineField(tr, name) { return tr.querySelector('[name="' + tr.dataset.new + '_' + name + '"]'); }
+  function setField(tr, name, value) { var el = lineField(tr, name); if (el) el.value = value == null ? "" : value; }
+  function addLine() {
+    counter += 1;
+    var key = "new" + counter;
+    var holder = document.createElement("tbody");
+    holder.innerHTML = template.innerHTML.split("__K__").join(key);
+    var tr = holder.querySelector("tr");
+    newBody.insertBefore(tr, newBody.firstChild);
+    hookDrop(tr);
+    var none = document.getElementById("no-players"); if (none) none.hidden = true;
+    return tr;
+  }
+  function hookDrop(tr) {
+    tr.querySelector("button.drop-new").addEventListener("click", function () {
+      var err = newBody.querySelector('tr.row-error[data-for="' + tr.dataset.new + '"]');
+      if (err) err.remove();
+      tr.remove();
+      checkTable();
+    });
+  }
+  newBody.querySelectorAll("tr[data-new]").forEach(hookDrop);
+  document.getElementById("add-empty").addEventListener("click", function () {
+    var tr = addLine();
+    checkTable();
+    lineField(tr, "surname").focus();
+  });
+
+  function flash(tr) {
+    tr.hidden = false;
+    tr.scrollIntoView({block: "center"});
+    tr.classList.add("flash");
+    setTimeout(function () { tr.classList.remove("flash"); }, 2000);
+  }
+
+  // ---- EGD search above the table
   function place() {
     var r = input.getBoundingClientRect();
     list.style.left = (r.left + window.scrollX) + "px";
@@ -220,10 +267,10 @@
     place(); list.hidden = false;
   }
 
-  var resultsFor = "", pendingEnter = false, picked = "";
+  var resultsFor = "", pendingEnter = false;
   function search() {
     var q = input.value.trim();
-    if (!q || q === picked) { results = []; resultsFor = q; render(); return; }
+    if (!q) { results = []; resultsFor = ""; render(); return; }
     fetch("{{ url_for('api_egd_search') }}?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); })
       .then(function (data) {
         showStatus(data.status);
@@ -234,67 +281,67 @@
       });
   }
 
-  function showRow(id) {
-    var tr = body.querySelector('tr[data-id="' + id + '"]');
-    if (!tr) return;
-    tr.hidden = false;
-    tr.scrollIntoView({block: "center"});
-    tr.classList.add("flash");
-    setTimeout(function () { tr.classList.remove("flash"); }, 2000);
-    var first = tr.querySelector("input"); if (first) first.focus();
-  }
-
   function choose(i) {
     var p = results[i];
     if (!p) return;
-    list.hidden = true;
-    if (p.registered) { input.value = ""; results = []; checkTable(); showRow(p.registered); return; }
-    set("surname", p.surname); set("first_name", p.first_name); set("rank", p.rank);
-    set("gor", p.gor); set("pin", p.pin); set("country", p.country); set("club", p.club);
-    set("egd_gor", p.gor); set("egd_last_tournament", p.last);
-    newRow.querySelector('[data-egd="gor"]').textContent = p.gor;
-    newRow.querySelector('[data-egd="last"]').textContent = p.last || "";
-    picked = p.surname;
-    var msg = p.outdated ? texts.outdated.replace("{years}", p.outdated) : "";
+    list.hidden = true; input.value = ""; results = []; resultsFor = "";
+    if (p.registered) {
+      var row = body.querySelector('tr[data-id="' + p.registered + '"]');
+      if (row) flash(row);
+      input.focus();
+      return;
+    }
+    var existing = Array.prototype.find.call(newBody.querySelectorAll("tr[data-new]"),
+                                             function (tr) { return lineField(tr, "pin").value === p.pin; });
+    if (existing) {
+      notes.textContent = texts.inTable; notes.hidden = false; flash(existing); input.focus(); return;
+    }
+    var tr = addLine();
+    setField(tr, "surname", p.surname); setField(tr, "first_name", p.first_name); setField(tr, "rank", p.rank);
+    setField(tr, "gor", p.gor); setField(tr, "pin", p.pin); setField(tr, "country", p.country);
+    setField(tr, "club", p.club); setField(tr, "egd_gor", p.gor); setField(tr, "egd_last_tournament", p.last);
+    tr.querySelector('[data-egd="gor"]').textContent = p.gor;
+    tr.querySelector('[data-egd="last"]').textContent = p.last || "";
+    var who = p.surname + " " + p.first_name + ": ";
+    var msg = p.outdated ? who + texts.outdated.replace("{years}", p.outdated) : "";
     notes.textContent = msg; notes.hidden = !msg;
     // latest data straight from the EGD
     fetch("{{ url_for('api_egd_pin', pin='PIN') }}".replace("PIN", p.pin)).then(function (r) { return r.json(); })
       .then(function (live) {
-        if (!live.ok || field("pin").value !== p.pin) return;
-        var old = field("gor").value;
-        set("club", live.club); set("country", live.country); set("egd_last_tournament", live.last); set("egd_gor", live.gor);
-        newRow.querySelector('[data-egd="gor"]').textContent = live.gor;
-        newRow.querySelector('[data-egd="last"]').textContent = live.last || "";
+        if (!live.ok || !tr.isConnected || lineField(tr, "pin").value !== p.pin) return;
+        var old = lineField(tr, "gor").value;
+        setField(tr, "club", live.club); setField(tr, "country", live.country);
+        setField(tr, "egd_last_tournament", live.last); setField(tr, "egd_gor", live.gor);
+        tr.querySelector('[data-egd="gor"]').textContent = live.gor;
+        tr.querySelector('[data-egd="last"]').textContent = live.last || "";
         if (String(live.gor) !== String(old)) {
-          set("gor", live.gor);
-          notes.textContent = (notes.textContent ? notes.textContent + " · " : "") +
+          setField(tr, "gor", live.gor);
+          notes.textContent = (notes.textContent ? notes.textContent + " · " : who) +
             texts.live.replace("{old}", old).replace("{new}", live.gor);
           notes.hidden = false;
         }
         checkTable();
       }).catch(function () {});
     checkTable();
-    document.getElementById("table-save").focus();
+    input.focus();                                       // ready for the next player
   }
 
-  input.addEventListener("input", function () { picked = ""; clearTimeout(timer); timer = setTimeout(search, 150); });
+  input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(search, 150); });
   input.addEventListener("keydown", function (e) {
     var open = !list.hidden && results.length;
     if (e.key === "ArrowDown" && open) { active = Math.min(active + 1, results.length - 1); render(); e.preventDefault(); }
     else if (e.key === "ArrowUp" && open) { active = Math.max(active - 1, 0); render(); e.preventDefault(); }
     else if (e.key === "Enter") {
-      var q = input.value.trim();
-      if (!q || q === picked) return;                  // nothing to look up: Enter saves the table
       e.preventDefault();
+      var q = input.value.trim();
+      if (!q) return;
       if (resultsFor !== q) { pendingEnter = true; clearTimeout(timer); search(); }   // wait for the results
       else if (results.length) choose(active < 0 ? 0 : active);
-      else { list.hidden = true; picked = q; }          // not in the EGD: type the rest by hand
     }
-    else if (e.key === "Escape") { list.hidden = true; results = []; }
+    else if (e.key === "Escape") { list.hidden = true; }
   });
   input.addEventListener("blur", function () { setTimeout(function () { list.hidden = true; }, 150); });
   window.addEventListener("resize", function () { if (!list.hidden) place(); });
-  document.querySelector(".table-scroll").addEventListener("scroll", function () { if (!list.hidden) place(); });
 
   // ---- changed rows and the save button
   function rowState(tr) {
@@ -304,10 +351,9 @@
   }
   var rowsStart = {};
   body.querySelectorAll("tr[data-id]").forEach(function (tr) { rowsStart[tr.dataset.id] = rowState(tr); });
-  function newRowUsed() {
-    return newRow.dataset.startChanged === "true" ||
-      Array.prototype.some.call(newRow.querySelectorAll("input:not([type=hidden]):not([type=checkbox])"),
-                                function (el) { return el.value.trim() !== ""; });
+  function lineUsed(tr) {
+    return Array.prototype.some.call(tr.querySelectorAll("input:not([type=hidden]):not([type=checkbox]), select"),
+                                     function (el) { return el.value.trim() !== ""; });
   }
   function changedIds() {
     var ids = [];
@@ -316,9 +362,11 @@
       tr.classList.toggle("changed", changed);
       if (changed) ids.push(tr.dataset.id);
     });
-    var used = newRowUsed();
-    newRow.classList.toggle("changed", used);
-    if (used) ids.push("new");
+    newBody.querySelectorAll("tr[data-new]").forEach(function (tr) {
+      var used = lineUsed(tr);
+      tr.classList.toggle("changed", used);
+      if (used) ids.push(tr.dataset.new);
+    });
     return ids;
   }
   function isDirty() { return changedIds().length > 0; }
@@ -355,7 +403,7 @@
   });
   checkTable();
 
-  // ---- sorting (the new player's line stays on top)
+  // ---- sorting (new lines stay on top)
   function rankValue(text) {          // 5k < 1k < 1d < 1p; empty last
     var m = /^\s*(\d+)\s*([kdp])/i.exec(text || "");
     if (!m) return null;

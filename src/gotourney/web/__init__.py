@@ -557,9 +557,11 @@ def create_app(directory: Path | None = None) -> Flask:
         table_errors = table_errors or {}
         rows = [{"p": p, "v": table_values.get(p.id) or table_row(p), "changed": p.id in table_values,
                  "error": table_errors.get(p.id, "")} for p in players]
-        new_row = {"v": table_values.get("new") or empty_row(cfg), "changed": "new" in table_values,
-                   "error": table_errors.get("new", "")}
-        return render_template("players.html", cfg=cfg, players=players, rows=rows, new_row=new_row, fields=fields,
+        # new lines sent back after a problem (in the order they were sent)
+        new_rows = [{"key": k, "v": v, "error": table_errors.get(k, "")}
+                    for k, v in table_values.items() if isinstance(k, str)]
+        return render_template("players.html", cfg=cfg, players=players, rows=rows, new_rows=new_rows,
+                               empty=empty_row(cfg), fields=fields,
                                stamp=players_stamp(d), in_rounds=players_in_rounds(d, cfg),
                                hand_rows=hand_rows, not_in_egd=NOT_IN_EGD, hand_ids={p.id for _, p in pl.unfinished},
                                hand_ready=sum(1 for rp in hand_rows if rp.action in ("egd", "choose")),
@@ -613,6 +615,8 @@ def create_app(directory: Path | None = None) -> Flask:
         cfg, pl = workflow.load_registration(d)
         keys = [x.strip() for x in f.get("changed", "").split(",")]
         ids = [int(x) for x in keys if x.isdigit()]
+        # new lines in the order they were added (their IDs follow that order)
+        new_keys = sorted((x for x in keys if re.fullmatch(r"new\d+", x)), key=lambda x: int(x[3:]))
 
         def row_values(k: str) -> dict:
             rounds = {r for r in range(1, cfg.tournament.rounds + 1) if f.get(f"{k}round_{r}")}
@@ -624,17 +628,18 @@ def create_app(directory: Path | None = None) -> Flask:
 
         posted = {pid: row_values(f"p{pid}_") for pid in ids}
         changes = {pid: workflow.PlayerData(**v) for pid, v in posted.items()}
-        new = None
-        if "new" in keys:
-            v = row_values("new_")
-            v["egd_gor"], v["egd_last_tournament"] = f.get("new_egd_gor", ""), f.get("new_egd_last_tournament", "")
-            posted["new"] = v
+        new = {}
+        for key in new_keys:
+            v = row_values(key + "_")
+            v["egd_gor"] = f.get(key + "_egd_gor", "")
+            v["egd_last_tournament"] = f.get(key + "_egd_last_tournament", "")
+            posted[key] = v
             try:
                 egd_gor = float(v["egd_gor"]) if v["egd_gor"] else None
             except ValueError:
                 egd_gor = None
-            new = workflow.PlayerData(**{k: x for k, x in v.items() if k not in ("egd_gor", "egd_last_tournament")},
-                                      egd_gor=egd_gor, egd_last_tournament=v["egd_last_tournament"])
+            new[key] = workflow.PlayerData(**{k: x for k, x in v.items() if k not in ("egd_gor", "egd_last_tournament")},
+                                           egd_gor=egd_gor, egd_last_tournament=v["egd_last_tournament"])
         if not posted:
             say("info", "pl_table_nothing")
             return redirect(url_for("players_page"))
@@ -653,8 +658,8 @@ def create_app(directory: Path | None = None) -> Flask:
             else:
                 flash(str(e), "error")
             return render_players(422, table_values=posted, table_errors=errors)
-        if added is not None:
-            say("success", "pl_added", name=added.name, id=added.id)
+        for player in added:
+            say("success", "pl_added", name=player.name, id=player.id)
         if changed:
             say("success", "pl_table_saved", n=len(changed))
         for i in issues:

@@ -742,11 +742,11 @@ def save_player(directory: Path, data: PlayerData, player_id: int | None = None)
     return player, issues
 
 
-def save_player_table(directory: Path, changes: dict[int, PlayerData], new: PlayerData | None = None):
-    """Change several registered players at once and add one new player (the editable table). All
-    rows are checked first; if any is wrong, nothing is saved and Problem("table_invalid",
-    data={"errors": {id or "new": message}}) is raised. Returns (changed players, the added player
-    or None, issues about them)."""
+def save_player_table(directory: Path, changes: dict[int, PlayerData], new: dict[str, PlayerData] | None = None):
+    """Change several registered players and add new ones at once (the editable table). ``new`` maps a
+    key of the new line (e.g. "new1") to its data. All rows are checked first; if any is wrong, nothing
+    is saved and Problem("table_invalid", data={"errors": {id or key: message}}) is raised. Returns
+    (changed players, added players, issues about them)."""
     from .players import PLAYERS_FILE, merge_fields, save_players
     from .registration import check_players
 
@@ -768,18 +768,19 @@ def save_player_table(directory: Path, changes: dict[int, PlayerData], new: Play
             continue
         players[index] = player
         changed.append(player)
-    added = None
-    if new is not None:
+    added = []
+    for key, data in (new or {}).items():
         try:
-            added = _player_from_data(cfg, players, new)
+            player = _player_from_data(cfg, players + added, data)   # also checked against the other new ones
         except Problem as e:
-            errors["new"] = str(e)
+            errors[key] = str(e)
+            continue
+        added.append(player)
     if errors:
-        raise Problem("table_invalid", "nothing was saved: " + "; ".join(f"ID {k}: {v}" for k, v in errors.items()),
+        raise Problem("table_invalid", "nothing was saved: " + "; ".join(f"{k}: {v}" for k, v in errors.items()),
                       {"errors": errors})
-    if added is not None:
-        players.append(added)
-    written = changed + ([added] if added else [])
+    players.extend(added)
+    written = changed + added
     if written:
         # rows typed in by hand stay so unless changed here
         save_players(directory, players, cfg.tournament.rounds,

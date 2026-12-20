@@ -230,7 +230,7 @@ def test_players_page_refuses_while_open_in_libreoffice(make_tournament):
     (d / ".~lock.players.csv#").write_text("x", encoding="utf-8")
     assert "players.csv is open in another program" in page(c.get("/players"))
     stamp = re.search(r'name="stamp" value="([^"]*)"', page(c.get("/players"))).group(1)
-    r = post(c, app, "/players/table", stamp=stamp, changed="new", new_surname="Neu", new_rank="5k", new_round_1="on")
+    r = post(c, app, "/players/table", stamp=stamp, changed="new1", new1_surname="Neu", new1_rank="5k", new1_round_1="on")
     assert r.status_code == 422 and "LibreOffice" in page(r)
 
 

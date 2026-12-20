@@ -26,7 +26,7 @@ def test_save_player_table_changes_several_players(make_tournament):
     changed, added, _ = workflow.save_player_table(d, {
         1: row(ps[1], club="B", notes="late", rounds={1, 2}),
         3: row(ps[3], gor="1550", extra={"Age group": "u11", "Fee paid": "yes"})})
-    assert sorted(p.id for p in changed) == [1, 3] and added is None
+    assert sorted(p.id for p in changed) == [1, 3] and added == []
     ps = players(d)
     assert ps[1].club == "B" and ps[1].notes == "late" and ps[1].rounds == {1, 2}
     assert ps[3].gor == 1550 and ps[3].extra == {"Age group": "U11", "Fee paid": "yes"}   # dropdown spelling
@@ -92,29 +92,38 @@ def test_german_player_table(make_tournament):
     assert "Änderungen speichern" in html and "Letztes EGD-Turnier" in html
 
 
-def test_new_player_line(make_tournament):
+def test_new_lines(make_tournament):
     from tests.test_web import players_client
     d = make_tournament([(2000,)], rounds=3)
     app, c = players_client(d)
     html = page(c.get("/players"))
-    assert 'id="egd-search"' in html and 'name="new_surname"' in html and "Search the EGD" not in html
+    assert 'id="egd-search"' in html and 'id="add-empty"' in html and 'id="new-template"' in html
+    assert 'name="__K___surname"' in html                     # the empty line the script copies
     stamp = re.search(r'name="stamp" value="([^"]*)"', html).group(1)
-    r = post(c, app, "/players/table", stamp=stamp, changed="new", new_surname="Mueller", new_first_name="Andreas",
-             new_rank="1k", new_gor="2010", new_pin="34567890", new_country="DE", new_club="Mus", new_round_1="on",
-             new_round_3="on", new_extra_0="yes", new_extra_1="U15", new_egd_gor="2010",
-             new_egd_last_tournament="T260912A")
-    assert "Added Mueller Andreas (ID 2)" in page(r)
+    # two new players at once
+    r = post(c, app, "/players/table", stamp=stamp, changed="new2,new1",
+             new1_surname="Mueller", new1_first_name="Andreas", new1_rank="1k", new1_gor="2010", new1_pin="34567890",
+             new1_country="DE", new1_club="Mus", new1_round_1="on", new1_round_3="on", new1_extra_0="yes",
+             new1_extra_1="U15", new1_egd_gor="2010", new1_egd_last_tournament="T260912A",
+             new2_surname="Hand", new2_rank="12k", new2_round_2="on")
+    assert "Added Mueller Andreas (ID 2)" in page(r) and "Added Hand (ID 3)" in page(r)   # in the order added
     p = players(d)[2]
     assert (p.rounds, p.club, p.extra, p.egd_gor, p.egd_last_tournament) == (
         {1, 3}, "Mus", {"Fee paid": "yes", "Age group": "U15"}, 2010, "T260912A")
-    # the same PIN again is refused; the line keeps what was typed; a changed row is not saved either
+    assert players(d)[3].rounds == {2}
+    # the same PIN in two new lines: refused, both lines are shown again, nothing saved
     stamp = re.search(r'name="stamp" value="([^"]*)"', page(c.get("/players"))).group(1)
-    r = post(c, app, "/players/table", stamp=stamp, changed="new,1", new_surname="Mueller", new_first_name="Again",
-             new_rank="1k", new_pin="34567890", p1_surname="P1", p1_gor="2000", p1_notes="changed")
-    assert r.status_code == 422 and "already registered" in page(r) and 'value="Again"' in page(r)
-    assert players(d)[1].notes == "" and len(players(d)) == 2
+    r = post(c, app, "/players/table", stamp=stamp, changed="new1,new2,1",
+             new1_surname="Neu", new1_rank="5k", new1_pin="11111111",
+             new2_surname="Again", new2_rank="5k", new2_pin="11111111",
+             p1_surname="P1", p1_gor="2000", p1_notes="changed")
+    html = page(r)
+    assert r.status_code == 422 and "already registered" in html
+    assert 'name="new1_surname" value="Neu"' in html and 'name="new2_surname" value="Again"' in html
+    assert players(d)[1].notes == "" and len(players(d)) == 3
     # invalid dropdown value
-    r = post(c, app, "/players/table", stamp=stamp, changed="new", new_surname="Neu", new_rank="5k", new_extra_1="U12")
+    r = post(c, app, "/players/table", stamp=stamp, changed="new1", new1_surname="Neu", new1_rank="5k",
+             new1_extra_1="U12")
     assert r.status_code == 422 and "not allowed" in page(r)
 
 

@@ -133,23 +133,24 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
 
 <section id="players">
   <h2>Registering players</h2>
-  <p>The players page is one table: the first line is for a new player, below it are all registered players with every
-    field.</p>
+  <p>The players page is one table of all players with every field. Above it are the EGD search and
+    <span class="btnlike">Add player</span>. Nothing is saved until you click <span class="btnlike">Save changes</span>
+    under the table, so you can add many players and correct others first.</p>
   <ol>
-    <li><b>Search the EGD:</b> type part of the name into the first line, first and last name in any order
+    <li><b>Search the EGD:</b> type part of the name into the search field, first and last name in any order
       (<code>becker a</code>, <code>anna beck</code>), or the EGD PIN. Umlauts can be typed as <code>ue</code>,
-      <code>u</code> or <code>ü</code>. Choose a player with the mouse or the arrow keys and Enter – the line is filled
-      in, with the current GoR from the EGD. A player who is already registered is marked; choosing them jumps to their
-      row.</li>
-    <li><b>Check</b> rank, GoR and club. A note above the table says if the GoR may be outdated.</li>
+      <code>u</code> or <code>ü</code>. Choose a player with the mouse or the arrow keys and Enter – a filled-in line is
+      added at the top of the table, with the current GoR from the EGD, and the search field is ready for the next
+      player. A player who is already registered is marked; choosing them jumps to their row.</li>
+    <li><b>Check</b> rank, GoR and club in the new lines. A note above the table says if a GoR may be outdated.</li>
     <li><b>Rounds:</b> untick the rounds the player will miss (R1, R2, …). <b>Joker:</b> tick if the player may sit
       out when the number of players is odd.</li>
-    <li>Fill in the additional data and click <span class="btnlike">Save changes</span> under the table, or press
-      Enter. The first line is then empty again for the next player.</li>
+    <li>Fill in the additional data, then click <span class="btnlike">Save changes</span> (or press Enter in the
+      table) once for all new and changed lines.</li>
   </ol>
   <ul>
-    <li><b>Not in the EGD:</b> type the data into the first line yourself. Name and rank are enough; an empty GoR is
-      taken from the rank.</li>
+    <li><b>Not in the EGD:</b> <span class="btnlike">Add player</span> adds an empty line; type the data into it.
+      Name and rank are enough; an empty GoR is taken from the rank.</li>
     <li><b>Offline:</b> the EGD player list is stored on your computer, so the search also works at a venue without
       internet. When the program starts and the stored list is more than a day old, it downloads a new one (nothing
       happens while the program is closed, and a running program keeps the list it started with).
@@ -158,10 +159,9 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
     <li><b>Change players:</b> change any value right in the table (name, rank, GoR, club, rounds, joker, notes,
       additional data – as many players as you like), then click <span class="btnlike">Save changes</span>. Changed rows
       are marked; if a row has a problem, nothing is saved and the row is marked in red with the reason.</li>
-    <li><b>Sort:</b> click a column heading to sort by it, click again to reverse the order. The first line stays on
-      top.</li>
+    <li><b>Sort:</b> click a column heading to sort by it, click again to reverse the order. New lines stay on top.</li>
     <li><b>Remove:</b> ✕ at the end of a row, only as long as the player is in no round; afterwards untick their
-      remaining rounds instead.</li>
+      remaining rounds instead. In a new line, ✕ just drops the line.</li>
     <li><span class="btnlike">Check registration</span> lists errors (e.g. missing rank) and warnings before pairing.</li>
     <li>Everything is stored in <code>players.csv</code>. Each player has a fixed <b>ID</b>, which the round files use.</li>
   </ul>

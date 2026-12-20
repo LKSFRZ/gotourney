@@ -140,23 +140,27 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
 
 <section id="players">
   <h2>Spieler anmelden</h2>
-  <p>Die Spielerseite ist eine Tabelle: Die erste Zeile ist für einen neuen Spieler, darunter stehen alle angemeldeten
-    Spieler mit allen Angaben.</p>
+  <p>Die Spielerseite ist eine Tabelle aller Spieler mit allen Angaben. Darüber stehen die EGD-Suche und
+    <span class="btnlike">Spieler hinzufügen</span>. Gespeichert wird erst mit <span class="btnlike">Änderungen
+    speichern</span> unter der Tabelle – Sie können also viele Spieler hinzufügen und andere korrigieren, bevor Sie
+    speichern.</p>
   <ol>
-    <li><b>In der EGD suchen:</b> einen Teil des Namens in die erste Zeile tippen, Vor- und Nachname in beliebiger
+    <li><b>In der EGD suchen:</b> einen Teil des Namens ins Suchfeld tippen, Vor- und Nachname in beliebiger
       Reihenfolge (<code>becker a</code>, <code>anna beck</code>), oder die EGD-PIN. Umlaute können Sie als
       <code>ue</code>, <code>u</code> oder <code>ü</code> tippen. Spieler mit der Maus oder den Pfeiltasten und Enter
-      wählen – die Zeile wird ausgefüllt, mit der aktuellen GoR aus der EGD. Ein schon angemeldeter Spieler ist
-      markiert; wählen Sie ihn, springt die Seite zu seiner Zeile.</li>
-    <li><b>Prüfen</b> Sie Rang, GoR und Klub. Ein Hinweis über der Tabelle sagt, wenn die GoR veraltet sein könnte.</li>
+      wählen – oben in der Tabelle kommt eine ausgefüllte Zeile hinzu, mit der aktuellen GoR aus der EGD, und das
+      Suchfeld ist frei für den nächsten Spieler. Ein schon angemeldeter Spieler ist markiert; wählen Sie ihn, springt
+      die Seite zu seiner Zeile.</li>
+    <li><b>Prüfen</b> Sie Rang, GoR und Klub in den neuen Zeilen. Ein Hinweis über der Tabelle sagt, wenn eine GoR
+      veraltet sein könnte.</li>
     <li><b>Runden:</b> die Runden abwählen, die der Spieler verpasst (R1, R2, …). <b>Joker:</b> ankreuzen, wenn der
       Spieler bei ungerader Spielerzahl aussetzen darf.</li>
-    <li>Zusätzliche Angaben ausfüllen und unter der Tabelle auf <span class="btnlike">Änderungen speichern</span>
-      klicken oder Enter drücken. Die erste Zeile ist dann wieder frei für den nächsten Spieler.</li>
+    <li>Zusätzliche Angaben ausfüllen, dann einmal für alle neuen und geänderten Zeilen auf
+      <span class="btnlike">Änderungen speichern</span> klicken (oder Enter in der Tabelle drücken).</li>
   </ol>
   <ul>
-    <li><b>Nicht in der EGD:</b> die Angaben selbst in die erste Zeile eintragen. Name und Rang genügen; eine leere
-      GoR wird aus dem Rang genommen.</li>
+    <li><b>Nicht in der EGD:</b> <span class="btnlike">Spieler hinzufügen</span> fügt eine leere Zeile ein; die
+      Angaben dort eintragen. Name und Rang genügen; eine leere GoR wird aus dem Rang genommen.</li>
     <li><b>Ohne Internet:</b> Die EGD-Spielerliste liegt auf Ihrem Computer, die Suche funktioniert also auch im
       Spiellokal ohne Internet. Beim Start lädt das Programm eine neue Liste, wenn die gespeicherte älter als einen Tag ist
       (solange das Programm geschlossen ist, passiert nichts, und ein laufendes Programm behält die Liste vom Start).
@@ -167,9 +171,9 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
       speichern</span> klicken. Geänderte Zeilen sind markiert; hat eine Zeile ein Problem, wird nichts gespeichert und
       die Zeile mit dem Grund rot markiert.</li>
     <li><b>Sortieren:</b> ein Klick auf eine Spaltenüberschrift sortiert danach, ein zweiter Klick dreht die
-      Reihenfolge um. Die erste Zeile bleibt oben.</li>
+      Reihenfolge um. Neue Zeilen bleiben oben.</li>
     <li><b>Entfernen:</b> ✕ am Ende einer Zeile, nur solange der Spieler in keiner Runde steht; danach stattdessen
-      seine restlichen Runden abwählen.</li>
+      seine restlichen Runden abwählen. Bei einer neuen Zeile entfernt ✕ einfach die Zeile.</li>
     <li><span class="btnlike">Anmeldung prüfen</span> zeigt vor der Auslosung Fehler (z. B. fehlender Rang) und Hinweise.</li>
     <li>Alles steht in <code>players.csv</code>. Jeder Spieler hat eine feste <b>ID</b>, die die Rundendateien verwenden.</li>
   </ul>

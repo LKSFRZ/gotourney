@@ -143,7 +143,7 @@ Turnierordners arbeiten). Die Hinweise sind englisch. Erfahrene Nutzer schalten 
 
 <div class="note"><b>Weboberfläche.</b> <code>gotourney web</code> öffnet eine Seite im Browser (nur vom
 eigenen Rechner aus erreichbar), die durch das ganze Turnier führt, auf Englisch oder Deutsch: eine
-<i>Übersicht</i> mit dem nächsten Schritt; <i>Spieler</i> (eine änderbare Tabelle aller Spieler, deren erste Zeile beim Tippen in der EGD sucht;
+<i>Übersicht</i> mit dem nächsten Schritt; <i>Spieler</i> (eine änderbare Tabelle aller Spieler, mit einer EGD-Suche beim Tippen, die neue Zeilen einfügt;
 <code>gotourney gui</code> öffnet sie direkt); eine Seite pro <i>Runde</i> zum Auslosen, Ändern der Auslosung vor
 dem Start (Bretter festhalten, Farben tauschen, Vorgabe setzen, zwei Spieler von Hand paaren, mit Namen
 eingetragene Spieler bestätigen), Starten der Runde, Auslosen von Nachzüglern und <b>Eintragen der Ergebnisse per
@@ -316,10 +316,10 @@ translation_file = "translation.toml"</pre>
 <pre>gotourney gui -d mein_turnier            # Spielerseite im Browser
 gotourney gui -d mein_turnier --classic  # das unten gezeigte eigene Fenster</pre>
 <p><code>gotourney gui</code> öffnet die Spielerseite der Weboberfläche, die wie das hier beschriebene Fenster
-funktioniert, aber als eine Tabelle: Ihre erste Zeile ist für einen neuen Spieler und sucht beim Tippen von Name
-oder PIN in der EGD (Autovervollständigung); darunter stehen alle angemeldeten Spieler mit allen Angaben, direkt
-änderbar. Beliebige Werte bei beliebig vielen Spielern ändern und unter der Tabelle auf <i>Änderungen speichern</i>
-klicken (oder Enter drücken). Alle geänderten Zeilen werden zuerst geprüft; hat eine ein Problem, wird nichts
+funktioniert, aber als eine Tabelle aller Spieler mit allen Angaben, direkt änderbar. Die EGD-Suche darüber
+(Autovervollständigung beim Tippen von Name oder PIN) fügt für den gewählten Spieler eine ausgefüllte Zeile ein;
+<i>Spieler hinzufügen</i> fügt eine leere Zeile ein. Beliebig viele Spieler hinzufügen und ändern, dann unter der
+Tabelle auf <i>Änderungen speichern</i> klicken (oder Enter in der Tabelle drücken). Alle geänderten Zeilen werden zuerst geprüft; hat eine ein Problem, wird nichts
 gespeichert und diese Zeile rot markiert. Ein Klick auf eine Spaltenüberschrift sortiert danach. Das eigene Fenster gibt es weiterhin mit <code>--classic</code>.</p>
 <figure>
   <img src="img/gui.png" alt="Anmeldefenster">
