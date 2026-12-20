@@ -23,8 +23,8 @@ DASH = "–"
 
 
 def _number(value: float, tr: Translator) -> str:
-    text = f"{value:g}"
-    return text.replace(".", ",") if tr.language in ("de", "fr") else text
+    """A number with a decimal point, in every language (like the CSV files)."""
+    return f"{value:g}"
 
 
 def field_name(name: str, tr: Translator) -> str:

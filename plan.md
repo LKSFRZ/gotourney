@@ -100,6 +100,10 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
   `standings.csv`; prize type `performance` (its slide shows the value). Not a tie-break, not a
   ranking.
 
+- **Decimal point in all printouts** (Dec 2026): the award slides and the one-page system summary
+  use a decimal point in every language, like the CSV files (user's decision; before, German and
+  French PDFs used a comma).
+
 ## Files and interfaces
 
 - Python command line tools, with ~~LibreOffice `.ods` files~~ **CSV files** (Dec 2026) as the only

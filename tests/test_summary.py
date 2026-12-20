@@ -25,7 +25,7 @@ def test_summary_uses_the_settings():
     assert "below 600 (15k)" in text and "Komi: 7.5" in text and "after round 6" in text
     assert "Same club: avoided" in text
     de = text_of(cfg, "de")
-    assert "Komi: 7,5" in de and "2-mal so schnell" in de
+    assert "Komi: 7.5" in de and "7,5" not in de and "2-mal so schnell" in de
     assert "Gleiche Angabe bei Klub: wird möglichst vermieden" in de and "Club" not in de
 
 
