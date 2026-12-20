@@ -123,6 +123,13 @@ def _status(t: Tournament) -> Status:
     if not t.players:
         s.phase = "no_players"
         return s
+    if t.cfg.free:                     # free play: "free" once there are games; boards = games, missing = running
+        games = t.game_log.games if t.game_log else []
+        if games:
+            s.phase = "free"
+            s.boards = len(games)
+            s.missing = sum(1 for fg in games if fg.game.result is None)
+        return s
     r = t.last_round
     if r == 0:
         return s
@@ -172,6 +179,9 @@ class PairOutcome:
 
 
 def _check_can_pair(t: Tournament, round_no: int, force: bool) -> None:
+    if t.cfg.free:
+        raise Problem("free_no_rounds", "This tournament is in the free play format: there are no rounds to pair. "
+                      "Start games on the Games page of the web interface.")
     rounds = t.cfg.tournament.rounds
     if not 1 <= round_no <= rounds:
         raise Problem("round_range", f"the tournament has rounds 1 to {rounds}", {"rounds": rounds})
@@ -1134,7 +1144,7 @@ def set_looking(directory: Path, pid: int, looking: bool = True) -> FreeState:
     if looking:
         if pid in s.playing:
             raise Problem("playing", f"{s.tournament.name(pid)} is playing game {s.playing[pid]}; enter its result "
-                          f"first", {"name": s.tournament.name(pid), "game": s.playing[pid]})
+                          f"first", {"name": s.tournament.players[pid].name, "game": s.playing[pid]})
         current.append(Looking(pid, now_text()[-5:]))
     check_writable(looking_file(directory))
     save_looking(directory, current, _labels(s.tournament))
@@ -1152,7 +1162,7 @@ def start_free_game(directory: Path, a: int, b: int):
         _player(t, pid)
         if pid in s.playing:
             raise Problem("playing", f"{t.name(pid)} is playing game {s.playing[pid]}; enter its result first",
-                          {"name": t.name(pid), "game": s.playing[pid]})
+                          {"name": t.players[pid].name, "game": s.playing[pid]})
     if a == b:
         raise Problem("same_player", "a player cannot play against themselves")
     number = max((fg.number for fg in s.games), default=0) + 1

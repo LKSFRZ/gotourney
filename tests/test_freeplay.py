@@ -184,3 +184,90 @@ def test_free_play_functions_refuse_a_round_tournament(make_tournament):
     with pytest.raises(workflow.Problem) as e:
         workflow.free_state(d)
     assert e.value.code == "not_free"
+
+
+# ---------------------------------------------------------------- the web page
+
+import re  # noqa: E402
+
+
+def _web(d):
+    from tests.test_web import client_for
+    return client_for(d)
+
+
+def _messages(html):
+    return re.findall(r'<p class="msg [^"]*">([^<]*)</p>', html)
+
+
+def test_creating_a_free_play_tournament_in_the_browser(tmp_path):
+    from tests.test_web import client_for, page, post
+    app, c = client_for()
+    html = page(post(c, app, "/create", name="Side Event", rounds="5", language="en", format="free",
+                     folder=str(tmp_path)))
+    assert load_config(tmp_path / "Side Event").free
+    assert "Register the players" in html and 'href="/free"' in html              # the Games page in the menu
+    assert "Rounds" not in re.search(r'<p class="muted">\s*(.*?)</p>', html, re.S).group(1)
+
+
+def test_the_games_page(free):
+    from tests.test_web import page, post
+    d = free([2300, 2000, 1950, 1500])
+    app, c = _web(d)
+    html = page(c.get("/free"))
+    assert "Nobody is looking for a game." in html and "No game is running." in html
+    for pid in (1, 2, 3):
+        html = page(post(c, app, "/free/looking", player=str(pid), on="1"))
+    assert "Looking for a game (3)" in html
+    assert "vs 1k P3 X · H0" in html                         # P2's best suggestion (2000 vs 1950)
+    assert "Suggested pairs for everyone on the list" in html
+    html = page(post(c, app, "/free/start", a="2", b="3"))
+    assert "Game 1 started: P2 X (White) – P3 X (Black), handicap 0, komi 6.5." in _messages(html) or \
+        "Game 1 started: P3 X (White) – P2 X (Black), handicap 0, komi 6.5." in _messages(html)
+    assert "Looking for a game (1)" in html and "Running games (1)" in html
+    html = page(post(c, app, "/free/start", a="2", b="4"))
+    assert "P2 X is still playing game 1. Enter its result first." in _messages(html)
+    html = page(post(c, app, "/free/result", game="1", result="white"))
+    assert "Running games (0)" in html and "Finished games (1)" in html
+    html = page(post(c, app, "/free/start", a="2", b="3"))
+    assert "P2 X and P3 X have played each other before." in _messages(html)
+    html = page(post(c, app, "/free/delete", game="2"))
+    assert "Game 2 deleted." in _messages(html)
+    html = page(post(c, app, "/free/delete", game="1"))
+    assert "Game 1 has a result. Clear the result first." in _messages(html)
+    html = page(post(c, app, "/free/looking", player="1", on="0"))
+    assert "Nobody is looking for a game." in html
+    html = page(c.get("/dashboard"))
+    assert "Free play is under way" in html and "1 games so far, 0 running" in html
+
+
+def test_the_games_page_in_german_and_not_in_a_round_tournament(free, make_tournament):
+    from tests.test_web import client_for, page, post
+    d = free([2000, 1900])
+    app, c = _web(d)
+    c.set_cookie("lang", "de")
+    html = page(post(c, app, "/free/start", a="1", b="2"))
+    assert "Partie 1 begonnen" in " ".join(_messages(html)) and "Laufende Partien (1)" in html
+    other = make_tournament([(2000,), (1900,)])
+    app, c = client_for(other)
+    assert c.get("/free").status_code == 302
+    assert 'href="/free"' not in page(c.get("/dashboard"))
+
+
+def test_summary_standings_title_and_end_documents_in_free_play(free):
+    from gotourney.i18n import builtin
+    from gotourney.summary import summary_sections
+    from gotourney.wall import WallError
+    d = free([2000, 1900, 1800])
+    cfg = load_config(d)
+    sections = dict(summary_sections(cfg, builtin("de")))
+    assert "Eine Partie finden" in sections and "Auslosung" not in sections
+    assert any("mindestens 3 Partien" in p for p in sections["Sieger"])
+    assert not any("Joker" in p for ps in sections.values() for p in ps)
+    save_games(d, games((1, 2, W), (2, 3, None)), labels(3))
+    t = Tournament.load(d)
+    with pytest.raises(WallError, match=r"game\(s\) 2 still running"):
+        write_wall_list(t)
+    with pytest.raises(workflow.Problem) as e:
+        workflow.pair(d, 1)
+    assert e.value.code == "free_no_rounds"

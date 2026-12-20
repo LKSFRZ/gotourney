@@ -384,3 +384,13 @@ button.remove-row:hover { background: var(--err-soft); border-color: var(--err);
   nav { flex-wrap: wrap; gap: 6px 14px; font-size: 15px; }
 }
 .badge.warn { background: var(--warn-soft); color: var(--warn); }
+
+/* free play page */
+.free-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; margin-bottom: 16px; }
+@media (max-width: 1000px) { .free-grid { grid-template-columns: 1fr; } }
+.nowrap { white-space: nowrap; }
+td.suggestions-cell { display: flex; flex-wrap: wrap; gap: 6px; }
+td.suggestions-cell form { margin: 0; }
+ul.pairs { list-style: none; padding: 0; margin: 0; }
+ul.pairs li { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+              padding: 6px 0; border-bottom: 1px solid var(--line, #e3e6ea); }

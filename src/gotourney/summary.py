@@ -75,6 +75,17 @@ def summary_sections(cfg: Config, tr: Translator) -> list[tuple[str, list[str]]]
         handicap.append(tr.t("sys_floor", floor=_rating(h.floor, tr)))
     handicap.append(tr.t("sys_komi", even=_number(h.komi_even, tr), handicap=_number(h.komi_handicap, tr)))
     game = game_lines(cfg, tr)
+    if cfg.free:
+        min_games = max((p.min_games for p in cfg.awards.prizes if p.type == "place"), default=0)
+        winner = tr.t("sys_free_winner", games=min_games) if min_games else tr.t("sys_free_winner_any")
+        return ([(tr.t("sys_h_game"), game)] if game else []) + [
+            (tr.t("sys_h_start"), start),
+            (tr.t("sys_free_h_update"), update),
+            (tr.t("sys_free_h_pairing"), [tr.t("sys_free_pairing")]),
+            (tr.t("sys_h_handicap"), handicap),
+            (tr.t("sys_h_more"), [tr.t("sys_results")]),
+            (tr.t("sys_h_winner"), [winner]),
+        ]
     return ([(tr.t("sys_h_game"), game)] if game else []) + [
         (tr.t("sys_h_start"), start),
         (tr.t("sys_h_update"), update),
@@ -99,7 +110,7 @@ def _blocks(cfg: Config, tr: Translator, scale: float) -> list[list]:
                           bulletIndent=0, bulletFontName=regular, spaceAfter=3 * scale)
     blocks = [[Paragraph(_esc(tr.t("sys_title", tournament=cfg.tournament.name)), title),
                Paragraph(_esc(tr.t("sys_subtitle")), subtitle),
-               Paragraph(_esc(tr.t("sys_intro")), intro)]]
+               Paragraph(_esc(tr.t("sys_free_intro" if cfg.free else "sys_intro")), intro)]]
     for head, paragraphs in summary_sections(cfg, tr):
         blocks.append([Paragraph(_esc(head), heading)]
                       + [Paragraph(_esc(p), body, bulletText=DASH) for p in paragraphs])

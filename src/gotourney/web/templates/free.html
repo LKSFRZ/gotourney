@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}{{ t("fp_title") }}{% endblock %}
+{% block main_class %}wide{% endblock %}
+
+{% macro start_button(a, b, label, primary=False) -%}
+  <form method="post" action="{{ url_for('free_start') }}" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="a" value="{{ a }}"><input type="hidden" name="b" value="{{ b }}">
+    <button type="submit" class="small {{ 'primary' if primary }}">{{ label }}</button>
+  </form>
+{%- endmacro %}
+
+{% macro result_form(g) -%}
+  <form method="post" action="{{ url_for('free_result') }}" class="result-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="game" value="{{ g.number }}">
+    <div class="segmented" role="group" aria-label="{{ t('rp_result') }} {{ t('fp_game') }} {{ g.number }}">
+      <button type="submit" name="result" value="white" aria-pressed="{{ 'true' if g.result == 'white' else 'false' }}"
+              title="{{ t('rp_white_wins') }}">&#x26AA;&#xFE0F; <span class="long">{{ t('rp_white_wins') }}</span><span class="short">{{ t('rp_white') }}</span></button>
+      <button type="submit" name="result" value="jigo" aria-pressed="{{ 'true' if g.result == 'jigo' else 'false' }}"
+              title="{{ t('rp_jigo') }}">{{ t('rp_jigo') }}</button>
+      <button type="submit" name="result" value="black" aria-pressed="{{ 'true' if g.result == 'black' else 'false' }}"
+              title="{{ t('rp_black_wins') }}">&#x26AB;&#xFE0F; <span class="long">{{ t('rp_black_wins') }}</span><span class="short">{{ t('rp_black') }}</span></button>
+    </div>
+    <details class="more">
+      <summary>{{ t('rp_more') }}</summary>
+      <div class="menu">
+        <button type="submit" name="result" value="white_forfeit" aria-pressed="{{ 'true' if g.result == 'white_forfeit' else 'false' }}">{{ t('rp_white_forfeit') }}</button>
+        <button type="submit" name="result" value="black_forfeit" aria-pressed="{{ 'true' if g.result == 'black_forfeit' else 'false' }}">{{ t('rp_black_forfeit') }}</button>
+        <button type="submit" name="result" value="both_forfeit" aria-pressed="{{ 'true' if g.result == 'both_forfeit' else 'false' }}">{{ t('rp_both_forfeit') }}</button>
+        {% if g.result %}<button type="submit" name="result" value="" class="clear">{{ t('rp_clear') }}</button>{% endif %}
+      </div>
+    </details>
+  </form>
+{%- endmacro %}
+
+{% macro game_cells(g) -%}
+  <td class="board-no">{{ g.number }}</td>
+  <td class="muted small">{{ g.started }}</td>
+  <td class="player white {{ 'winner' if g.result in ('white', 'white_forfeit') }}"><span class="stone" aria-hidden="true">&#x26AA;&#xFE0F;</span> {{ g.white }}</td>
+  <td class="result">{{ result_form(g) }}</td>
+  <td class="player black {{ 'winner' if g.result in ('black', 'black_forfeit') }}"><span class="stone" aria-hidden="true">&#x26AB;&#xFE0F;</span> {{ g.black }}</td>
+  <td class="muted small">{{ t("fp_hcp_komi", handicap=g.handicap, komi=g.komi) }}</td>
+{%- endmacro %}
+
+{% block content %}
+<div class="title">
+  <h1>{{ t("fp_title") }}</h1>
+  {% if ok %}
+  <p class="muted">{{ t("fp_summary", players=tour.players|length, games=running|length + finished|length, running=running|length) }}</p>
+  {% endif %}
+</div>
+{% if ok %}
+<datalist id="player-list">
+  {% for c in choices %}<option value="{{ c.label }}" data-id="{{ c.id }}"></option>{% endfor %}
+</datalist>
+
+<div class="free-grid">
+  <section class="card" aria-labelledby="looking-title">
+    <h2 id="looking-title">{{ t("fp_looking_title") }} ({{ looking|length }})</h2>
+    <p class="muted small">{{ t("fp_looking_help") }}</p>
+    <form method="post" action="{{ url_for('free_looking') }}" class="add-bar player-pick">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="on" value="1">
+      <input type="hidden" name="player">
+      <input list="player-list" data-player="player" placeholder="{{ t('fp_player_placeholder') }}" autocomplete="off"
+             aria-label="{{ t('fp_add_looking') }}" autofocus>
+      <button type="submit" class="primary">{{ t("fp_add_looking") }}</button>
+    </form>
+    {% if looking %}
+    <table class="looking">
+      <thead><tr><th>{{ t("fp_since") }}</th><th>{{ t("fp_player") }}</th><th>{{ t("fp_games") }}</th><th>{{ t("fp_suggestions") }}</th><th></th></tr></thead>
+      <tbody>
+      {% for x in looking %}
+        <tr>
+          <td class="muted small">{{ x.since }}</td>
+          <td class="nowrap">{{ x.label }} <span class="tgor">{{ x.tgor }}</span></td>
+          <td>{{ x.played }}</td>
+          <td class="suggestions-cell">
+            {% for o in x.options %}{{ start_button(x.id, o.id, t("fp_play_against", name=o.label, handicap=o.handicap)) }}{% else %}<span class="muted small">{{ t("fp_no_opponent") }}</span>{% endfor %}
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('free_looking') }}" class="inline">
+              <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="on" value="0">
+              <input type="hidden" name="player" value="{{ x.id }}">
+              <button type="submit" class="remove-player" title="{{ t('fp_remove_looking') }}" aria-label="{{ t('fp_remove_looking') }}">&#x2715;</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">{{ t("fp_nobody_looking") }}</p>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="start-title">
+    <h2 id="start-title">{{ t("fp_start_title") }}</h2>
+    <p class="muted small">{{ t("fp_start_help") }}</p>
+    <form method="post" action="{{ url_for('free_start') }}" class="stack player-pick" id="start-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="a"><input type="hidden" name="b">
+      <label>{{ t("fp_player") }} 1 <input list="player-list" data-player="a" autocomplete="off"></label>
+      <label>{{ t("fp_player") }} 2 <input list="player-list" data-player="b" autocomplete="off"></label>
+      <p class="note" id="rematch-note" hidden>{{ t("fp_rematch_note") }}</p>
+      <button type="submit" class="primary">{{ t("fp_start") }}</button>
+    </form>
+    {% if pairs %}
+    <h3>{{ t("fp_pairs_title") }}</h3>
+    <p class="muted small">{{ t("fp_pairs_help") }}</p>
+    <ul class="pairs">
+      {% for p in pairs %}
+        <li><span>{{ p.a_label }} <span class="tgor">{{ p.a_tgor }}</span> – {{ p.b_label }} <span class="tgor">{{ p.b_tgor }}</span>
+            <span class="muted small">{{ t("fp_handicap", handicap=p.handicap) }}</span></span>
+            {{ start_button(p.a, p.b, t("fp_start")) }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <p class="muted small"><a href="{{ url_for('documents_page') }}">{{ t("fp_to_documents") }}</a></p>
+  </section>
+</div>
+
+<section class="card" aria-labelledby="running-title">
+  <h2 id="running-title">{{ t("fp_running_title") }} ({{ running|length }})</h2>
+  {% if running %}
+  <div class="table-scroll">
+  <table class="boards">
+    <thead><tr><th>{{ t("fp_game") }}</th><th>{{ t("fp_started") }}</th><th>{{ t("rp_white") }}</th><th>{{ t("rp_result") }}</th><th>{{ t("rp_black") }}</th><th></th><th></th></tr></thead>
+    <tbody>
+    {% for g in running %}
+      <tr id="game-{{ g.number }}" class="board-row open">
+        {{ game_cells(g) }}
+        <td>
+          <form method="post" action="{{ url_for('free_delete') }}" class="inline"
+                onsubmit='return confirm({{ t("fp_confirm_delete", game=g.number)|tojson }});'>
+            <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="game" value="{{ g.number }}">
+            <button type="submit" class="remove-player" title="{{ t('fp_delete') }}" aria-label="{{ t('fp_delete') }}">&#x2715;</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">{{ t("fp_none_running") }}</p>
+  {% endif %}
+</section>
+
+{% if finished %}
+<section class="card" aria-labelledby="finished-title">
+  <h2 id="finished-title">{{ t("fp_finished_title") }} ({{ finished|length }})</h2>
+  <div class="table-scroll">
+  <table class="boards">
+    <thead><tr><th>{{ t("fp_game") }}</th><th>{{ t("fp_started") }}</th><th>{{ t("rp_white") }}</th><th>{{ t("rp_result") }}</th><th>{{ t("rp_black") }}</th><th></th></tr></thead>
+    <tbody>
+    {% for g in finished %}
+      <tr id="game-{{ g.number }}" class="board-row done">{{ game_cells(g) }}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var ids = {};
+  document.querySelectorAll("#player-list option").forEach(function (o) { ids[o.value] = o.dataset.id; });
+  var played = {};
+  {{ (played_pairs if ok else [])|tojson }}.forEach(function (p) { played[p[0] + "-" + p[1]] = true; });
+  function sync(form) {
+    form.querySelectorAll("input[data-player]").forEach(function (input) {
+      form.querySelector('input[name="' + input.dataset.player + '"]').value = ids[input.value.trim()] || "";
+    });
+    var a = form.querySelector('input[name="a"]'), b = form.querySelector('input[name="b"]');
+    var note = form.querySelector("#rematch-note");
+    if (note && a && b) {
+      var x = +a.value, y = +b.value;
+      note.hidden = !(x && y && played[Math.min(x, y) + "-" + Math.max(x, y)]);
+    }
+  }
+  document.querySelectorAll("form.player-pick").forEach(function (form) {
+    form.querySelectorAll("input[data-player]").forEach(function (input) {
+      input.addEventListener("input", function () { sync(form); });
+    });
+    form.addEventListener("submit", function (e) {
+      sync(form);
+      var missing = Array.prototype.some.call(form.querySelectorAll("input[data-player]"), function (input) {
+        return !form.querySelector('input[name="' + input.dataset.player + '"]').value;
+      });
+      if (missing) {
+        e.preventDefault();
+        alert({{ t("fp_pick_player")|tojson }});
+      }
+    });
+  });
+  // Reload when a file of the tournament changes, unless a name is being typed.
+  var current = {{ folder_version|tojson }};
+  setInterval(function () {
+    var typing = Array.prototype.some.call(document.querySelectorAll("input[data-player]"), function (i) { return i.value; });
+    if (typing) return;
+    fetch("{{ url_for('api_version') }}").then(function (r) { return r.json(); }).then(function (data) {
+      if (data.v && data.v !== current) { window.location.reload(); }
+    }).catch(function () {});
+  }, 3000);
+})();
+</script>
+{% endblock %}

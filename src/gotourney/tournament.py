@@ -156,6 +156,10 @@ class Tournament:
         p = self.players.get(pid)
         return f"{p.name} (ID {pid})" if p else f"ID {pid}"
 
+    def running_games(self) -> list[int]:
+        """Free play: the numbers of the games without a result (always empty in the round format)."""
+        return [fg.number for fg in self.game_log.running] if self.game_log else []
+
     @property
     def last_round(self) -> int:
         return max(self.rounds, default=0)

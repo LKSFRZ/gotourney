@@ -37,8 +37,16 @@
       <input type="hidden" name="csrf" value="{{ csrf }}">
       <label for="name">{{ t("create_name") }}</label>
       <input id="name" name="name" required>
-      <label for="rounds">{{ t("create_rounds") }}</label>
-      <input id="rounds" name="rounds" type="number" min="1" max="20" value="5" required>
+      <label for="format">{{ t("create_format") }}</label>
+      <select id="format" name="format"
+              onchange="document.getElementById('rounds-field').hidden = this.value === 'free';">
+        <option value="rounds">{{ t("create_format_rounds") }}</option>
+        <option value="free">{{ t("create_format_free") }}</option>
+      </select>
+      <div id="rounds-field" class="stack">
+        <label for="rounds">{{ t("create_rounds") }}</label>
+        <input id="rounds" name="rounds" type="number" min="1" max="20" value="5" required>
+      </div>
       <label for="language">{{ t("create_language") }}</label>
       <select id="language" name="language">
         {% for code in ["en", "de", "fr"] %}

@@ -24,7 +24,8 @@
   <h1>{{ t("dashboard") }}</h1>
   <p class="muted">
     {{ [tour.cfg.tournament.place, dates(tour.cfg.tournament.dates), t("players_count", n=tour.players|length),
-        t("rounds_count", n=tour.cfg.tournament.rounds)] | select | join(" · ") }}
+        t("games_count", n=(tour.game_log.games|length if tour.game_log else 0)) if tour.cfg.free
+        else t("rounds_count", n=tour.cfg.tournament.rounds)] | select | join(" · ") }}
   </p>
 </div>
 
@@ -43,6 +44,7 @@
 </section>
 
 <div class="grid">
+  {% if not tour.cfg.free %}
   <section class="card rounds-card">
     <h2>{{ t("rounds_title") }}</h2>
     <div class="table-scroll">
@@ -75,6 +77,7 @@
     </table>
     </div>
   </section>
+  {% endif %}
 
   <section class="card">
     <h2>{{ t("files_title") }}</h2>

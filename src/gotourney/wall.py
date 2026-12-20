@@ -88,6 +88,8 @@ WALL_BASE_COLUMNS = ["Place", "Surname", "First name", "Rank", "Country", "Club"
 def write_wall_list(t: Tournament) -> Path:
     if t.last_round < t.cfg.tournament.rounds:
         t.warnings.append(f"only {t.last_round} of {t.cfg.tournament.rounds} rounds have been played")
+    if t.running_games():
+        raise WallError(f"game(s) {', '.join(map(str, t.running_games()))} still running; enter the results first")
     for r, rg in t.rounds.items():
         if not rg.complete:
             raise WallError(f"round {r} has missing results; enter them first")

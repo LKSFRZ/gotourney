@@ -72,7 +72,7 @@
 
 <section class="card">
   {% if standings %}
-    <h2>{{ t("doc_standings_title", r=tour.last_round) if tour.last_round else t("doc_start_list") }}</h2>
+    <h2>{% if tour.cfg.free and tour.last_round %}{{ t("doc_free_standings_title", n=tour.game_log.games|selectattr("game.result")|list|length) }}{% else %}{{ t("doc_standings_title", r=tour.last_round) if tour.last_round else t("doc_start_list") }}{% endif %}</h2>
     <div class="table-scroll">
     <table class="standings">
       <thead><tr><th>{{ t("doc_col_place") }}</th><th>{{ t("doc_col_name") }}</th><th>{{ t("doc_col_rank") }}</th>

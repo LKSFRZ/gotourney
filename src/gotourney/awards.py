@@ -65,6 +65,8 @@ def compute_awards(t: Tournament, tr: Translator | None = None) -> tuple[list[Aw
 
     Prizes without a title get the default title of the output language."""
     tr = tr or builtin("en")
+    if t.running_games():
+        raise AwardError(f"game(s) {', '.join(map(str, t.running_games()))} still running; enter the results first")
     for r, rg in t.rounds.items():
         if not rg.complete:
             raise AwardError(f"round {r} has missing results; enter them first")

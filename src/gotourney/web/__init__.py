@@ -21,7 +21,7 @@ from flask import (Flask, abort, flash, jsonify, redirect, render_template, requ
                    url_for)
 
 from .. import __version__, egd, workflow
-from ..rounds import load_round, round_file
+from ..rounds import load_round, player_label, round_file
 from ..table import TableError
 from ..config import CONFIG_FILE
 from ..summary import SUMMARY_FILE
@@ -188,6 +188,15 @@ def create_app(directory: Path | None = None) -> Flask:
         if request.method == "POST" and request.form.get("csrf") != app.config["CSRF"]:
             abort(403)
 
+    def free_play() -> bool:
+        """Is the open tournament in the free play format?"""
+        from ..config import ConfigError, load_config
+        d = tdir()
+        try:
+            return d is not None and load_config(d).free
+        except ConfigError:
+            return False
+
     def tournament_name() -> str:
         """Name of the open tournament for the header ("" if none); the folder name if the settings are broken."""
         from ..config import ConfigError, load_config
@@ -206,7 +215,7 @@ def create_app(directory: Path | None = None) -> Flask:
         return {"t": lambda key, **kw: text(l, key, **kw), "lang": l, "languages": LANGUAGES,
                 "field_label": lambda f: field_label(l, f),
                 "csrf": app.config["CSRF"], "version": __version__, "has_tournament": tdir() is not None,
-                "tournament_name": tournament_name(),
+                "tournament_name": tournament_name(), "free_play": free_play(),
                 "dates": lambda ds: builtin(l).date_range(list(ds))}
 
     def say(category: str, key: str, **kw) -> None:
@@ -341,8 +350,9 @@ def create_app(directory: Path | None = None) -> Flask:
         except ValueError:
             rounds = 5
         language = request.form.get("language", "en")
+        fmt = "free" if request.form.get("format") == "free" else "rounds"
         try:
-            workflow.create_tournament(target, name, rounds, language)
+            workflow.create_tournament(target, name, rounds, language, fmt)
         except workflow.Problem as e:
             flash(str(e), "error")
             return redirect(url_for("home", choose=1))
@@ -506,6 +516,138 @@ def create_app(directory: Path | None = None) -> Flask:
             return jsonify(ok=True, row=render_template("_board_row.html", row=row, r=r),
                            summary=round_summary(t, r), version=folder_version(d))
         return redirect(url_for("round_page", r=r) + f"#board-{board}")
+
+    # ------------------------------------------------------------ free play
+
+    def free_rows(st) -> dict:
+        """What the free play page shows."""
+        from ..pairing import handicap_for
+        t, ratings = st.tournament, st.ratings
+        label = lambda pid: player_label(t.players[pid])
+        tgor = lambda pid: round(ratings[pid])
+        hcp = lambda a, b: handicap_for(t.cfg, ratings[a], ratings[b])
+
+        def game_row(fg) -> dict:
+            g = fg.game
+            return {"number": fg.number, "started": fg.started[-5:], "white": label(g.white), "black": label(g.black),
+                    "white_id": g.white, "black_id": g.black, "handicap": g.handicap, "komi": f"{g.komi:g}",
+                    "result": workflow.result_value(g.result)}
+
+        looking = []
+        for x in st.looking:
+            looking.append({"id": x.player, "label": label(x.player), "tgor": tgor(x.player), "since": x.since,
+                            "played": st.played.get(x.player, 0),
+                            "options": [{"id": o, "label": label(o), "tgor": tgor(o), "handicap": hcp(x.player, o)}
+                                        for o in workflow.suggest_opponents(st, x.player, 3)]})
+        pairs = [{"a": a, "b": b, "a_label": label(a), "b_label": label(b), "a_tgor": tgor(a), "b_tgor": tgor(b),
+                  "handicap": hcp(a, b)} for a, b in workflow.suggest_pairs(st)] if len(st.looking) > 2 else []
+        on_list = {x.player for x in st.looking}
+        free = sorted((pid for pid in t.players if pid not in st.playing),
+                      key=lambda pid: (t.players[pid].surname.casefold(), t.players[pid].first_name.casefold()))
+        return {"looking": looking, "pairs": pairs,
+                "running": [game_row(fg) for fg in st.running],
+                "finished": [game_row(fg) for fg in reversed(st.games) if fg.game.result is not None],
+                "choices": [{"id": pid, "label": f"{label(pid)} ({tgor(pid)})", "looking": pid in on_list}
+                            for pid in free],
+                "played_pairs": sorted([min(p), max(p)] for p in t.played_pairs())}
+
+    @app.get("/free")
+    def free_page():
+        d = tdir()
+        if d is None:
+            return redirect(url_for("home", choose=1))
+        try:
+            st = workflow.free_state(d)
+        except workflow.Problem as e:
+            if e.code == "not_free":
+                return redirect(url_for("dashboard"))
+            flash(str(e), "error")
+            return render_template("free.html", ok=False, folder_version=folder_version(d))
+        return render_template("free.html", ok=True, tour=st.tournament, **free_rows(st),
+                               folder_version=folder_version(d))
+
+    def free_problem(e: workflow.Problem) -> None:
+        d = e.data
+        if e.code == "file_open":
+            say("error", "pr_file_open", name=Path(d["path"]).name)
+        elif e.code == "playing":
+            say("error", "fp_playing", name=d["name"], game=d["game"])
+        elif e.code == "same_player":
+            say("error", "fp_same_player")
+        elif e.code == "game_has_result":
+            say("error", "fp_game_has_result", game=d["game"])
+        else:
+            explain(e)
+
+    def form_player(name: str) -> int | None:
+        try:
+            return int(request.form.get(name, ""))
+        except ValueError:
+            return None
+
+    @app.post("/free/looking")
+    def free_looking():
+        d = tdir()
+        if d is None:
+            abort(404)
+        pid = form_player("player")
+        if pid is None:
+            say("error", "fp_pick_player")
+            return redirect(url_for("free_page"))
+        try:
+            workflow.set_looking(d, pid, request.form.get("on", "1") == "1")
+        except workflow.Problem as e:
+            free_problem(e)
+        return redirect(url_for("free_page"))
+
+    @app.post("/free/start")
+    def free_start():
+        d = tdir()
+        if d is None:
+            abort(404)
+        a, b = form_player("a"), form_player("b")
+        if a is None or b is None:
+            say("error", "fp_pick_two")
+            return redirect(url_for("free_page"))
+        try:
+            st = workflow.free_state(d)
+            rematch = frozenset((a, b)) in st.tournament.played_pairs()
+            fg = workflow.start_free_game(d, a, b)
+        except workflow.Problem as e:
+            free_problem(e)
+            return redirect(url_for("free_page"))
+        t = st.tournament
+        g = fg.game
+        say("success", "fp_game_started", game=fg.number, white=t.players[g.white].name, black=t.players[g.black].name,
+            handicap=g.handicap, komi=f"{g.komi:g}")
+        if rematch:
+            say("warning", "fp_rematch", a=t.players[a].name, b=t.players[b].name)
+        return redirect(url_for("free_page") + f"#game-{fg.number}")
+
+    @app.post("/free/result")
+    def free_result():
+        d = tdir()
+        if d is None:
+            abort(404)
+        number = request.form.get("game", type=int)
+        try:
+            workflow.set_free_result(d, number, request.form.get("result", ""))
+        except workflow.Problem as e:
+            free_problem(e)
+        return redirect(url_for("free_page"))
+
+    @app.post("/free/delete")
+    def free_delete():
+        d = tdir()
+        if d is None:
+            abort(404)
+        number = request.form.get("game", type=int)
+        try:
+            workflow.delete_free_game(d, number)
+            say("success", "fp_deleted", game=number)
+        except workflow.Problem as e:
+            free_problem(e)
+        return redirect(url_for("free_page"))
 
     # ------------------------------------------------------------ registration
 
@@ -1047,7 +1189,10 @@ def document_cards(t, complete: bool) -> list[dict]:
     """What can be created at the end (or now), with state and files."""
     from ..wall import h9_filename
     d = t.directory
-    newest_input = max([p.stat().st_mtime for p in d.glob("round_*.csv")] + [(d / "players.csv").stat().st_mtime])
+    newest_input = max([p.stat().st_mtime for p in d.glob("round_*.csv")] + [p.stat().st_mtime for p in d.glob("games.csv")]
+                       + [(d / "players.csv").stat().st_mtime])
+
+    needs_results = "doc_needs_games" if t.cfg.free else "doc_needs_results"
 
     def card(key, action, names, needs=None, generated=False):
         files = [{"name": n, "exists": (d / n).exists(), "locked": workflow.is_open_elsewhere(d / n)}
@@ -1066,9 +1211,9 @@ def document_cards(t, complete: bool) -> list[dict]:
         card("summary", "summary", [SUMMARY_FILE], generated=True),
         card("standings", "standings", ["standings.pdf", "standings.csv"], None if t.rounds else "doc_needs_round",
              generated=True),
-        card("wall", "wall", ["wall_list.csv"], None if complete else "doc_needs_results"),
+        card("wall", "wall", ["wall_list.csv"], None if complete else needs_results),
         card("h9", "h9", [h9], None if (d / "wall_list.csv").exists() else "doc_needs_wall", generated=True),
-        card("awards", "awards", ["awards.pdf"], None if complete else "doc_needs_results", generated=True),
+        card("awards", "awards", ["awards.pdf"], None if complete else needs_results, generated=True),
     ]
 
 
@@ -1135,7 +1280,7 @@ def round_summary(t, r: int) -> dict:
 
 
 def other_files(d: Path) -> list[dict]:
-    names = ["players.csv", SUMMARY_FILE, "standings.pdf", "standings.csv", "wall_list.csv", "awards.pdf", CONFIG_FILE]
+    names = ["players.csv", "games.csv", SUMMARY_FILE, "standings.pdf", "standings.csv", "wall_list.csv", "awards.pdf", CONFIG_FILE]
     names += sorted(p.name for p in d.glob("*.h9"))
     always = {SUMMARY_FILE}                         # created when opened, so listed even before it exists
     return [{"name": n, "locked": workflow.is_open_elsewhere(d / n)} for n in names
@@ -1156,11 +1301,20 @@ def phase_card(t, lang: str) -> dict:
     if s.phase == "no_players":
         card.update(title=tx("ph_no_players_title"), text=tx("ph_no_players_text"),
                     link={"label": tx("act_register"), "href": "/players"}, link_primary=True)
+    elif s.phase == "registration" and t.cfg.free:
+        card.update(title=tx("ph_free_ready_title"), text=tx("ph_free_ready_text", n=s.players),
+                    link={"label": tx("act_free"), "href": "/free"}, link_primary=True,
+                    actions=[act(tx("act_check_players"), "check_players")])
     elif s.phase == "registration":
         card.update(title=tx("ph_registration_title"), text=tx("ph_registration_text", n=s.players),
                     link={"label": tx("act_register"), "href": "/players"},
                     actions=[act(tx("act_check_players"), "check_players"),
                              act(tx("act_pair", r=1), "pair", primary=True, round=1)])
+    elif s.phase == "free":
+        card.update(title=tx("ph_free_title"), text=tx("ph_free_text", games=s.boards, running=s.missing),
+                    extra=" ".join(x for x in (card["extra"], "" if s.missing else tx("ph_free_done_text")) if x),
+                    link={"label": tx("act_free"), "href": "/free"}, link_primary=True,
+                    actions=[], files=files((tx("act_standings_pdf"), "standings.pdf")))
     elif s.phase == "names_pending":
         card.update(title=tx("ph_names_title", r=r), text=tx("ph_names_text", r=r),
                     link={"label": tx("rp_names_title"), "href": f"/round/{r}"}, link_primary=True)

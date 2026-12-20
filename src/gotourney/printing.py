@@ -285,8 +285,12 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
     table.setStyle(TableStyle(style))
 
     name = t.cfg.tournament.name or t.directory.resolve().name
-    title_text = (tr.t("standings_title", tournament=name, round=after_round) if after_round
-                  else tr.t("standings_start", tournament=name))
+    if t.cfg.free and after_round:
+        games = sum(1 for rg in t.rounds.values() if rg.number <= after_round for g in rg.games if g.result is not None)
+        title_text = tr.t("standings_free_title", tournament=name, games=games)
+    else:
+        title_text = (tr.t("standings_title", tournament=name, round=after_round) if after_round
+                      else tr.t("standings_start", tournament=name))
     title_size = 16.0
     while title_size > 11 and pdfmetrics.stringWidth(title_text, bold, title_size) > usable:
         title_size -= 0.5
