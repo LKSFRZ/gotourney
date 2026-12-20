@@ -265,6 +265,7 @@ anmelden:</p>
   <tr><td colspan="3"><b>[output]</b></td></tr>
   <tr><td><code>language</code></td><td>"de"</td><td>Sprache der PDFs (Auslosung, Tabelle, Siegerehrung): <code>en</code>, <code>de</code>, <code>fr</code> oder <code>custom</code> (siehe 4.1).</td></tr>
   <tr><td><code>translation_file</code></td><td>"translation.toml"</td><td>Die Texte für <code>language = "custom"</code>.</td></tr>
+  <tr><td><code>standings_columns</code></td><td>["place", "name", "rank", "country", "club", "tgor", "rounds"]</td><td>Spalten von <code>standings.pdf</code>, in dieser Reihenfolge: <code>place</code> (Platz), <code>name</code>, <code>rank</code> (Rang), <code>country</code> (Land), <code>club</code> (Klub), <code>tgor</code> (mit Änderung seit Beginn), <code>start</code> (Start-TGoR), <code>wins</code> (Siege), <code>performance</code> (Leistung), <code>rounds</code> (die Ergebnisse jeder Runde; im freien Spiel die Partien jedes Spielers) oder der Name einer zusätzlichen Angabe, z. B. <code>"Age group"</code>.</td></tr>
   <tr><td colspan="3"><b>[rating]</b></td></tr>
   <tr><td><code>k_factor</code></td><td>3.0</td><td>Multipliziert den EGD-Faktor <code>con</code>. Höhere Werte lassen die Wertungen im Turnier schneller steigen und fallen.</td></tr>
   <tr><td><code>top_bar</code></td><td>"3d"</td><td>Obergrenze für die Start-TGoR: ein Rang (<code>"3d"</code> = 2300) oder eine GoR-Zahl (<code>2350</code>). <code>"none"</code> schaltet die Obergrenze ab. Nur der Start ist begrenzt; im Turnier kann die TGoR über die Obergrenze steigen.</td></tr>

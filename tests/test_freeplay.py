@@ -331,3 +331,24 @@ def test_standings_columns_can_be_chosen(make_tournament):
     toml.write_text(toml.read_text(encoding="utf-8").replace('"Age group", "wins"', '"Age group", "colour"'), encoding="utf-8")
     with pytest.raises(ConfigError, match="'colour' is not a column"):
         load_config(d)
+
+
+def test_standings_columns_on_the_settings_page(make_tournament):
+    from tests.test_web import client_for, page, post
+    d = make_tournament([(2000,), (1900,)], standings_columns='["place", "name", "Age group", "tgor"]')
+    app, c = client_for(d)
+    html = page(c.get("/settings"))
+    names = re.findall(r'name="standings_col" value="([^"]+)"( checked)?', html)
+    assert [n for n, on in names if on] == ["place", "name", "Age group", "tgor"]
+    assert [n for n, on in names if not on][:2] == ["rank", "country"]
+    version = re.search(r'name="version" value="([^"]+)"', html).group(1)
+    form = {"version": version, "name": "Cup", "class": "A", "time": "60", "rounds": "3", "language": "en",
+            "translation_file": "translation.toml", "k_factor": "3", "top_bar": "3d", "reduction": "0",
+            "floor": "20k", "komi_even": "6.5", "komi_handicap": "0.5", "random_seed": "1", "pair_by": "tgor",
+            "gor_outdated_years": "5", "rank_gor_tolerance": "300", "xf_name_0": "Fee paid",
+            "game_rules": "japanese", "time_system": "byoyomi", "byoyomi_periods": "5", "byoyomi_seconds": "30"}
+    data = {"csrf": app.config["CSRF"], **form,
+            "standings_cols_shown": "1", "standings_col": ["tgor", "name", "Age group", "wins"]}         # Age group is removed as a field
+    html = page(c.post("/settings", data=data, follow_redirects=True))
+    assert "Settings saved" in html
+    assert load_config(d).output.standings_columns == ["tgor", "name", "wins"]

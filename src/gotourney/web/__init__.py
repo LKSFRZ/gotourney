@@ -968,7 +968,8 @@ def create_app(directory: Path | None = None) -> Flask:
                                clock_text=" ".join(game_lines(cfg, builtin(lang()))),
                                rule_fields=list(RULE_BUILTIN_FIELDS) + list(cfg.registration.extra_fields),
                                rule_types=RULE_TYPES,
-                               prize_types=PRIZE_TYPES, groups_text=groups_text), (422 if errors else 200)
+                               prize_types=PRIZE_TYPES, groups_text=groups_text,
+                               standings_columns=standings_column_choices(cfg, lang())), (422 if errors else 200)
 
     # ------------------------------------------------------------ actions
 
@@ -1053,6 +1054,16 @@ def create_app(directory: Path | None = None) -> Flask:
             abort(404)
 
     return app
+
+
+def standings_column_choices(cfg, lang: str) -> list[dict]:
+    """The columns of the standings PDF for the settings form: the chosen ones in their order, then the others."""
+    from ..config import STANDINGS_COLUMNS
+    chosen = list(cfg.output.standings_columns)
+    others = [c for c in list(STANDINGS_COLUMNS) + list(cfg.registration.extra_fields) if c not in chosen]
+    return [{"name": c, "on": c in chosen,
+             "label": text(lang, f"st_sc_{c}") if c in STANDINGS_COLUMNS else field_label(lang, c)}
+            for c in chosen + others]
 
 
 def groups_text(groups) -> str:
@@ -1154,6 +1165,12 @@ def settings_from_form(f) -> dict:
         if f.get(f"pz_exclusive_{i}"):
             prize["exclusive"] = True
         changes["awards"]["prizes"].append(prize)
+    # a column of an additional field that was just removed goes away from the standings PDF too
+    from ..config import STANDINGS_COLUMNS
+    fields = {x.lower() for x in changes["registration"]["extra_fields"]}
+    if f.get("standings_cols_shown"):                       # the form has the column list
+        changes["output"]["standings_columns"] = [c for c in f.getlist("standings_col")
+                                                  if c in STANDINGS_COLUMNS or c.lower() in fields]
     return changes
 
 

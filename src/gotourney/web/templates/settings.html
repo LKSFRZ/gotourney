@@ -125,6 +125,19 @@
         </select></label>
       {{ field(t("st_translation_file"), "translation_file", cfg.output.translation_file, t("st_translation_help")) }}
     </div>
+    <h3>{{ t("st_standings_columns") }}</h3>
+    <p class="help">{{ t("st_standings_columns_help") }}</p>
+    <input type="hidden" name="standings_cols_shown" value="1">
+    <ul class="column-list">
+      {% for c in standings_columns %}
+        <li>
+          <label class="check"><input type="checkbox" name="standings_col" value="{{ c.name }}" {% if c.on %}checked{% endif %}>
+            {{ c.label }}</label>
+          <button type="button" class="small move-up" title="{{ t('st_move_up') }}" aria-label="{{ t('st_move_up') }}">&#8593;</button>
+          <button type="button" class="small move-down" title="{{ t('st_move_down') }}" aria-label="{{ t('st_move_down') }}">&#8595;</button>
+        </li>
+      {% endfor %}
+    </ul>
   </section>
 
   <section class="card">
@@ -201,6 +214,24 @@
 
 {% block scripts %}
 <script>
+(function () {
+  document.querySelectorAll("ul.column-list").forEach(function (list) {
+    list.addEventListener("click", function (e) {
+      var button = e.target.closest("button");
+      if (!button) return;
+      var item = button.closest("li");
+      if (button.classList.contains("move-up") && item.previousElementSibling) {
+        list.insertBefore(item, item.previousElementSibling);
+      } else if (button.classList.contains("move-down") && item.nextElementSibling) {
+        list.insertBefore(item.nextElementSibling, item);
+      } else {
+        return;
+      }
+      item.querySelector("input").dispatchEvent(new Event("change", {bubbles: true}));
+      button.focus();
+    });
+  });
+})();
 (function () {
   var form = document.querySelector("form.settings");
   var dirty = false, counter = 1000;

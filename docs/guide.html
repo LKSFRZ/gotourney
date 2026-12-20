@@ -257,6 +257,7 @@ gotourney --help</pre>
   <tr><td colspan="3"><b>[output]</b></td></tr>
   <tr><td><code>language</code></td><td>"de"</td><td>Language of the PDFs (pairing, standings, award ceremony): <code>en</code>, <code>de</code>, <code>fr</code> or <code>custom</code> (see 4.1).</td></tr>
   <tr><td><code>translation_file</code></td><td>"translation.toml"</td><td>The texts for <code>language = "custom"</code>.</td></tr>
+  <tr><td><code>standings_columns</code></td><td>["place", "name", "rank", "country", "club", "tgor", "rounds"]</td><td>Columns of <code>standings.pdf</code>, in this order: <code>place</code>, <code>name</code>, <code>rank</code>, <code>country</code>, <code>club</code>, <code>tgor</code> (with the change since the start), <code>start</code> (starting TGoR), <code>wins</code>, <code>performance</code>, <code>rounds</code> (the results of each round; in free play each player's games), or the name of an additional field, e.g. <code>"Age group"</code>.</td></tr>
   <tr><td colspan="3"><b>[rating]</b></td></tr>
   <tr><td><code>k_factor</code></td><td>3.0</td><td>Multiplies the EGD <code>con</code> factor. Higher values make ratings move faster during the tournament.</td></tr>
   <tr><td><code>top_bar</code></td><td>"3d"</td><td>Cap for the starting TGoR: a rank (<code>"3d"</code> = 2300) or a GoR number (<code>2350</code>). <code>"none"</code> switches the bar off. Only the start is capped; during the tournament the TGoR can rise above the bar.</td></tr>
