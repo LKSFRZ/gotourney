@@ -131,7 +131,7 @@ def check_players(players: list[Player], cfg: Config, today: dt.date | None = No
                 if years > reg.gor_outdated_years:
                     warn(f"{label}: last EGD tournament {p.egd_last_tournament} is {years:.0f} years ago "
                          f"- GoR may be outdated, overwrite the GoR column if needed")
-        if not p.rounds:
+        if not p.rounds and not cfg.free:
             warn(f"{label}: not registered for any round")
     for pin, ps in by_pin.items():
         if len(ps) > 1:

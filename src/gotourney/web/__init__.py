@@ -532,6 +532,12 @@ def create_app(directory: Path | None = None) -> Flask:
     def players_in_rounds(d: Path, cfg) -> set[int]:
         """Players who appear in a round file (they cannot be removed)."""
         ids: set[int] = set()
+        if cfg.free:
+            from ..freeplay import load_games
+            try:
+                ids |= {pid for fg in load_games(d, cfg.handicap.komi_even).games for pid in fg.game.players()}
+            except TableError:
+                pass
         for r in range(1, cfg.round_columns + 1):
             if round_file(d, r).exists():
                 try:

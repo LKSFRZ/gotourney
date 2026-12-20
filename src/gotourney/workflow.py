@@ -561,7 +561,7 @@ def make_summary(directory: Path, output: Path | None = None) -> tuple[Path, lis
 
 # ---------------------------------------------------------------- creating a tournament
 
-def create_tournament(directory: Path, name: str, rounds: int = 5, language: str = "en"):
+def create_tournament(directory: Path, name: str, rounds: int = 5, language: str = "en", format: str = "rounds"):
     """A new tournament folder: tournament.toml, an empty players.csv and translation.toml."""
     from .config import CONFIG_FILE, load_config, write_template
     from .i18n import TRANSLATION_FILE, translation_template
@@ -574,7 +574,7 @@ def create_tournament(directory: Path, name: str, rounds: int = 5, language: str
                       {"path": directory})
     try:
         directory.mkdir(parents=True, exist_ok=True)
-        write_template(directory, name or directory.resolve().name, rounds, language)
+        write_template(directory, name or directory.resolve().name, rounds, language, format)
         cfg = load_config(directory)
         save_players(directory, [], cfg.round_columns, cfg.registration.extra_fields)
     except (ConfigError, TableError, OSError) as e:
@@ -800,7 +800,17 @@ def remove_player(directory: Path, player_id: int):
     player = next((p for p in pl.players if p.id == player_id), None)
     if player is None:
         raise Problem("no_player", f"there is no player with ID {player_id}", {"id": player_id})
-    for r in range(1, cfg.tournament.rounds + 1):
+    if cfg.free:
+        from .freeplay import load_games
+        try:
+            log = load_games(directory, cfg.handicap.komi_even)
+        except TableError:
+            log = None
+        game = next((fg for fg in (log.games if log else []) if player_id in fg.game.players()), None)
+        if game is not None:
+            raise Problem("in_game", f"{player.name} plays in game {game.number} and cannot be removed.",
+                          {"game": game.number, "name": player.name})
+    for r in range(1, cfg.round_columns + 1):
         if not round_file(directory, r).exists():
             continue
         try:
@@ -1055,3 +1065,171 @@ def list_backups(directory: Path) -> list[dict]:
         out.append({"name": p.name, "size": st.st_size,
                     "time": dt.datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M")})
     return out
+
+
+# ---------------------------------------------------------------- free play
+
+@dataclass
+class FreeState:
+    """Everything the free play page shows."""
+    tournament: Tournament
+    games: list                    # freeplay.FreeGame, in starting order
+    running: list                  # the games without a result
+    looking: list                  # freeplay.Looking, in the order the players came
+    playing: dict[int, int]        # player ID -> number of the running game
+    played: dict[int, int]         # player ID -> games played (with a result, forfeits not counted)
+    ratings: dict[int, float]      # current TGoR
+
+
+def _require_free(t: Tournament) -> None:
+    if not t.cfg.free:
+        raise Problem("not_free", "this tournament is not in the free play format")
+
+
+def free_state(directory: Path) -> FreeState:
+    from .freeplay import load_looking
+    t = load(directory)
+    _require_free(t)
+    log = t.game_log
+    try:
+        looking = [x for x in load_looking(directory) if x.player in t.players]
+    except TableError as e:
+        raise Problem("load", str(e)) from None
+    playing = {pid: fg.number for fg in log.running for pid in fg.game.players()}
+    played = {pid: sum(1 for h in t.history[pid] if h.counts_as_played) for pid in t.players}
+    return FreeState(t, log.games, log.running, looking, playing, played, t.final_ratings())
+
+
+def _labels(t: Tournament) -> dict[int, str]:
+    return {pid: player_label(p) for pid, p in t.players.items()}
+
+
+def _save_free_games(directory: Path, t: Tournament, games: list) -> None:
+    """Write games.csv with each player's TGoR at the start of the game (for reading only)."""
+    from .freeplay import games_file, round_numbers, save_games
+    check_writable(games_file(directory))
+    rounds = round_numbers(games)
+    ratings = {}
+    for fg in games:
+        r = rounds[fg.number]
+        before = t.ratings[r - 1] if r - 1 < len(t.ratings) else t.final_ratings()
+        ratings[fg.number] = {pid: before[pid] for pid in fg.game.players() if pid in before}
+    save_games(directory, games, _labels(t), ratings)
+
+
+def _player(t: Tournament, pid: int) -> Player:
+    if pid not in t.players:
+        raise Problem("no_player", f"there is no player with ID {pid}", {"id": pid})
+    return t.players[pid]
+
+
+def set_looking(directory: Path, pid: int, looking: bool = True) -> FreeState:
+    """Put a player on the list of players looking for a game (or take them off)."""
+    from .freeplay import Looking, looking_file, now_text, save_looking
+    s = free_state(directory)
+    _player(s.tournament, pid)
+    if looking == any(x.player == pid for x in s.looking):
+        return s                                      # nothing to change (keeps the place in the list)
+    current = [x for x in s.looking if x.player != pid]
+    if looking:
+        if pid in s.playing:
+            raise Problem("playing", f"{s.tournament.name(pid)} is playing game {s.playing[pid]}; enter its result "
+                          f"first", {"name": s.tournament.name(pid), "game": s.playing[pid]})
+        current.append(Looking(pid, now_text()[-5:]))
+    check_writable(looking_file(directory))
+    save_looking(directory, current, _labels(s.tournament))
+    return free_state(directory)
+
+
+def start_free_game(directory: Path, a: int, b: int):
+    """Start a game between two players: handicap, komi and colours from their current TGoR.
+    Both leave the looking list. Returns the new freeplay.FreeGame."""
+    from .freeplay import FreeGame, looking_file, now_text, save_looking
+    from .pairing import rng_for, setup_game
+    s = free_state(directory)
+    t = s.tournament
+    for pid in (a, b):
+        _player(t, pid)
+        if pid in s.playing:
+            raise Problem("playing", f"{t.name(pid)} is playing game {s.playing[pid]}; enter its result first",
+                          {"name": t.name(pid), "game": s.playing[pid]})
+    if a == b:
+        raise Problem("same_player", "a player cannot play against themselves")
+    number = max((fg.number for fg in s.games), default=0) + 1
+    last = max((h.round for pid in (a, b) for h in t.history[pid]), default=0)
+    game = setup_game(t, last + 1, a, b, s.ratings, rng_for(t.cfg, number, "free-colours"), finalized=True)
+    game.board = number
+    fg = FreeGame(number, now_text(), game)
+    _save_free_games(directory, t, s.games + [fg])
+    rest = [x for x in s.looking if x.player not in (a, b)]
+    if len(rest) != len(s.looking):
+        check_writable(looking_file(directory))
+        save_looking(directory, rest, _labels(t))
+    return fg
+
+
+def set_free_result(directory: Path, number: int, value: str):
+    """Enter (or clear, value '') the result of a game. Returns the freeplay.FreeGame."""
+    from .models import Result
+    if value not in RESULT_VALUES:
+        raise Problem("bad_result", f"unknown result {value!r}", {"value": value})
+    s = free_state(directory)
+    fg = next((g for g in s.games if g.number == number), None)
+    if fg is None:
+        raise Problem("no_game", f"there is no game {number}", {"game": number})
+    name = RESULT_VALUES[value]
+    fg.game.result = Result[name] if name else None
+    _save_free_games(directory, s.tournament, s.games)
+    return fg
+
+
+def delete_free_game(directory: Path, number: int) -> None:
+    """Delete a game that has no result yet (e.g. started by mistake). The games after it keep their numbers."""
+    s = free_state(directory)
+    fg = next((g for g in s.games if g.number == number), None)
+    if fg is None:
+        raise Problem("no_game", f"there is no game {number}", {"game": number})
+    if fg.game.result is not None:
+        raise Problem("game_has_result", f"game {number} has a result; clear the result first", {"game": number})
+    _save_free_games(directory, s.tournament, [g for g in s.games if g is not fg])
+
+
+def _free_costs(t: Tournament, ratings: dict[int, float], players: list[int]) -> dict[tuple[int, int], float]:
+    """Cost of each allowed pair: no rematches, no forbidden pairs; pairing rules add their points."""
+    from .pairing import pair_cost, pair_difference, pair_rules
+    played = t.played_pairs()
+    costs = {}
+    for i, a in enumerate(players):
+        for b in players[i + 1:]:
+            if frozenset((a, b)) in played:
+                continue
+            points, forbidden, _ = pair_rules(t, a, b)
+            if forbidden:
+                continue
+            diff = pair_difference(t.cfg.pairing.pair_by, ratings[a], ratings[b], t.start[a], t.start[b])
+            costs[(a, b)] = pair_cost(diff, points)
+    return costs
+
+
+def suggest_pairs(s: FreeState) -> list[tuple[int, int]]:
+    """A pairing of the players looking for a game (closest TGoR, no rematches, pairing rules).
+    Players for whom no opponent is left are not in it."""
+    import networkx as nx
+    players = [x.player for x in s.looking]
+    costs = _free_costs(s.tournament, s.ratings, players)
+    graph = nx.Graph()
+    big = max(costs.values(), default=0.0) + 1.0
+    for (a, b), c in costs.items():
+        graph.add_edge(a, b, weight=big - c)
+    matching = nx.max_weight_matching(graph, maxcardinality=True)
+    order = {pid: i for i, pid in enumerate(players)}
+    pairs = [tuple(sorted(pair, key=order.get)) for pair in matching]
+    return sorted(pairs, key=lambda p: (-max(s.ratings[p[0]], s.ratings[p[1]]), order[p[0]]))
+
+
+def suggest_opponents(s: FreeState, pid: int, limit: int = 5) -> list[int]:
+    """The best opponents for one player among the others looking for a game."""
+    players = [pid] + [x.player for x in s.looking if x.player != pid]
+    costs = _free_costs(s.tournament, s.ratings, players)
+    options = sorted((c, b) for (a, b), c in costs.items() if a == pid)
+    return [b for _, b in options[:limit]]

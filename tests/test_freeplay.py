@@ -126,3 +126,61 @@ def test_the_looking_list_is_kept_in_a_file(free):
     assert load_looking(d) == []
     save_looking(d, [Looking(3, "10:05"), Looking(1, "10:07")], labels(3))
     assert load_looking(d) == [Looking(3, "10:05"), Looking(1, "10:07")]
+
+
+# ---------------------------------------------------------------- the workflow
+
+from gotourney import workflow  # noqa: E402
+
+
+def test_looking_starting_games_and_results(free):
+    d = free([2300, 2000, 1950, 1500])
+    for pid in (2, 1, 3, 2):                                  # 2 twice: keeps its place
+        workflow.set_looking(d, pid)
+    s = workflow.free_state(d)
+    assert [x.player for x in s.looking] == [2, 1, 3]
+    fg = workflow.start_free_game(d, 1, 3)
+    # handicap from the current TGoR: 2300 vs 1950 -> 3 stones, the stronger player takes White
+    assert (fg.number, fg.game.white, fg.game.black, fg.game.handicap, fg.game.komi) == (1, 1, 3, 3, 0.5)
+    s = workflow.free_state(d)
+    assert [x.player for x in s.looking] == [2] and s.playing == {1: 1, 3: 1}
+    with pytest.raises(workflow.Problem) as e:
+        workflow.set_looking(d, 1)
+    assert e.value.code == "playing"
+    with pytest.raises(workflow.Problem):
+        workflow.start_free_game(d, 3, 2)
+    fg2 = workflow.start_free_game(d, 2, 4)                  # players need not be on the list
+    assert fg2.number == 2
+    workflow.set_free_result(d, 1, "black")
+    s = workflow.free_state(d)
+    assert s.playing == {2: 2, 4: 2} and s.played[3] == 1 and s.ratings[3] > 1950
+    row = read_table(d / "games.csv").rows[0]
+    assert (row.text("Game"), row.text("Round"), row.text("White TGoR"), row.text("Black win")) == ("1", "1", "2300", "x")
+    # the next game of player 3 uses the TGoR after game 1
+    fg3 = workflow.start_free_game(d, 3, 1)
+    assert fg3.game.handicap == int(abs(s.ratings[1] - s.ratings[3]) // 100)
+    with pytest.raises(workflow.Problem) as e:
+        workflow.delete_free_game(d, 1)
+    assert e.value.code == "game_has_result"
+    workflow.delete_free_game(d, 3)
+    assert [g.number for g in workflow.free_state(d).games] == [1, 2]
+
+
+def test_suggestions_avoid_rematches_and_prefer_close_ratings(free):
+    d = free([2300, 2250, 1800, 1750, 1500])
+    save_games(d, games((1, 2, W)), labels(5))
+    for pid in (1, 2, 3, 4, 5):
+        workflow.set_looking(d, pid)
+    s = workflow.free_state(d)
+    pairs = workflow.suggest_pairs(s)
+    assert pairs == [(2, 3), (4, 5)]                          # 1-2 is a rematch; 1 is left over
+    assert workflow.suggest_opponents(s, 1)[:2] == [3, 4]     # never 2 (already played)
+    assert 2 not in workflow.suggest_opponents(s, 1)
+    assert workflow.suggest_opponents(s, 3)[0] == 4
+
+
+def test_free_play_functions_refuse_a_round_tournament(make_tournament):
+    d = make_tournament([(2000,), (1900,)])
+    with pytest.raises(workflow.Problem) as e:
+        workflow.free_state(d)
+    assert e.value.code == "not_free"
