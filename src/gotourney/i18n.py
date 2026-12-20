@@ -464,7 +464,7 @@ def load_custom(path: Path) -> tuple[Translator, list[str]]:
               "tgor": 1, "change": "+1", "ordinal": "1.", "group": "G", "bar": "2300", "k": 3,
               "rating": "2000", "gain": "+30", "loss": "-30", "performance": "+1.25", "field": "Club", "reduction": 1, "floor": "100",
               "even": "6.5", "handicap": "0.5", "rounds": 5, "points": 150,
-              "main": 60, "periods": 5, "seconds": 30, "stones": 15, "minutes": 5, "max": 90}
+              "main": 60, "periods": 5, "seconds": 30, "stones": 15, "minutes": 5, "max": 90, "game": 1}
     for key, value in texts.items():
         try:
             value.format(**sample)
