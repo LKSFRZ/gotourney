@@ -53,6 +53,7 @@ KEYS = {
     "col_wins": ("standings column: wins", ""),
     "col_performance": ("standings column: performance (wins minus expected wins)", ""),
     "standings_free_legend": ("explanation under the standings table in free play", ""),
+    "standings_legend_registered": ("added to the standings explanation while rounds are still to come", ""),
     "awards_title": ("award slides: title slide", ""),
     "award_place": ("award slide: final place", "{place}"),
     "award_games": ("award slide: games won", "{wins} {games}"),
@@ -134,6 +135,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "standings_footer": "Standings – page {page}",
         "standings_legend": "○ / ● white / black against the player on this place · + win, − loss, = jigo, "
                             "! forfeit · (n) handicap stones · – not played · TGoR (change since the start)",
+        "standings_legend_registered": "Later rounds: ✓ registered, ✗ not registered – please tell the TD if this is wrong",
         "col_place": "Place",
         "col_name": "Name",
         "col_rank": "Rank",
@@ -226,6 +228,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "standings_footer": "Tabelle – Seite {page}",
         "standings_legend": "○ / ● Weiß / Schwarz gegen den Spieler auf diesem Platz · + Sieg, − Niederlage, "
                             "= Jigo, ! kampflos · (n) Vorgabesteine · – nicht gespielt · TGoR (Änderung seit Beginn)",
+        "standings_legend_registered": "Spätere Runden: ✓ angemeldet, ✗ nicht angemeldet – bitte bei der Turnierleitung "
+                                       "melden, wenn das nicht stimmt",
         "col_place": "Platz",
         "col_name": "Name",
         "col_rank": "Rang",
@@ -318,6 +322,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "standings_footer": "Classement – page {page}",
         "standings_legend": "○ / ● Blanc / Noir contre le joueur à cette place · + victoire, − défaite, "
                             "= jigo, ! forfait · (n) pierres de handicap · – pas joué · TGoR (évolution depuis le début)",
+        "standings_legend_registered": "Rondes suivantes : ✓ inscrit, ✗ non inscrit – merci de signaler toute erreur "
+                                       "à l'arbitre",
         "col_place": "Place",
         "col_name": "Nom",
         "col_rank": "Niveau",

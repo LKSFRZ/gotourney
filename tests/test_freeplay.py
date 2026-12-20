@@ -352,3 +352,4 @@ def test_standings_columns_on_the_settings_page(make_tournament):
     html = page(c.post("/settings", data=data, follow_redirects=True))
     assert "Settings saved" in html
     assert load_config(d).output.standings_columns == ["tgor", "name", "wins"]
+

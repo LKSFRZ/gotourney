@@ -131,6 +131,9 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
   playing" and "Participants" in round files, "TGoR history" in the wall list). The sitting-out
   joker is now recomputed, and the TGoR history is in `standings.csv`. The lock check also
   covers Excel on Windows.
+- **Registration in the standings** (2026-12-20, user's request): the standings PDF always has a column
+  for every round; rounds still to come show ✓ (registered) or ✗ (not registered), so players can
+  spot a forgotten registration change on the posted standings before the next round is paired.
 - **Columns of the standings PDF** (2026-12-20, user's request): `output.standings_columns` lists them in
   order (place, name, rank, country, club, tgor, start, wins, performance, rounds, or an additional
   field). The default is the former fixed set. Also on the Settings page (tick and order with arrows); a

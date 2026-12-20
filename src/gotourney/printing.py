@@ -200,6 +200,9 @@ def pairing_pdf(t: Tournament, rg: RoundGames, path: Path, tr: Translator | None
     return path
 
 
+REGISTERED, NOT_REGISTERED = "\u2713", "\u2717"      # ✓ / ✗ in the standings for later rounds
+
+
 def round_cell(t: Tournament, pid: int, r: int, place_of: dict[int, int], game=None) -> str:
     """'○12+' = white against the player on place 12, won; '●3−(2)' = black with 2 stones, lost.
     ``game`` (a PlayedGame) may be given instead of looking up the game of round r."""
@@ -243,7 +246,9 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
                 for pid in order}
     chosen = list(t.cfg.output.standings_columns)
     rounds = "rounds" in chosen
-    columns = (max((len(g) for g in games_of.values()), default=0) if t.cfg.free else after_round) if rounds else 0
+    # in the round format every round has a column; later rounds show the registration (✓ / ✗)
+    columns = (max((len(g) for g in games_of.values()), default=0) if t.cfg.free
+               else t.cfg.tournament.rounds) if rounds else 0
 
     def wins(pid: int) -> float:
         return sum(h.score for h in games_of[pid] if h.counts_as_played and h.score is not None)
@@ -280,7 +285,8 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
             cells = [round_cell(t, pid, 0, place_of, g) for g in games_of[pid]]
             cells += [""] * (columns - len(cells))
         else:
-            cells = [round_cell(t, pid, r, place_of) for r in range(1, after_round + 1)]
+            cells = [round_cell(t, pid, r, place_of) if r <= after_round else (REGISTERED if p.plays(r) else NOT_REGISTERED)
+                     for r in range(1, columns + 1)]
         data.append(values[:where] + cells + values[where:])
 
     page_w, page_h = A4[1], A4[0]           # landscape
@@ -354,7 +360,9 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
     if dates or t.cfg.tournament.place:
         story.append(Paragraph(_esc("  ·  ".join(x for x in [t.cfg.tournament.place, dates] if x)), sub_style))
     story += [Spacer(1, 4 * mm), table, Spacer(1, 3 * mm),
-              Paragraph(_esc(tr.t("standings_free_legend" if t.cfg.free else "standings_legend")), sub_style)]
+              Paragraph(_esc(tr.t("standings_free_legend" if t.cfg.free else "standings_legend")
+                             + (" · " + tr.t("standings_legend_registered") if rounds and not t.cfg.free
+                                and after_round < columns else "")), sub_style)]
 
     def footer(canvas, doc):
         canvas.saveState()

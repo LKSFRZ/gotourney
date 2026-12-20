@@ -4,6 +4,7 @@ import subprocess
 import pytest
 from typer.testing import CliRunner
 
+from gotourney import workflow as w
 from gotourney.cli import app
 from gotourney.models import Game, Result
 from gotourney.printing import round_cell
@@ -48,7 +49,7 @@ def test_standings_pdf(played):
     text = subprocess.run(["pdftotext", "-enc", "UTF-8", "-layout", str(played / "standings.pdf"), "-"],
                           capture_output=True, text=True, encoding="utf-8").stdout
     assert "Standings after round 1" in text
-    assert "TGoR" in text and "R1" in text and "R2" not in text
+    assert "TGoR" in text and "R1" in text and "R2" in text and "\u2713" in text   # later rounds: registration
     assert "(+" in text and "(-" in text                 # TGoR change since the start
     assert "Country" in text and "Club" in text and "HH" in text      # helps to spot registration mistakes
     assert "Fee paid" not in text and "Age group" not in text
@@ -97,3 +98,16 @@ def test_alphabetical_pairing_pdf(tmp_path):
     paired = {pid for g in load_round(tmp_path, 1).games for pid in g.players()}
     assert paired == {1, 2, 3, 4}                            # the joker (ID 5) sits out ...
     assert "does not play this round" in text, text          # ... and the PDF says so
+
+
+@pytest.mark.skipif(not shutil.which("pdftotext"), reason="pdftotext not installed")
+def test_standings_show_registration_for_later_rounds(make_tournament):
+    from tests.test_hints import finish_round
+    d = make_tournament([(2000,), (1900,), (1800,), (1700, None, None, [1, 2])])
+    w.pair(d, 1)
+    finish_round(d, 1)
+    pdf = w.make_standings(d).pdf
+    text = subprocess.run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"], capture_output=True, text=True,
+                          encoding="utf-8").stdout
+    assert "R3" in text and text.count("\u2713") == 8 and text.count("\u2717") == 2   # incl. the legend
+    assert "not registered" in text
