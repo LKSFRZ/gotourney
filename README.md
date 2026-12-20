@@ -17,7 +17,8 @@ so every step can be checked and edited by hand. Features:
   (default) or by start TGoR. Each round also gets two printable pairing
   PDFs: one by board, one with all players sorted by surname.
 - **Results** are entered as `x` marks in the round file. Standings are written as `.csv` and as a
-  printable cross table PDF. The `.csv` and the standings page also show each player's **performance**: wins minus expected wins,
+  printable cross table PDF (columns chosen in the settings; rounds still to come show ✓ registered or ✘ not
+  registered, so players can spot mistakes before the next pairing). The `.csv` and the standings page also show each player's **performance**: wins minus expected wins,
   with the expectation from both players' real GoR and the handicap played.
 - **Wall list** and the **EGD result file** (`.h9`).
 - **Award ceremony** slides (PDF), with configurable prizes (places, wins, best in a group, biggest TGoR
