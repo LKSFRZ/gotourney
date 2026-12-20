@@ -21,6 +21,8 @@ from flask import (Flask, abort, flash, jsonify, redirect, render_template, requ
                    url_for)
 
 from .. import __version__, egd, workflow
+from ..rounds import load_round, round_file
+from ..table import TableError
 from ..config import CONFIG_FILE
 from ..summary import SUMMARY_FILE
 from .texts import LANGUAGES, field_label, text
@@ -507,17 +509,6 @@ def create_app(directory: Path | None = None) -> Flask:
 
     # ------------------------------------------------------------ registration
 
-    def player_form(p=None) -> dict:
-        if p is None:
-            return {"id": "", "surname": "", "first_name": "", "rank": "", "gor": "", "pin": "", "country": "",
-                    "club": "", "joker": False, "rounds": None, "notes": "", "extra": {}, "egd_gor": "",
-                    "egd_last_tournament": ""}
-        return {"id": p.id, "surname": p.surname, "first_name": p.first_name, "rank": str(p.rank or ""),
-                "gor": "" if p.gor is None else f"{p.gor:g}", "pin": p.pin, "country": p.country, "club": p.club,
-                "joker": p.joker, "rounds": p.rounds, "notes": p.notes, "extra": dict(p.extra),
-                "egd_gor": "" if p.egd_gor is None else f"{p.egd_gor:g}",
-                "egd_last_tournament": p.egd_last_tournament}
-
     def players_stamp(d: Path) -> str:
         """Changes whenever players.csv changes (to notice edits made elsewhere while the table is open)."""
         try:
@@ -532,8 +523,24 @@ def create_app(directory: Path | None = None) -> Flask:
                 "gor": "" if p.gor is None else f"{p.gor:g}", "pin": p.pin, "country": p.country, "club": p.club,
                 "extra": dict(p.extra), "rounds": set(p.rounds), "joker": p.joker, "notes": p.notes}
 
-    def render_players(form: dict, status: int = 200, table_values: dict | None = None,
-                       table_errors: dict | None = None, form_unsaved: bool | None = None):
+    def empty_row(cfg) -> dict:
+        """The values of the empty line for a new player."""
+        return {"surname": "", "first_name": "", "rank": "", "gor": "", "pin": "", "country": "", "club": "",
+                "extra": {}, "rounds": set(range(1, cfg.tournament.rounds + 1)), "joker": False, "notes": "",
+                "egd_gor": "", "egd_last_tournament": ""}
+
+    def players_in_rounds(d: Path, cfg) -> set[int]:
+        """Players who appear in a round file (they cannot be removed)."""
+        ids: set[int] = set()
+        for r in range(1, cfg.tournament.rounds + 1):
+            if round_file(d, r).exists():
+                try:
+                    ids |= {pid for g in load_round(d, r, cfg.handicap.komi_even).games for pid in g.players()}
+                except TableError:
+                    pass
+        return ids
+
+    def render_players(status: int = 200, table_values: dict | None = None, table_errors: dict | None = None):
         d = tdir()
         cfg, pl = workflow.load_registration(d)
         fields = [{"name": f, "values": cfg.registration.values_for(f)} for f in pl.extra_fields]
@@ -547,16 +554,17 @@ def create_app(directory: Path | None = None) -> Flask:
                                        app.config["EGD"].index)
                      if rp.action in ("egd", "choose", "duplicate") and rp.message != "egd_unavailable"]
         table_values = table_values or {}
+        table_errors = table_errors or {}
         rows = [{"p": p, "v": table_values.get(p.id) or table_row(p), "changed": p.id in table_values,
-                 "error": (table_errors or {}).get(p.id, "")} for p in players]
-        return render_template("players.html", cfg=cfg, players=players, rows=rows, fields=fields, form=form,
-                               stamp=players_stamp(d), table_unsaved=bool(table_values),
+                 "error": table_errors.get(p.id, "")} for p in players]
+        new_row = {"v": table_values.get("new") or empty_row(cfg), "changed": "new" in table_values,
+                   "error": table_errors.get("new", "")}
+        return render_template("players.html", cfg=cfg, players=players, rows=rows, new_row=new_row, fields=fields,
+                               stamp=players_stamp(d), in_rounds=players_in_rounds(d, cfg),
                                hand_rows=hand_rows, not_in_egd=NOT_IN_EGD, hand_ids={p.id for _, p in pl.unfinished},
                                hand_ready=sum(1 for rp in hand_rows if rp.action in ("egd", "choose")),
                                rounds=range(1, cfg.tournament.rounds + 1), egd_status=app.config["EGD"].status(),
                                locked=workflow.is_open_elsewhere(d / "players.csv"),
-                               # shown again after an error: not saved
-                               form_unsaved=status >= 400 if form_unsaved is None else form_unsaved,
                                folder_version=folder_version(d)), status
 
     @app.get("/players")
@@ -565,14 +573,7 @@ def create_app(directory: Path | None = None) -> Flask:
         if d is None:
             return redirect(url_for("home", choose=1))
         try:
-            form = player_form()
-            edit_id = request.args.get("edit", type=int)
-            if edit_id is not None:
-                _, pl = workflow.load_registration(d)
-                p = next((x for x in pl.players if x.id == edit_id), None)
-                if p is not None:
-                    form = player_form(p)
-            return render_players(form)
+            return render_players()
         except workflow.Problem as e:
             flash(str(e), "error")
             return redirect(url_for("dashboard"))
@@ -602,73 +603,46 @@ def create_app(directory: Path | None = None) -> Flask:
             say("warning", "pc_left", n=len(out.left))
         return redirect(url_for("players_page"))
 
-    @app.post("/players/save")
-    def players_save():
-        d = tdir()
-        if d is None:
-            abort(404)
-        f = request.form
-        cfg, pl = workflow.load_registration(d)
-        rounds = {r for r in range(1, cfg.tournament.rounds + 1) if f.get(f"round_{r}")}
-        extra = {name: f.get(f"extra_{i}", "") for i, name in enumerate(pl.extra_fields)}
-        try:
-            egd_gor = float(f.get("egd_gor")) if f.get("egd_gor") else None
-        except ValueError:
-            egd_gor = None
-        data = workflow.PlayerData(
-            surname=f.get("surname", ""), first_name=f.get("first_name", ""), rank=f.get("rank", ""),
-            gor=f.get("gor", ""), pin=f.get("pin", ""), country=f.get("country", ""), club=f.get("club", ""),
-            joker=bool(f.get("joker")), rounds=rounds, notes=f.get("notes", ""), extra=extra,
-            egd_gor=egd_gor, egd_last_tournament=f.get("egd_last_tournament", ""))
-        player_id = f.get("id", type=int)
-        try:
-            player, issues = workflow.save_player(d, data, player_id)
-        except workflow.Problem as e:
-            if e.code == "file_open":
-                say("error", "pr_file_open", name="players.csv")
-            elif e.code == "replaces_player":
-                say("error", "pr_replaces_player", old=e.data["old"], id=e.data["id"], new=e.data["new"])
-                player_id = None                     # show the data as a new player, ready to be added
-            else:
-                flash(str(e), "error")
-            form = {"id": player_id or "", "surname": data.surname, "first_name": data.first_name, "rank": data.rank,
-                    "gor": data.gor, "pin": data.pin, "country": data.country, "club": data.club,
-                    "joker": data.joker, "rounds": rounds, "notes": data.notes, "extra": extra,
-                    "egd_gor": f.get("egd_gor", ""), "egd_last_tournament": data.egd_last_tournament}
-            return render_players(form, 422)
-        say("success", "pl_saved" if player_id else "pl_added", name=player.name, id=player.id)
-        for i in issues:
-            flash(i.message, {"error": "error", "warning": "warning"}.get(i.level, "info"))
-        return redirect(url_for("players_page"))
-
     @app.post("/players/table")
     def players_table_save():
-        """Save the rows changed in the table of registered players (all or nothing)."""
+        """Save the changed rows of the players table and the new player's line (all or nothing)."""
         d = tdir()
         if d is None:
             abort(404)
         f = request.form
         cfg, pl = workflow.load_registration(d)
-        ids = [int(x) for x in f.get("changed", "").split(",") if x.strip().isdigit()]
-        if not ids:
-            say("info", "pl_table_nothing")
-            return redirect(url_for("players_page"))
-        changes, posted = {}, {}
-        for pid in ids:
-            k = f"p{pid}_"
+        keys = [x.strip() for x in f.get("changed", "").split(",")]
+        ids = [int(x) for x in keys if x.isdigit()]
+
+        def row_values(k: str) -> dict:
             rounds = {r for r in range(1, cfg.tournament.rounds + 1) if f.get(f"{k}round_{r}")}
             extra = {name: f.get(f"{k}extra_{i}", "") for i, name in enumerate(pl.extra_fields)}
-            values = {"surname": f.get(k + "surname", ""), "first_name": f.get(k + "first_name", ""),
-                      "rank": f.get(k + "rank", ""), "gor": f.get(k + "gor", ""), "pin": f.get(k + "pin", ""),
-                      "country": f.get(k + "country", ""), "club": f.get(k + "club", ""), "extra": extra,
-                      "rounds": rounds, "joker": bool(f.get(k + "joker")), "notes": f.get(k + "notes", "")}
-            posted[pid] = values
-            changes[pid] = workflow.PlayerData(**{key: v for key, v in values.items()})
+            return {"surname": f.get(k + "surname", ""), "first_name": f.get(k + "first_name", ""),
+                    "rank": f.get(k + "rank", ""), "gor": f.get(k + "gor", ""), "pin": f.get(k + "pin", ""),
+                    "country": f.get(k + "country", ""), "club": f.get(k + "club", ""), "extra": extra,
+                    "rounds": rounds, "joker": bool(f.get(k + "joker")), "notes": f.get(k + "notes", "")}
+
+        posted = {pid: row_values(f"p{pid}_") for pid in ids}
+        changes = {pid: workflow.PlayerData(**v) for pid, v in posted.items()}
+        new = None
+        if "new" in keys:
+            v = row_values("new_")
+            v["egd_gor"], v["egd_last_tournament"] = f.get("new_egd_gor", ""), f.get("new_egd_last_tournament", "")
+            posted["new"] = v
+            try:
+                egd_gor = float(v["egd_gor"]) if v["egd_gor"] else None
+            except ValueError:
+                egd_gor = None
+            new = workflow.PlayerData(**{k: x for k, x in v.items() if k not in ("egd_gor", "egd_last_tournament")},
+                                      egd_gor=egd_gor, egd_last_tournament=v["egd_last_tournament"])
+        if not posted:
+            say("info", "pl_table_nothing")
+            return redirect(url_for("players_page"))
         if f.get("stamp", "") != players_stamp(d):
             say("error", "pl_table_changed_elsewhere")
-            return render_players(player_form(), 409, table_values=posted, form_unsaved=False)
+            return render_players(409, table_values=posted)
         try:
-            changed, issues = workflow.save_player_table(d, changes)
+            changed, added, issues = workflow.save_player_table(d, changes, new)
         except workflow.Problem as e:
             errors = {}
             if e.code == "file_open":
@@ -678,8 +652,11 @@ def create_app(directory: Path | None = None) -> Flask:
                 say("error", "pl_table_invalid", n=len(errors))
             else:
                 flash(str(e), "error")
-            return render_players(player_form(), 422, table_values=posted, table_errors=errors, form_unsaved=False)
-        say("success", "pl_table_saved", n=len(changed))
+            return render_players(422, table_values=posted, table_errors=errors)
+        if added is not None:
+            say("success", "pl_added", name=added.name, id=added.id)
+        if changed:
+            say("success", "pl_table_saved", n=len(changed))
         for i in issues:
             flash(i.message, {"error": "error", "warning": "warning"}.get(i.level, "info"))
         return redirect(url_for("players_page"))

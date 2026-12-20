@@ -244,21 +244,16 @@ TEXTS: dict[str, dict[str, str]] = {
         "rp_no_match": "No board matches.",
         "act_register": "Register players",
         "players_title": "Players",
-        "pl_search_title": "Search the EGD",
-        "pl_search_placeholder": "Name (e.g. 'mueller a') or EGD PIN",
-        "pl_search_help": "Type part of the name – first and last name in any order. Choose a player with the mouse "
-                          "or with the arrow keys and Enter; the form for a new player is filled in.",
         "pl_egd_loading": "Loading the EGD player list …",
         "pl_egd_status": "EGD list from {date}: {n} players",
         "pl_egd_error": "The EGD player list is not available ({error}). You can still type the players' data.",
         "pl_egd_update": "Update EGD list",
         "pl_egd_updating": "The EGD player list is being downloaded; search again in a moment.",
-        "pl_no_results": "No player found in the EGD. Not in the EGD? Type the data into the form.",
+        "pl_no_results": "No player found in the EGD. Not in the EGD? Type the data into this line.",
         "pl_registered": "already registered (ID {id})",
         "pl_outdated": "last EGD tournament {years} years ago – GoR may be outdated",
         "pl_live_updated": "GoR updated from the EGD: {old} → {new}",
         "pl_new": "New player",
-        "pl_edit": "Edit player {id}",
         "pl_surname": "Surname",
         "pl_first_name": "First name",
         "pl_rank": "Rank",
@@ -270,28 +265,22 @@ TEXTS: dict[str, dict[str, str]] = {
         "field_club": "Club", "field_country": "Country", "field_rank": "Rank",
         "pl_joker": "Joker (may sit out rounds with an odd number of players)",
         "pl_rounds": "Plays in rounds",
-        "pl_all": "all",
-        "pl_none": "none",
         "pl_notes": "Notes",
-        "pl_add": "Add player",
-        "pl_save": "Save changes",
-        "pl_cancel": "New player instead",
-        "pl_unsaved": "Not saved yet",
         "pl_remove": "Remove player",
         "pl_confirm_remove": "Remove {name} from the tournament?",
         "pl_added": "Added {name} (ID {id}).",
-        "pl_saved": "Saved {name}.",
         "pl_removed": "Removed {name}.",
         "pl_list_title": "Registered players ({n})",
         "pl_filter": "Filter",
-        "pl_col_name": "Name",
-        "pl_col_rounds": "Rounds",
-        "pl_table_help": "Change any value right in the table, then click 'Save changes' below it. Changed rows are "
-                         "marked. Click a column heading to sort; click again to reverse. ✎ opens the player in the form "
-                         "above (e.g. to look them up in the EGD or to remove them).",
+        "pl_table_help": "New player: type part of the name or the EGD PIN into the first line and choose the player "
+                         "from the EGD list (arrow keys and Enter, or the mouse) – the line is filled in. Not in the EGD? "
+                         "Type the data yourself (at least surname and rank). Change any value of registered players "
+                         "right in the table. Then click 'Save changes' (or press Enter). Changed rows are marked. "
+                         "Click a column heading to sort; click again to reverse. ✕ removes a player who is in no round yet.",
+        "pl_new_placeholder": "New: name or PIN", "pl_new_help": "New player: type a name or EGD PIN to search the EGD",
+        "pl_table_lose_remove": "Unsaved changes in the table are lost.",
         "pl_col_egd_gor": "EGD GoR", "pl_col_egd_last": "Last EGD tournament",
         "pl_col_egd_help": "From the EGD; updated when the player is picked from the EGD search",
-        "pl_open_form": "Open in the form",
         "pl_table_save": "Save changes", "pl_table_reset": "Discard changes",
         "pl_table_unsaved": "Changes in the table are not saved yet",
         "pl_table_nothing": "Nothing was changed in the table.",
@@ -300,7 +289,6 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_table_changed_elsewhere": "The player list was changed elsewhere in the meantime (in another window or "
                                       "program). Nothing was saved. Your changes are shown again on the current list: "
                                       "check them and save again.",
-        "pl_table_lose": "The table has unsaved changes. They are lost if you save this form now. Continue?",
         "pl_locked": "players.csv is open in another program (LibreOffice, Excel). Changes can only be saved here after it has been saved "
                      "and closed there.",
         "pl_empty": "No players registered yet.",
@@ -365,8 +353,6 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_badge_hand_help": "Typed into players.csv by hand; its ID is saved with the next change or pairing.",
         "pl_rank_missing": "rank missing",
         "pr_players_unrated": "Not paired yet: {names} have neither rank nor GoR. Open them on the Players page, enter the rank (or pick them from the EGD search), then pair again.",
-        "pl_switched_to_new": "You were editing {name}; the player you picked is added as a new player instead – {name} stays as is.",
-        "pr_replaces_player": "Not saved: this would replace {old} (ID {id}) by {new}. The data is shown below as a new player – click 'Add player' to register {new}.",
     },
     "de": {
         "app_title": "Goturnier",
@@ -605,23 +591,17 @@ TEXTS: dict[str, dict[str, str]] = {
         "rp_no_match": "Kein Brett passt.",
         "act_register": "Spieler anmelden",
         "players_title": "Spieler",
-        "pl_search_title": "In der EGD suchen",
-        "pl_search_placeholder": "Name (z. B. 'mueller a') oder EGD-PIN",
-        "pl_search_help": "Tippen Sie einen Teil des Namens – Vor- und Nachname in beliebiger Reihenfolge. Wählen Sie "
-                          "einen Spieler mit der Maus oder mit den Pfeiltasten und Enter; das Formular für einen neuen "
-                          "Spieler wird ausgefüllt.",
         "pl_egd_loading": "EGD-Spielerliste wird geladen …",
         "pl_egd_status": "EGD-Liste vom {date}: {n} Spieler",
         "pl_egd_error": "Die EGD-Spielerliste ist nicht verfügbar ({error}). Sie können die Daten der Spieler trotzdem "
                         "eintippen.",
         "pl_egd_update": "EGD-Liste aktualisieren",
         "pl_egd_updating": "Die EGD-Spielerliste wird heruntergeladen; suchen Sie gleich noch einmal.",
-        "pl_no_results": "Kein Spieler in der EGD gefunden. Nicht in der EGD? Tragen Sie die Daten ins Formular ein.",
+        "pl_no_results": "Kein Spieler in der EGD gefunden. Nicht in der EGD? Tragen Sie die Daten in diese Zeile ein.",
         "pl_registered": "schon angemeldet (ID {id})",
         "pl_outdated": "letztes EGD-Turnier vor {years} Jahren – GoR ist vielleicht veraltet",
         "pl_live_updated": "GoR aus der EGD aktualisiert: {old} → {new}",
         "pl_new": "Neuer Spieler",
-        "pl_edit": "Spieler {id} bearbeiten",
         "pl_surname": "Nachname",
         "pl_first_name": "Vorname",
         "pl_rank": "Rang",
@@ -633,29 +613,25 @@ TEXTS: dict[str, dict[str, str]] = {
         "field_club": "Klub", "field_country": "Land", "field_rank": "Rang",
         "pl_joker": "Joker (darf in Runden mit ungerader Spielerzahl aussetzen)",
         "pl_rounds": "Spielt in den Runden",
-        "pl_all": "alle",
-        "pl_none": "keine",
         "pl_notes": "Notizen",
-        "pl_add": "Spieler hinzufügen",
-        "pl_save": "Änderungen speichern",
-        "pl_unsaved": "Noch nicht gespeichert",
-        "pl_cancel": "Stattdessen neuer Spieler",
         "pl_remove": "Spieler entfernen",
         "pl_confirm_remove": "{name} aus dem Turnier entfernen?",
         "pl_added": "{name} hinzugefügt (ID {id}).",
-        "pl_saved": "{name} gespeichert.",
         "pl_removed": "{name} entfernt.",
         "pl_list_title": "Angemeldete Spieler ({n})",
         "pl_filter": "Filtern",
-        "pl_col_name": "Name",
-        "pl_col_rounds": "Runden",
-        "pl_table_help": "Ändern Sie beliebige Werte direkt in der Tabelle und klicken Sie dann darunter auf "
-                         "„Änderungen speichern“. Geänderte Zeilen sind markiert. Ein Klick auf eine Spaltenüberschrift "
-                         "sortiert, ein zweiter Klick dreht die Reihenfolge um. ✎ öffnet den Spieler im Formular oben "
-                         "(z. B. um ihn in der EGD zu suchen oder ihn zu entfernen).",
+        "pl_table_help": "Neuer Spieler: einen Teil des Namens oder die EGD-PIN in die erste Zeile tippen und den Spieler "
+                         "aus der EGD-Liste wählen (Pfeiltasten und Enter oder mit der Maus) – die Zeile wird ausgefüllt. "
+                         "Nicht in der EGD? Die Angaben selbst eintragen (mindestens Nachname und Rang). Werte "
+                         "angemeldeter Spieler direkt in der Tabelle ändern. Dann auf „Änderungen speichern“ klicken "
+                         "(oder Enter drücken). Geänderte Zeilen sind markiert. Ein Klick auf eine Spaltenüberschrift "
+                         "sortiert, ein zweiter Klick dreht die Reihenfolge um. ✕ entfernt einen Spieler, der noch in "
+                         "keiner Runde steht.",
+        "pl_new_placeholder": "Neu: Name oder PIN",
+        "pl_new_help": "Neuer Spieler: Namen oder EGD-PIN tippen, um in der EGD zu suchen",
+        "pl_table_lose_remove": "Ungespeicherte Änderungen in der Tabelle gehen verloren.",
         "pl_col_egd_gor": "EGD-GoR", "pl_col_egd_last": "Letztes EGD-Turnier",
         "pl_col_egd_help": "Aus der EGD; wird aktualisiert, wenn der Spieler in der EGD-Suche ausgewählt wird",
-        "pl_open_form": "Im Formular öffnen",
         "pl_table_save": "Änderungen speichern", "pl_table_reset": "Änderungen verwerfen",
         "pl_table_unsaved": "Änderungen in der Tabelle sind noch nicht gespeichert",
         "pl_table_nothing": "In der Tabelle wurde nichts geändert.",
@@ -665,8 +641,6 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_table_changed_elsewhere": "Die Spielerliste wurde inzwischen anderswo geändert (in einem anderen Fenster "
                                       "oder Programm). Nichts wurde gespeichert. Ihre Änderungen sind auf der aktuellen "
                                       "Liste wieder eingetragen: Bitte prüfen und erneut speichern.",
-        "pl_table_lose": "Die Tabelle hat ungespeicherte Änderungen. Sie gehen verloren, wenn Sie jetzt dieses Formular "
-                         "speichern. Fortfahren?",
         "pl_locked": "players.csv ist in einem anderen Programm (LibreOffice, Excel) geöffnet. Änderungen können hier erst gespeichert werden, wenn "
                      "die Datei dort gespeichert und geschlossen ist.",
         "pl_empty": "Noch keine Spieler angemeldet.",
@@ -729,8 +703,6 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_badge_hand_help": "Von Hand in players.csv eingetragen; die ID wird bei der nächsten Änderung oder Auslosung gespeichert.",
         "pl_rank_missing": "Rang fehlt",
         "pr_players_unrated": "Noch nicht ausgelost: {names} haben weder Rang noch GoR. Öffnen Sie sie auf der Spielerseite, tragen Sie den Rang ein (oder wählen Sie sie aus der EGD-Suche), dann erneut auslosen.",
-        "pl_switched_to_new": "Sie haben {name} bearbeitet; der gewählte Spieler wird stattdessen neu angemeldet – {name} bleibt, wie er ist.",
-        "pr_replaces_player": "Nicht gespeichert: Das würde {old} (ID {id}) durch {new} ersetzen. Die Angaben stehen unten als neuer Spieler – klicken Sie auf „Spieler hinzufügen“, um {new} anzumelden.",
     },
 }
 

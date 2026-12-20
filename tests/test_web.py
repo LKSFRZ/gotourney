@@ -216,38 +216,6 @@ def test_egd_search_api(make_tournament):
     assert c.get("/api/egd/pin/34567890").get_json()["gor"] == 2010
 
 
-def test_register_edit_remove_players(make_tournament):
-    from gotourney.players import load_players
-    d = make_tournament([(2000,)], rounds=3)
-    app, c = players_client(d)
-    r = c.get("/players")
-    assert r.status_code == 200 and "Search the EGD" in page(r) and "Fee paid" in page(r)
-    r = post(c, app, "/players/save", surname="Mueller", first_name="Andreas", rank="1k", gor="2010",
-             pin="34567890", country="DE", club="Mus", round_1="on", round_3="on", extra_0="yes",
-             extra_1="U15", egd_gor="2010", egd_last_tournament="T260912A")
-    assert "Added Mueller Andreas (ID 2)" in page(r)
-    p = next(p for p in load_players(d, 3, ["Fee paid", "Age group"]).players if p.id == 2)
-    assert (p.rounds, p.club, p.extra, p.egd_last_tournament) == ({1, 3}, "Mus", {"Fee paid": "yes", "Age group": "U15"},
-                                                                  "T260912A")
-    # the same PIN again is refused, and the form keeps what was typed
-    r = post(c, app, "/players/save", surname="Mueller", first_name="Again", rank="1k", pin="34567890")
-    assert r.status_code == 422 and "already registered" in page(r) and 'value="Again"' in page(r)
-    # invalid dropdown value
-    r = post(c, app, "/players/save", surname="Neu", rank="5k", extra_1="U12")
-    assert r.status_code == 422 and "not allowed" in page(r)
-    # edit
-    assert 'value="Andreas"' in page(c.get("/players?edit=2"))
-    r = post(c, app, "/players/save", id="2", surname="Mueller", first_name="Andreas", rank="1k", gor="1950",
-             pin="34567890", round_2="on", joker="on")
-    assert "Saved Mueller Andreas" in page(r)
-    p = next(p for p in load_players(d, 3, ["Fee paid", "Age group"]).players if p.id == 2)
-    assert (p.gor, p.rounds, p.joker, p.egd_last_tournament) == (1950, {2}, True, "T260912A")
-    # remove
-    r = post(c, app, "/players/2/remove")
-    assert "Removed Mueller Andreas" in page(r)
-    assert [p.id for p in load_players(d, 3).players] == [1]
-
-
 def test_players_in_a_round_cannot_be_removed(make_tournament):
     d = make_tournament([(2000,), (1990,)], rounds=1)
     app, c = players_client(d)
@@ -261,7 +229,8 @@ def test_players_page_refuses_while_open_in_libreoffice(make_tournament):
     app, c = players_client(d)
     (d / ".~lock.players.csv#").write_text("x", encoding="utf-8")
     assert "players.csv is open in another program" in page(c.get("/players"))
-    r = post(c, app, "/players/save", surname="Neu", rank="5k")
+    stamp = re.search(r'name="stamp" value="([^"]*)"', page(c.get("/players"))).group(1)
+    r = post(c, app, "/players/table", stamp=stamp, changed="new", new_surname="Neu", new_rank="5k", new_round_1="on")
     assert r.status_code == 422 and "LibreOffice" in page(r)
 
 
@@ -571,15 +540,6 @@ def test_tournament_name_is_the_headline(make_tournament):
     assert "tournament-name" not in page(c.get("/"))
 
 
-def test_players_form_marks_unsaved_input_after_an_error(make_tournament):
-    d = make_tournament([(2000,), (1990,)], rounds=1)
-    app, c = client_for(d)
-    html = page(c.get("/players"))
-    assert 'data-unsaved="false"' in html and 'id="unsaved"' in html
-    r = post(c, app, "/players/save", surname="Neu", rank="99x")      # invalid rank: form is shown again
-    assert r.status_code == 422 and 'data-unsaved="true"' in page(r)
-
-
 def test_overview_has_a_button_per_round(make_tournament):
     def button(html, r):
         m = re.search(r'<a class="button small ?(primary)?"\s+href="/round/%d">([^<]+)</a>' % r, html)
@@ -640,25 +600,6 @@ def test_saving_another_person_over_a_registered_player_is_refused(make_tourname
     # correcting the spelling, or the PIN of the same person, still works
     workflow.save_player(d, workflow.PlayerData(surname="Binder", first_name="Emma", rank="16k", pin="20750808",
                                                 rounds={1}), 2)
-    # the web page explains it and offers the data as a new player
-    app, c = client_for(d)
-    r = post(c, app, "/players/save", id="2", surname="Becker", first_name="Heiko", rank="6k", pin="14001482",
-             round_1="on")
-    html = page(r)
-    assert r.status_code == 422 and "Not saved: this would replace Binder Emma (ID 2) by Becker Heiko" in html
-    assert 'name="id" value=""' in html and "Add player" in html
-    names = [p.name for p in load_players(d, 1, ["Fee paid", "Age group"]).players]
-    assert "Binder Emma" in names and "Becker Heiko" not in names
-
-
-def test_players_page_tells_the_script_who_is_being_edited(make_tournament):
-    d = make_tournament([(2000,), (1990,)], rounds=1)
-    workflow.save_player(d, workflow.PlayerData(surname="Binder", first_name="Em", rank="16k", pin="20750807",
-                                                rounds={1}), 2)
-    app, c = client_for(d)
-    html = page(c.get("/players?edit=2"))
-    assert 'data-edit-name="Binder Em"' in html and 'data-edit-pin="20750807"' in html
-    assert 'data-edit-name=""' in page(c.get("/players"))           # new player: nothing to protect
 
 
 def test_german_pages_say_klub(make_tournament):

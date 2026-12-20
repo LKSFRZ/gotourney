@@ -140,32 +140,36 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
 
 <section id="players">
   <h2>Spieler anmelden</h2>
+  <p>Die Spielerseite ist eine Tabelle: Die erste Zeile ist für einen neuen Spieler, darunter stehen alle angemeldeten
+    Spieler mit allen Angaben.</p>
   <ol>
-    <li><b>In der EGD suchen:</b> einen Teil des Namens tippen, Vor- und Nachname in beliebiger Reihenfolge
-      (<code>becker a</code>, <code>anna beck</code>) oder die EGD-PIN. Umlaute können Sie als <code>ue</code>, <code>u</code>
-      oder <code>ü</code> tippen. Spieler mit der Maus oder den Pfeiltasten und Enter wählen – das Formular wird ausgefüllt,
-      mit der aktuellen GoR aus der EGD.</li>
-    <li><b>Prüfen</b> Sie Rang, GoR und Klub. Hinweise erscheinen, wenn die GoR veraltet sein könnte, nicht zum Rang
-      passt oder der Spieler schon angemeldet ist.</li>
-    <li><b>Runden:</b> die Runden abwählen, die der Spieler verpasst. <b>Joker:</b> ankreuzen, wenn der Spieler bei
-      ungerader Spielerzahl aussetzen darf.</li>
-    <li>Zusätzliche Angaben ausfüllen und <span class="btnlike">Spieler hinzufügen</span> klicken.</li>
+    <li><b>In der EGD suchen:</b> einen Teil des Namens in die erste Zeile tippen, Vor- und Nachname in beliebiger
+      Reihenfolge (<code>becker a</code>, <code>anna beck</code>), oder die EGD-PIN. Umlaute können Sie als
+      <code>ue</code>, <code>u</code> oder <code>ü</code> tippen. Spieler mit der Maus oder den Pfeiltasten und Enter
+      wählen – die Zeile wird ausgefüllt, mit der aktuellen GoR aus der EGD. Ein schon angemeldeter Spieler ist
+      markiert; wählen Sie ihn, springt die Seite zu seiner Zeile.</li>
+    <li><b>Prüfen</b> Sie Rang, GoR und Klub. Ein Hinweis über der Tabelle sagt, wenn die GoR veraltet sein könnte.</li>
+    <li><b>Runden:</b> die Runden abwählen, die der Spieler verpasst (R1, R2, …). <b>Joker:</b> ankreuzen, wenn der
+      Spieler bei ungerader Spielerzahl aussetzen darf.</li>
+    <li>Zusätzliche Angaben ausfüllen und unter der Tabelle auf <span class="btnlike">Änderungen speichern</span>
+      klicken oder Enter drücken. Die erste Zeile ist dann wieder frei für den nächsten Spieler.</li>
   </ol>
   <ul>
-    <li><b>Nicht in der EGD:</b> Formular von Hand ausfüllen. Name und Rang genügen; eine leere GoR wird aus dem Rang genommen.</li>
+    <li><b>Nicht in der EGD:</b> die Angaben selbst in die erste Zeile eintragen. Name und Rang genügen; eine leere
+      GoR wird aus dem Rang genommen.</li>
     <li><b>Ohne Internet:</b> Die EGD-Spielerliste liegt auf Ihrem Computer, die Suche funktioniert also auch im
       Spiellokal ohne Internet. Beim Start lädt das Programm eine neue Liste, wenn die gespeicherte älter als einen Tag ist
       (solange das Programm geschlossen ist, passiert nichts, und ein laufendes Programm behält die Liste vom Start).
       <span class="btnlike">EGD-Liste aktualisieren</span> lädt sie sofort. Tipp: Starten Sie das Programm am Tag vor dem
       Turnier einmal mit Internet.</li>
-    <li><b>Spieler ändern:</b> Die Tabelle der angemeldeten Spieler unter dem Formular zeigt alle Angaben. Ändern Sie
-      beliebige Werte direkt in der Tabelle (Name, Rang, GoR, Klub, Runden, Joker, Notizen, zusätzliche Angaben – bei
-      beliebig vielen Spielern) und klicken Sie dann unter der Tabelle auf <span class="btnlike">Änderungen speichern</span>.
-      Geänderte Zeilen sind markiert; hat eine Zeile ein Problem, wird nichts gespeichert und die Zeile rot markiert.
-      Ein Klick auf eine Spaltenüberschrift sortiert danach, ein zweiter Klick dreht die Reihenfolge um.</li>
-    <li><b>✎</b> am Ende einer Zeile öffnet den Spieler im Formular, z. B. um ihn in der EGD zu suchen. Dort lässt er
-      sich auch <b>entfernen</b>: nur, solange er in keiner Runde steht; danach stattdessen seine restlichen Runden
-      abwählen.</li>
+    <li><b>Spieler ändern:</b> beliebige Werte direkt in der Tabelle ändern (Name, Rang, GoR, Klub, Runden, Joker,
+      Notizen, zusätzliche Angaben – bei beliebig vielen Spielern), dann auf <span class="btnlike">Änderungen
+      speichern</span> klicken. Geänderte Zeilen sind markiert; hat eine Zeile ein Problem, wird nichts gespeichert und
+      die Zeile mit dem Grund rot markiert.</li>
+    <li><b>Sortieren:</b> ein Klick auf eine Spaltenüberschrift sortiert danach, ein zweiter Klick dreht die
+      Reihenfolge um. Die erste Zeile bleibt oben.</li>
+    <li><b>Entfernen:</b> ✕ am Ende einer Zeile, nur solange der Spieler in keiner Runde steht; danach stattdessen
+      seine restlichen Runden abwählen.</li>
     <li><span class="btnlike">Anmeldung prüfen</span> zeigt vor der Auslosung Fehler (z. B. fehlender Rang) und Hinweise.</li>
     <li>Alles steht in <code>players.csv</code>. Jeder Spieler hat eine feste <b>ID</b>, die die Rundendateien verwenden.</li>
   </ul>

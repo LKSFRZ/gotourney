@@ -163,7 +163,6 @@ def test_web_lists_the_rows_and_completes_them(make_tournament):
     assert html.count("from players.csv</span>") == 3 and html.count("rank missing</span>") == 3   # in the list
     assert "Can be completed from the EGD (2)" in html and 'name="choice_4"' in html
     assert "Müller Jonas" in html and "PIN 33333333" in html
-    assert 'data-egd-lookup="Zzyzx"' in page(c.get("/players?edit=5"))     # the form looks the name up
     html = page(post(c, application, "/players/complete", choice_4="22222222"))
     messages = re.findall(r'<p class="msg [^"]*">([^<]*)</p>', html)
     assert any(m.startswith("Completed Becker Bernd (ID 3): PIN 22222222") for m in messages), messages

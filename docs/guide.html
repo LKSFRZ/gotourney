@@ -139,7 +139,7 @@ folder). Experienced users can switch the hints off with the environment variabl
 
 <div class="note"><b>Web interface.</b> <code>gotourney web</code> opens a page in your browser (only
 reachable from your own computer) that guides you through the whole tournament, in English or German:
-an <i>overview</i> with the next step; <i>players</i> (EGD search as you type, registration form, player list;
+an <i>overview</i> with the next step; <i>players</i> (one editable table of all players, with a first line that searches the EGD as you type;
 <code>gotourney gui</code> opens it directly); a page per <i>round</i> to pair, change the pairing before the
 start (fix boards, swap colours, set handicap, pair two players by hand, confirm players typed by name),
 start the round, pair latecomers and <b>enter results by clicking</b>; <i>standings &amp; documents</i>
@@ -305,10 +305,11 @@ translation_file = "translation.toml"</pre>
 <pre>gotourney gui -d my_tournament            # players page in the browser
 gotourney gui -d my_tournament --classic  # the separate window shown below</pre>
 <p><code>gotourney gui</code> opens the players page of the web interface, which works like the window
-described here (EGD search with autocomplete, form, player list). In addition, its table of registered players
-shows every field and can be edited directly: change any values, for as many players as you like, and click
-<i>Save changes</i> under the table. All changed rows are checked first; if one has a problem, nothing is saved
-and that row is marked in red. Click a column heading to sort by it. The separate window is still available
+described here, but as one table: its first line is for a new player and searches the EGD with autocomplete as
+you type a name or PIN; below it are all registered players with every field, editable directly. Change any values,
+for as many players as you like, and click <i>Save changes</i> under the table (or press Enter). All changed rows are
+checked first; if one has a problem, nothing is saved and that row is marked in red. Click a column heading to sort
+by it. The separate window is still available
 with <code>--classic</code>.</p>
 <figure>
   <img src="img/gui.png" alt="Registration window">

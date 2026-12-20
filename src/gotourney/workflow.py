@@ -742,10 +742,11 @@ def save_player(directory: Path, data: PlayerData, player_id: int | None = None)
     return player, issues
 
 
-def save_player_table(directory: Path, changes: dict[int, PlayerData]):
-    """Change several registered players at once (the editable table). All rows are checked first;
-    if any is wrong, nothing is saved and Problem("table_invalid", data={"errors": {id: message}})
-    is raised. Returns (changed players, issues about them)."""
+def save_player_table(directory: Path, changes: dict[int, PlayerData], new: PlayerData | None = None):
+    """Change several registered players at once and add one new player (the editable table). All
+    rows are checked first; if any is wrong, nothing is saved and Problem("table_invalid",
+    data={"errors": {id or "new": message}}) is raised. Returns (changed players, the added player
+    or None, issues about them)."""
     from .players import PLAYERS_FILE, merge_fields, save_players
     from .registration import check_players
 
@@ -767,16 +768,25 @@ def save_player_table(directory: Path, changes: dict[int, PlayerData]):
             continue
         players[index] = player
         changed.append(player)
+    added = None
+    if new is not None:
+        try:
+            added = _player_from_data(cfg, players, new)
+        except Problem as e:
+            errors["new"] = str(e)
     if errors:
         raise Problem("table_invalid", "nothing was saved: " + "; ".join(f"ID {k}: {v}" for k, v in errors.items()),
                       {"errors": errors})
-    if changed:
-        # rows typed in by hand stay so unless changed here (like saving one player in the form)
+    if added is not None:
+        players.append(added)
+    written = changed + ([added] if added else [])
+    if written:
+        # rows typed in by hand stay so unless changed here
         save_players(directory, players, cfg.tournament.rounds,
-                     merge_fields(pl.extra_fields, *(p.extra for p in changed)), pl.unfinished)
-    ids = {p.id for p in changed}
+                     merge_fields(pl.extra_fields, *(p.extra for p in written)), pl.unfinished)
+    ids = {p.id for p in written}
     issues = [i for i in check_players(players, cfg) if any(f"ID {pid} (" in i.message for pid in ids)]
-    return changed, issues
+    return changed, added, issues
 
 
 def remove_player(directory: Path, player_id: int):

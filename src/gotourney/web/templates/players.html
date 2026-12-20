@@ -49,92 +49,6 @@
 </section>
 {% endif %}
 
-<div class="grid players-grid">
-  <section class="card">
-    <h2>{{ t("pl_search_title") }}</h2>
-    <div class="search-box">
-      <input type="search" id="egd-search" autocomplete="off" autofocus
-             placeholder="{{ t('pl_search_placeholder') }}" aria-label="{{ t('pl_search_title') }}"
-             aria-controls="egd-results">
-      <ul id="egd-results" class="suggestions" role="listbox" hidden></ul>
-    </div>
-    <p class="muted small" id="egd-status"
-       data-loading="{{ t('pl_egd_loading') }}"
-       data-error="{{ t('pl_egd_error', error='{error}') }}"
-       data-ok="{{ t('pl_egd_status', date='{date}', n='{n}') }}">
-      {% if egd_status.loaded %}{{ t("pl_egd_status", date=egd_status.date, n=egd_status.players) }}
-      {% elif egd_status.error %}{{ t("pl_egd_error", error=egd_status.error) }}
-      {% else %}{{ t("pl_egd_loading") }}{% endif %}
-    </p>
-    <p class="muted small">{{ t("pl_search_help") }}</p>
-    <form method="post" action="{{ url_for('egd_update') }}" class="inline">
-      <input type="hidden" name="csrf" value="{{ csrf }}">
-      <button type="submit" class="link small">{{ t("pl_egd_update") }}</button>
-    </form>
-  </section>
-
-  <section class="card">
-    <h2 class="form-title">{% if form.id %}{{ t("pl_edit", id=form.id) }}{% else %}{{ t("pl_new") }}{% endif %}</h2>
-    <p id="form-notes" class="note" hidden></p>
-    <form method="post" action="{{ url_for('players_save') }}" id="player-form" class="player-form"
-          data-unsaved="{{ 'true' if form_unsaved else 'false' }}"
-          data-egd-lookup="{{ (form.surname ~ ' ' ~ form.first_name)|trim if form.id and not form.pin else '' }}"
-          data-edit-name="{{ (form.surname ~ ' ' ~ form.first_name)|trim if form.id else '' }}"
-          data-edit-surname="{{ form.surname if form.id else '' }}" data-edit-pin="{{ form.pin if form.id else '' }}">
-      <input type="hidden" name="csrf" value="{{ csrf }}">
-      <input type="hidden" name="id" value="{{ form.id }}">
-      <input type="hidden" name="egd_gor" id="f-egd_gor" value="{{ form.egd_gor }}">
-      <input type="hidden" name="egd_last_tournament" id="f-egd_last" value="{{ form.egd_last_tournament }}">
-      <div class="fields">
-        <label>{{ t("pl_surname") }}<input name="surname" id="f-surname" required value="{{ form.surname }}"></label>
-        <label>{{ t("pl_first_name") }}<input name="first_name" id="f-first_name" value="{{ form.first_name }}"></label>
-        <label class="narrow">{{ t("pl_rank") }}<input name="rank" id="f-rank" value="{{ form.rank }}" placeholder="5k"></label>
-        <label class="narrow">{{ t("pl_gor") }}<input name="gor" id="f-gor" value="{{ form.gor }}" inputmode="numeric"
-               title="{{ t('pl_gor_help') }}"></label>
-        <label>{{ t("pl_pin") }}<input name="pin" id="f-pin" value="{{ form.pin }}" inputmode="numeric"></label>
-        <label class="narrow">{{ t("pl_country") }}<input name="country" id="f-country" value="{{ form.country }}" maxlength="2"></label>
-        <label class="narrow">{{ t("pl_club") }}<input name="club" id="f-club" value="{{ form.club }}"></label>
-        {% for f in fields %}
-          <label>{{ f.name }}
-            {% if f["values"] %}
-              <select name="extra_{{ loop.index0 }}">
-                <option value=""></option>
-                {% for v in f["values"] %}<option {% if form.extra.get(f.name) == v %}selected{% endif %}>{{ v }}</option>{% endfor %}
-              </select>
-            {% else %}
-              <input name="extra_{{ loop.index0 }}" value="{{ form.extra.get(f.name, '') }}">
-            {% endif %}
-          </label>
-        {% endfor %}
-      </div>
-      <fieldset class="rounds">
-        <legend>{{ t("pl_rounds") }}</legend>
-        {% for r in rounds %}
-          <label class="check"><input type="checkbox" name="round_{{ r }}"
-            {% if form.rounds is none or r in form.rounds %}checked{% endif %}> {{ r }}</label>
-        {% endfor %}
-        <button type="button" class="link small" data-rounds="all">{{ t("pl_all") }}</button>
-        <button type="button" class="link small" data-rounds="none">{{ t("pl_none") }}</button>
-      </fieldset>
-      <label class="check"><input type="checkbox" name="joker" {% if form.joker %}checked{% endif %}> {{ t("pl_joker") }}</label>
-      <label class="wide">{{ t("pl_notes") }}<input name="notes" value="{{ form.notes }}"></label>
-      <div class="actions">
-        <button type="submit" class="primary">{% if form.id %}{{ t("pl_save") }}{% else %}{{ t("pl_add") }}{% endif %}</button>
-        {% if form.id %}<a class="button" href="{{ url_for('players_page') }}">{{ t("pl_cancel") }}</a>{% endif %}
-        <span id="unsaved" class="unsaved" hidden>{{ t("pl_unsaved") }}</span>
-      </div>
-    </form>
-    {% if form.id %}
-      <form method="post" action="{{ url_for('players_remove', pid=form.id) }}" class="remove-form"
-            onsubmit='return confirm({{ t("pl_confirm_remove", name=(form.surname ~ " " ~ form.first_name))|tojson }});'>
-        <input type="hidden" name="csrf" value="{{ csrf }}">
-        <button type="submit" class="danger">{{ t("pl_remove") }}</button>
-      </form>
-    {% endif %}
-  </section>
-
-</div>
-
 <section class="card player-table-card">
   <h2>{{ t("pl_list_title", n=players|length) }}</h2>
   <div class="tools">
@@ -144,9 +58,21 @@
       <input type="hidden" name="next" value="{{ url_for('players_page') }}">
       <button type="submit">{{ t("act_check_players") }}</button>
     </form>
+    <form method="post" action="{{ url_for('egd_update') }}" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit" class="link small">{{ t("pl_egd_update") }}</button>
+    </form>
   </div>
-  {% if players %}
+  <p class="muted small" id="egd-status"
+     data-loading="{{ t('pl_egd_loading') }}"
+     data-error="{{ t('pl_egd_error', error='{error}') }}"
+     data-ok="{{ t('pl_egd_status', date='{date}', n='{n}') }}">
+    {% if egd_status.loaded %}{{ t("pl_egd_status", date=egd_status.date, n=egd_status.players) }}
+    {% elif egd_status.error %}{{ t("pl_egd_error", error=egd_status.error) }}
+    {% else %}{{ t("pl_egd_loading") }}{% endif %}
+  </p>
   <p class="muted small">{{ t("pl_table_help") }}</p>
+  <p id="form-notes" class="note" hidden></p>
   <form method="post" action="{{ url_for('players_table_save') }}" id="table-form">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <input type="hidden" name="stamp" value="{{ stamp }}">
@@ -158,27 +84,23 @@
         <th data-sort="text">{{ t("pl_surname") }}</th>
         <th data-sort="text">{{ t("pl_first_name") }}</th>
         <th data-sort="rank">{{ t("pl_rank") }}</th>
-        <th data-sort="num">{{ t("pl_gor") }}</th>
+        <th data-sort="num" title="{{ t('pl_gor_help') }}">{{ t("pl_gor") }}</th>
         <th data-sort="text">{{ t("pl_pin") }}</th>
         <th data-sort="text">{{ t("pl_country") }}</th>
         <th data-sort="text">{{ t("pl_club") }}</th>
         {% for f in fields %}<th data-sort="text">{{ f.name }}</th>{% endfor %}
         {% for r in rounds %}<th data-sort="check" class="center" title="{{ t('pl_rounds') }}">R{{ r }}</th>{% endfor %}
-        <th data-sort="check" class="center">Joker</th>
+        <th data-sort="check" class="center" title="{{ t('pl_joker') }}">Joker</th>
         <th data-sort="text">{{ t("pl_notes") }}</th>
         <th data-sort="num" title="{{ t('pl_col_egd_help') }}">{{ t("pl_col_egd_gor") }}</th>
         <th data-sort="text" title="{{ t('pl_col_egd_help') }}">{{ t("pl_col_egd_last") }}</th>
         <th></th>
       </tr></thead>
-      <tbody>
-      {% for row in rows %}{% set p = row.p %}{% set v = row.v %}{% set k = "p" ~ p.id ~ "_" %}
-        <tr data-id="{{ p.id }}" data-search="{{ (p.name ~ ' ' ~ p.club ~ ' ' ~ p.pin)|lower }}"
-            data-start-changed="{{ 'true' if row.changed else 'false' }}"
-            class="{{ 'editing' if form.id == p.id else '' }}{{ ' has-error' if row.error else '' }}">
-          <td class="muted">{{ p.id }}
-              {% if p.id in hand_ids %}<span class="badge" title="{{ t('pl_badge_hand_help') }}">{{ t("pl_badge_hand") }}</span>{% endif %}
-              {% if p.rank is none and p.gor is none %}<span class="badge warn">{{ t("pl_rank_missing") }}</span>{% endif %}</td>
-          <td><input name="{{ k }}surname" value="{{ v.surname }}" style="width: calc(10ch + 14px)" aria-label="{{ t('pl_surname') }}"></td>
+      {% macro cells(k, v, egd_gor, egd_last, new=false) %}
+          <td>{% if new %}<input name="{{ k }}surname" id="egd-search" value="{{ v.surname }}" autocomplete="off" autofocus
+                 style="width: calc(12ch + 14px)" placeholder="{{ t('pl_new_placeholder') }}" title="{{ t('pl_new_help') }}"
+                 aria-label="{{ t('pl_new_help') }}" aria-controls="egd-results">{% else %}<input name="{{ k }}surname" value="{{ v.surname }}"
+                 style="width: calc(12ch + 14px)" aria-label="{{ t('pl_surname') }}">{% endif %}</td>
           <td><input name="{{ k }}first_name" value="{{ v.first_name }}" style="width: calc(8ch + 14px)" aria-label="{{ t('pl_first_name') }}"></td>
           <td><input name="{{ k }}rank" value="{{ v.rank }}" style="width: calc(3.5ch + 14px)" aria-label="{{ t('pl_rank') }}"></td>
           <td><input name="{{ k }}gor" value="{{ v.gor }}" style="width: calc(5ch + 14px)" inputmode="numeric" aria-label="{{ t('pl_gor') }}"></td>
@@ -200,9 +122,32 @@
               {% if r in v.rounds %}checked{% endif %}></td>{% endfor %}
           <td class="center"><input type="checkbox" name="{{ k }}joker" aria-label="Joker" {% if v.joker %}checked{% endif %}></td>
           <td><input name="{{ k }}notes" value="{{ v.notes }}" style="width: calc(10ch + 14px)" aria-label="{{ t('pl_notes') }}"></td>
-          <td class="muted">{{ "" if p.egd_gor is none else "%.0f"|format(p.egd_gor) }}</td>
-          <td class="muted small">{{ p.egd_last_tournament }}</td>
-          <td><a href="{{ url_for('players_page', edit=p.id) }}" title="{{ t('pl_open_form') }}" aria-label="{{ t('pl_open_form') }}">✎</a></td>
+          <td class="muted" data-egd="gor">{{ egd_gor }}</td>
+          <td class="muted small" data-egd="last">{{ egd_last }}</td>
+      {% endmacro %}
+      <tbody id="new-body">
+        {% set v = new_row.v %}
+        <tr class="new-row{{ ' has-error' if new_row.error else '' }}" data-new="true"
+            data-start-changed="{{ 'true' if new_row.changed else 'false' }}">
+          <td class="muted" title="{{ t('pl_new') }}">＋
+            <input type="hidden" name="new_egd_gor" id="f-egd_gor" value="{{ v.egd_gor }}">
+            <input type="hidden" name="new_egd_last_tournament" id="f-egd_last" value="{{ v.egd_last_tournament }}"></td>
+          {{ cells("new_", v, v.egd_gor, v.egd_last_tournament, true) }}
+          <td></td>
+        </tr>
+        {% if new_row.error %}<tr class="row-error" data-for="new"><td></td><td colspan="40" class="warn-text">{{ new_row.error }}</td></tr>{% endif %}
+      </tbody>
+      <tbody id="player-body">
+      {% for row in rows %}{% set p = row.p %}
+        <tr data-id="{{ p.id }}" data-search="{{ (p.name ~ ' ' ~ p.club ~ ' ' ~ p.pin)|lower }}"
+            data-start-changed="{{ 'true' if row.changed else 'false' }}" class="{{ 'has-error' if row.error else '' }}">
+          <td class="muted">{{ p.id }}
+              {% if p.id in hand_ids %}<span class="badge" title="{{ t('pl_badge_hand_help') }}">{{ t("pl_badge_hand") }}</span>{% endif %}
+              {% if p.rank is none and p.gor is none %}<span class="badge warn">{{ t("pl_rank_missing") }}</span>{% endif %}</td>
+          {{ cells("p" ~ p.id ~ "_", row.v, "" if p.egd_gor is none else "%.0f"|format(p.egd_gor), p.egd_last_tournament) }}
+          <td>{% if p.id not in in_rounds %}<button type="button" class="link remove-player"
+                 data-action="{{ url_for('players_remove', pid=p.id) }}" data-name="{{ p.name }}"
+                 title="{{ t('pl_remove') }}" aria-label="{{ t('pl_remove') }}: {{ p.name }}">✕</button>{% endif %}</td>
         </tr>
         {% if row.error %}<tr class="row-error" data-for="{{ p.id }}"><td></td><td colspan="40" class="warn-text">{{ row.error }}</td></tr>{% endif %}
       {% endfor %}
@@ -215,26 +160,31 @@
       <span id="table-unsaved" class="unsaved" hidden>{{ t("pl_table_unsaved") }}</span>
     </div>
   </form>
-  {% else %}
-    <p class="muted">{{ t("pl_empty") }}</p>
-  {% endif %}
+  {% if not players %}<p class="muted">{{ t("pl_empty") }}</p>{% endif %}
 </section>
+<form method="post" id="remove-form" hidden><input type="hidden" name="csrf" value="{{ csrf }}"></form>
+<ul id="egd-results" class="suggestions floating" role="listbox" hidden></ul>
 {% endblock %}
 
 {% block scripts %}
 <script>
 (function () {
   var texts = {registered: {{ t("pl_registered", id="{id}")|tojson }}, outdated: {{ t("pl_outdated", years="{years}")|tojson }},
-               newTitle: {{ t("pl_new")|tojson }}, addButton: {{ t("pl_add")|tojson }},
-               switched: {{ t("pl_switched_to_new", name="{name}")|tojson }},
-               none: {{ t("pl_no_results")|tojson }}, live: {{ t("pl_live_updated", old="{old}", new="{new}")|tojson }}};
+               none: {{ t("pl_no_results")|tojson }}, live: {{ t("pl_live_updated", old="{old}", new="{new}")|tojson }},
+               remove: {{ t("pl_confirm_remove", name="{name}")|tojson }}, lose: {{ t("pl_table_lose_remove")|tojson }}};
   var input = document.getElementById("egd-search");
   var list = document.getElementById("egd-results");
   var statusLine = document.getElementById("egd-status");
   var notes = document.getElementById("form-notes");
-  var results = [], active = -1, timer = null, version = {{ folder_version|tojson }};
+  var tableForm = document.getElementById("table-form");
+  var table = document.getElementById("player-table");
+  var body = document.getElementById("player-body");
+  var newRow = document.querySelector("tr.new-row");
+  var results = [], active = -1, timer = null, version = {{ folder_version|tojson }}, leaving = false;
 
   function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+  function field(name) { return tableForm.querySelector('[name="new_' + name + '"]'); }
+  function set(name, value) { var el = field(name); if (el) el.value = value == null ? "" : value; }
 
   function showStatus(st) {
     if (st.loaded) statusLine.textContent = statusLine.dataset.ok.replace("{date}", st.date).replace("{n}", st.players);
@@ -242,11 +192,17 @@
     else statusLine.textContent = statusLine.dataset.loading;
   }
 
+  // ---- EGD autocomplete in the new player's line
+  function place() {
+    var r = input.getBoundingClientRect();
+    list.style.left = (r.left + window.scrollX) + "px";
+    list.style.top = (r.bottom + window.scrollY + 2) + "px";
+  }
   function render() {
     list.innerHTML = "";
     if (!input.value.trim()) { list.hidden = true; return; }
     if (!results.length) {
-      list.innerHTML = '<li class="empty">' + esc(texts.none) + "</li>"; list.hidden = false; return;
+      list.innerHTML = '<li class="empty">' + esc(texts.none) + "</li>"; place(); list.hidden = false; return;
     }
     results.forEach(function (p, i) {
       var li = document.createElement("li");
@@ -261,13 +217,13 @@
       li.addEventListener("mousedown", function (e) { e.preventDefault(); choose(i); });
       list.appendChild(li);
     });
-    list.hidden = false;
+    place(); list.hidden = false;
   }
 
-  var resultsFor = "", pendingEnter = false;
+  var resultsFor = "", pendingEnter = false, picked = "";
   function search() {
     var q = input.value.trim();
-    if (!q) { results = []; resultsFor = ""; render(); return; }
+    if (!q || q === picked) { results = []; resultsFor = q; render(); return; }
     fetch("{{ url_for('api_egd_search') }}?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); })
       .then(function (data) {
         showStatus(data.status);
@@ -278,132 +234,128 @@
       });
   }
 
-  function set(id, value) { var el = document.getElementById(id); if (el) el.value = value == null ? "" : value; }
-
-  function plainName(s) {
-    return (s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s_-]+/g, " ").trim();
-  }
-  // Editing a player and picking somebody else from the EGD must not overwrite that player:
-  // the form then becomes a new registration (completing a player without EGD PIN by the same name is fine).
-  function switchToNewPlayer(editedName) {
-    var form = document.getElementById("player-form");
-    form.querySelector("input[name=id]").value = "";
-    form.dataset.editPin = ""; form.dataset.editSurname = "";
-    document.querySelector("h2.form-title").textContent = texts.newTitle;
-    form.querySelector("button.primary").textContent = texts.addButton;
-    var remove = document.querySelector("form.remove-form"); if (remove) remove.hidden = true;
-    notes.textContent = texts.switched.replace("{name}", editedName); notes.hidden = false;
-    form.querySelectorAll("fieldset.rounds input[type=checkbox]").forEach(function (c) { c.checked = true; });
-    form.querySelectorAll("input[name=joker]").forEach(function (c) { c.checked = false; });
-    form.querySelectorAll("input[name=notes], input[name^=extra_]").forEach(function (c) { c.value = ""; });
-    form.querySelectorAll("select[name^=extra_]").forEach(function (c) { c.value = ""; });
+  function showRow(id) {
+    var tr = body.querySelector('tr[data-id="' + id + '"]');
+    if (!tr) return;
+    tr.hidden = false;
+    tr.scrollIntoView({block: "center"});
+    tr.classList.add("flash");
+    setTimeout(function () { tr.classList.remove("flash"); }, 2000);
+    var first = tr.querySelector("input"); if (first) first.focus();
   }
 
   function choose(i) {
     var p = results[i];
     if (!p) return;
-    if (p.registered) { window.location = "{{ url_for('players_page') }}?edit=" + p.registered; return; }
-    var f = document.getElementById("player-form").dataset;
-    var other = f.editName && (f.editPin ? f.editPin !== p.pin : plainName(f.editSurname) !== plainName(p.surname));
-    if (other) switchToNewPlayer(f.editName);
-    set("f-surname", p.surname); set("f-first_name", p.first_name); set("f-rank", p.rank);
-    set("f-gor", p.gor); set("f-pin", p.pin); set("f-country", p.country); set("f-club", p.club);
-    set("f-egd_gor", p.gor); set("f-egd_last", p.last);
+    list.hidden = true;
+    if (p.registered) { input.value = ""; results = []; checkTable(); showRow(p.registered); return; }
+    set("surname", p.surname); set("first_name", p.first_name); set("rank", p.rank);
+    set("gor", p.gor); set("pin", p.pin); set("country", p.country); set("club", p.club);
+    set("egd_gor", p.gor); set("egd_last_tournament", p.last);
+    newRow.querySelector('[data-egd="gor"]').textContent = p.gor;
+    newRow.querySelector('[data-egd="last"]').textContent = p.last || "";
+    picked = p.surname;
     var msg = p.outdated ? texts.outdated.replace("{years}", p.outdated) : "";
-    if (other) msg = notes.textContent + (msg ? " · " + msg : "");
     notes.textContent = msg; notes.hidden = !msg;
-    list.hidden = true; input.value = "";
     // latest data straight from the EGD
     fetch("{{ url_for('api_egd_pin', pin='PIN') }}".replace("PIN", p.pin)).then(function (r) { return r.json(); })
       .then(function (live) {
-        if (!live.ok || document.getElementById("f-pin").value !== p.pin) return;
-        var old = document.getElementById("f-gor").value;
-        set("f-club", live.club); set("f-country", live.country); set("f-egd_last", live.last); set("f-egd_gor", live.gor);
-        checkDirty();
+        if (!live.ok || field("pin").value !== p.pin) return;
+        var old = field("gor").value;
+        set("club", live.club); set("country", live.country); set("egd_last_tournament", live.last); set("egd_gor", live.gor);
+        newRow.querySelector('[data-egd="gor"]').textContent = live.gor;
+        newRow.querySelector('[data-egd="last"]').textContent = live.last || "";
         if (String(live.gor) !== String(old)) {
-          set("f-gor", live.gor);
+          set("gor", live.gor);
           notes.textContent = (notes.textContent ? notes.textContent + " · " : "") +
             texts.live.replace("{old}", old).replace("{new}", live.gor);
           notes.hidden = false;
         }
+        checkTable();
       }).catch(function () {});
-    checkDirty();
-    document.querySelector("#player-form button.primary").focus();
+    checkTable();
+    document.getElementById("table-save").focus();
   }
 
-  input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(search, 150); });
+  input.addEventListener("input", function () { picked = ""; clearTimeout(timer); timer = setTimeout(search, 150); });
   input.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowDown") { active = Math.min(active + 1, results.length - 1); render(); e.preventDefault(); }
-    else if (e.key === "ArrowUp") { active = Math.max(active - 1, 0); render(); e.preventDefault(); }
+    var open = !list.hidden && results.length;
+    if (e.key === "ArrowDown" && open) { active = Math.min(active + 1, results.length - 1); render(); e.preventDefault(); }
+    else if (e.key === "ArrowUp" && open) { active = Math.max(active - 1, 0); render(); e.preventDefault(); }
     else if (e.key === "Enter") {
+      var q = input.value.trim();
+      if (!q || q === picked) return;                  // nothing to look up: Enter saves the table
       e.preventDefault();
-      if (resultsFor !== input.value.trim()) {        // results of the current text not there yet: wait for them
-        pendingEnter = true; clearTimeout(timer); search();
-      } else {
-        choose(active < 0 ? 0 : active);
-      }
+      if (resultsFor !== q) { pendingEnter = true; clearTimeout(timer); search(); }   // wait for the results
+      else if (results.length) choose(active < 0 ? 0 : active);
+      else { list.hidden = true; picked = q; }          // not in the EGD: type the rest by hand
     }
-    else if (e.key === "Escape") { input.value = ""; results = []; render(); }
+    else if (e.key === "Escape") { list.hidden = true; results = []; }
   });
   input.addEventListener("blur", function () { setTimeout(function () { list.hidden = true; }, 150); });
+  window.addEventListener("resize", function () { if (!list.hidden) place(); });
+  document.querySelector(".table-scroll").addEventListener("scroll", function () { if (!list.hidden) place(); });
 
-  document.querySelectorAll("[data-rounds]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      document.querySelectorAll("fieldset.rounds input[type=checkbox]").forEach(function (c) {
-        c.checked = b.dataset.rounds === "all";
-      });
-      checkDirty();
-    });
-  });
-
-  // ---- unsaved changes: compare the form with its state when the page was loaded
-  var form = document.getElementById("player-form");
-  var unsavedNote = document.getElementById("unsaved");
-  function snapshot() {
-    var parts = [];
-    new FormData(form).forEach(function (value, key) { if (key !== "csrf") parts.push(key + "=" + value); });
-    return parts.join("&");
-  }
-  var initial = snapshot(), leaving = false;
-  var startDirty = form.dataset.unsaved === "true";       // shown again after an error
-  function isDirty() { return startDirty || snapshot() !== initial || tableDirty(); }
-
-  // ---- the table of registered players: changed rows, sorting, one save button
-  var tableForm = document.getElementById("table-form");
-  var table = document.getElementById("player-table");
+  // ---- changed rows and the save button
   function rowState(tr) {
-    return Array.prototype.map.call(tr.querySelectorAll("input, select"), function (el) {
+    return Array.prototype.map.call(tr.querySelectorAll("input:not([type=hidden]), select"), function (el) {
       return el.type === "checkbox" ? (el.checked ? "1" : "0") : el.value;
     }).join("\u0001");
   }
   var rowsStart = {};
-  if (table) table.querySelectorAll("tbody tr[data-id]").forEach(function (tr) { rowsStart[tr.dataset.id] = rowState(tr); });
+  body.querySelectorAll("tr[data-id]").forEach(function (tr) { rowsStart[tr.dataset.id] = rowState(tr); });
+  function newRowUsed() {
+    return newRow.dataset.startChanged === "true" ||
+      Array.prototype.some.call(newRow.querySelectorAll("input:not([type=hidden]):not([type=checkbox])"),
+                                function (el) { return el.value.trim() !== ""; });
+  }
   function changedIds() {
-    if (!table) return [];
     var ids = [];
-    table.querySelectorAll("tbody tr[data-id]").forEach(function (tr) {
+    body.querySelectorAll("tr[data-id]").forEach(function (tr) {
       var changed = tr.dataset.startChanged === "true" || rowState(tr) !== rowsStart[tr.dataset.id];
       tr.classList.toggle("changed", changed);
       if (changed) ids.push(tr.dataset.id);
     });
+    var used = newRowUsed();
+    newRow.classList.toggle("changed", used);
+    if (used) ids.push("new");
     return ids;
   }
-  function tableDirty() { return changedIds().length > 0; }
+  function isDirty() { return changedIds().length > 0; }
   function checkTable() {
-    var dirty = tableDirty();
+    var dirty = isDirty();
     document.getElementById("table-unsaved").hidden = !dirty;
     document.getElementById("table-reset").hidden = !dirty;
   }
-  if (tableForm) {
-    tableForm.addEventListener("input", checkTable);
-    tableForm.addEventListener("change", checkTable);
-    tableForm.addEventListener("submit", function () {
-      document.getElementById("table-changed").value = changedIds().join(",");
+  tableForm.addEventListener("input", checkTable);
+  tableForm.addEventListener("change", checkTable);
+  tableForm.addEventListener("submit", function () {
+    document.getElementById("table-changed").value = changedIds().join(",");
+    leaving = true;
+  });
+  // removing a player: its own small form, so that Enter in the table always saves
+  body.querySelectorAll("button.remove-player").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var msg = texts.remove.replace("{name}", button.dataset.name);
+      if (isDirty()) msg += "\n" + texts.lose;
+      if (!confirm(msg)) return;
+      var form = document.getElementById("remove-form");
+      form.action = button.dataset.action;
       leaving = true;
+      form.submit();
     });
-    document.getElementById("table-reset").addEventListener("click", function () { leaving = true; window.location = "{{ url_for('players_page') }}"; });
-    checkTable();
-  }
+  });
+  document.getElementById("table-reset").addEventListener("click", function () {
+    leaving = true; window.location = "{{ url_for('players_page') }}";
+  });
+  window.addEventListener("beforeunload", function (event) {
+    if (leaving || !isDirty()) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
+  checkTable();
+
+  // ---- sorting (the new player's line stays on top)
   function rankValue(text) {          // 5k < 1k < 1d < 1p; empty last
     var m = /^\s*(\d+)\s*([kdp])/i.exec(text || "");
     if (!m) return null;
@@ -411,7 +363,7 @@
     return u === "k" ? 1 - n : u === "d" ? n : 10 + n;
   }
   function cellValue(td, type) {
-    var el = td.querySelector("input, select");
+    var el = td.querySelector("input:not([type=hidden]), select");
     if (type === "check") return el && el.checked ? 1 : 0;
     var text = el ? el.value : td.textContent;
     text = (text || "").trim();
@@ -419,14 +371,13 @@
     if (type === "rank") return rankValue(text);
     return text.toLowerCase() || null;
   }
-  if (table) table.querySelectorAll("thead th[data-sort]").forEach(function (th, col) {
+  table.querySelectorAll("thead th[data-sort]").forEach(function (th) {
     th.classList.add("sortable");
     th.addEventListener("click", function () {
       var dir = th.dataset.dir === "asc" ? "desc" : "asc";
       table.querySelectorAll("thead th").forEach(function (h) { delete h.dataset.dir; });
       th.dataset.dir = dir;
       var index = Array.prototype.indexOf.call(th.parentNode.children, th);
-      var body = table.tBodies[0];
       var groups = Array.prototype.filter.call(body.rows, function (tr) { return tr.dataset.id; }).map(function (tr) {
         var err = body.querySelector('tr.row-error[data-for="' + tr.dataset.id + '"]');
         return {tr: tr, err: err, v: cellValue(tr.cells[index], th.dataset.sort)};
@@ -441,34 +392,15 @@
       groups.forEach(function (g) { body.appendChild(g.tr); if (g.err) body.appendChild(g.err); });
     });
   });
-  function checkDirty() { unsavedNote.hidden = !isDirty(); }
-  form.addEventListener("input", checkDirty);
-  form.addEventListener("change", checkDirty);
-  form.addEventListener("submit", function (e) {
-    if (tableDirty() && !confirm({{ t("pl_table_lose")|tojson }})) { e.preventDefault(); return; }
-    leaving = true;
-  });
-  var removeForm = document.querySelector("form.remove-form");
-  if (removeForm) removeForm.addEventListener("submit", function () { leaving = true; });
-  window.addEventListener("beforeunload", function (event) {
-    if (leaving || !isDirty()) return;
-    event.preventDefault();
-    event.returnValue = "";
-  });
-  checkDirty();
+
   document.getElementById("player-filter").addEventListener("input", function () {
     var q = this.value.trim().toLowerCase();
-    document.querySelectorAll("#player-table tbody tr[data-id]").forEach(function (tr) {
+    body.querySelectorAll("tr[data-id]").forEach(function (tr) {
       tr.hidden = q && tr.dataset.search.indexOf(q) < 0;
-      var err = document.querySelector('#player-table tr.row-error[data-for="' + tr.dataset.id + '"]');
+      var err = body.querySelector('tr.row-error[data-for="' + tr.dataset.id + '"]');
       if (err) err.hidden = tr.hidden;
     });
   });
-
-  // editing a player without EGD PIN (e.g. typed into players.csv by hand): look the name up in the EGD,
-  // so the right player can be picked and the form is completed
-  var lookupName = document.getElementById("player-form").dataset.egdLookup;
-  if (lookupName) { input.value = lookupName; search(); }
 
   // load the EGD list in the background if it is not ready yet
   if (!{{ egd_status.loaded|tojson }}) {
@@ -478,10 +410,9 @@
       });
     }, 1000);
   }
-  // reload when players.csv changed elsewhere, unless the form is being filled in
+  // reload when players.csv changed elsewhere, unless something is being typed
   setInterval(function () {
     fetch("{{ url_for('api_version') }}").then(function (r) { return r.json(); }).then(function (d) {
-      // never reload over unsaved input; the page updates after saving
       if (d.v && d.v !== version && !isDirty() && document.activeElement === document.body) window.location.reload();
     }).catch(function () {});
   }, 3000);

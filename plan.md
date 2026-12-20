@@ -109,8 +109,10 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
   column, with **one save button for the whole table** (user's choice over saving each cell).
   Only changed rows are sent and saved; all are checked first, and if one is wrong nothing is
   saved (`workflow.save_player_table`). A players.csv changed elsewhere meanwhile (mtime/size
-  stamp) is refused, with the changes shown again. The single-player form stays (new players,
-  EGD lookup, removing).
+  stamp) is refused, with the changes shown again. ~~The single-player form stays~~ →
+  **form removed** (user: superfluous): the table's first line is the new player, with the EGD
+  autocomplete; saved with the same button (or Enter). Removing: ✕ per row, only for players in no
+  round. The "replace another person" guard applies to table rows.
 
 ## Files and interfaces
 
