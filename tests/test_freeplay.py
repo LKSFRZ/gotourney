@@ -328,6 +328,6 @@ def test_standings_columns_can_be_chosen(make_tournament):
     assert load_config(d).output.standings_columns == ["name", "Age group", "wins", "tgor"]
     assert workflow.make_standings(d).pdf.exists()
     toml = d / "tournament.toml"
-    toml.write_text(toml.read_text(encoding="utf-8").replace('"wins"', '"colour"'), encoding="utf-8")
+    toml.write_text(toml.read_text(encoding="utf-8").replace('"Age group", "wins"', '"Age group", "colour"'), encoding="utf-8")
     with pytest.raises(ConfigError, match="'colour' is not a column"):
         load_config(d)
