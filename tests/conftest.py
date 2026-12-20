@@ -10,6 +10,15 @@ from gotourney.rank import Rank
 DEFAULT_CLUB_RULE = '[[pairing.rules]]\nfield  = "Club"\ntype   = "avoid_same"\npoints = 150\n'
 
 
+@pytest.fixture(autouse=True)
+def isolated_config(tmp_path, monkeypatch):
+    """Every test keeps its list of recent tournaments in its own folder, never in the user's."""
+    import gotourney.web as web
+    monkeypatch.setattr(web, "config_dir", lambda: tmp_path / "config")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("APPDATA", str(tmp_path / "config"))
+
+
 @pytest.fixture
 def make_tournament(tmp_path):
     """Create a tournament folder with players given as (gor, club, joker, rounds, extra) tuples.
