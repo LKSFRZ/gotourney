@@ -271,3 +271,22 @@ def test_summary_standings_title_and_end_documents_in_free_play(free):
     with pytest.raises(workflow.Problem) as e:
         workflow.pair(d, 1)
     assert e.value.code == "free_no_rounds"
+
+
+def test_the_settings_page_in_free_play(free):
+    from tests.test_web import page, post
+    d = free([2000, 1900])
+    app, c = _web(d)
+    html = page(c.get("/settings"))
+    assert "Format: free play" in html and 'name="rounds" value="5"' in html and 'type="hidden" name="rounds"' in html
+    assert 'name="pz_min_games_1" value="3"' in html
+    version = re.search(r'name="version" value="([^"]+)"', html).group(1)
+    form = {"version": version, "name": "Side", "class": "A", "time": "30", "rounds": "5", "language": "en",
+            "translation_file": "translation.toml", "k_factor": "3", "top_bar": "3d", "reduction": "0",
+            "floor": "20k", "komi_even": "6.5", "komi_handicap": "0.5", "random_seed": "1", "pair_by": "tgor",
+            "gor_outdated_years": "5", "rank_gor_tolerance": "300",
+            "pz_type_0": "place", "pz_places_0": "1", "pz_min_games_0": "4",
+            "game_rules": "japanese", "time_system": "byoyomi", "byoyomi_periods": "5", "byoyomi_seconds": "30"}
+    assert "Settings saved" in page(post(c, app, "/settings", **form))
+    cfg = load_config(d)
+    assert cfg.free and [(p.type, p.places, p.min_games) for p in cfg.awards.prizes] == [("place", [1], 4)]

@@ -1131,6 +1131,8 @@ def settings_from_form(f) -> dict:
                 prize["values"] = groups[0]
             elif groups:
                 prize["groups"] = groups
+        if f.get(f"pz_min_games_{i}", "").strip():
+            prize["min_games"] = num(f"pz_min_games_{i}", int, f"prize {i + 1}: minimum games")
         if prize["type"] in ("best_in_group", "rating_gain", "performance") and f.get(f"pz_count_{i}", "").strip():
             prize["count"] = num(f"pz_count_{i}", int, f"prize {i + 1}: count")
         if f.get(f"pz_exclusive_{i}"):

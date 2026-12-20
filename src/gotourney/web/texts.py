@@ -225,7 +225,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "st_title_slide": "Title slide with name, place and dates",
         "st_prizes": "Prizes (one slide per winner, in this order)",
         "st_prizes_help": "Title empty = default in the language of the PDFs. Placeholders: {place} {ordinal} "
-                          "{wins} {games} {group} {n}.",
+                          "{wins} {games} {group} {n}. Min. games: only players with at least this many games "
+                          "(for places: the places are counted among them).",
+        "st_pz_min_games": "Min. games",
+        "st_format_free": "Format: free play. The rounds are made from the games; the format cannot be changed.",
         "st_pz_type": "Prize", "st_pz_title": "Title", "st_pz_places": "Places", "st_pz_min_wins": "Min. wins",
         "st_pz_field": "Column", "st_pz_groups": "Group(s)", "st_pz_count": "Number",
         "st_pz_exclusive": "only players without an earlier prize",
@@ -629,7 +632,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "st_title_slide": "Titelfolie mit Name, Ort und Datum",
         "st_prizes": "Preise (eine Folie pro Preisträger, in dieser Reihenfolge)",
         "st_prizes_help": "Titel leer = Standardtitel in der Sprache der PDFs. Platzhalter: {place} {ordinal} "
-                          "{wins} {games} {group} {n}.",
+                          "{wins} {games} {group} {n}. Mind. Partien: nur Spieler mit mindestens so vielen Partien "
+                          "(bei Plätzen werden die Plätze unter ihnen gezählt).",
+        "st_pz_min_games": "Mind. Partien",
+        "st_format_free": "Format: freies Spiel. Die Runden ergeben sich aus den Partien; das Format lässt sich nicht ändern.",
         "st_pz_type": "Preis", "st_pz_title": "Titel", "st_pz_places": "Plätze", "st_pz_min_wins": "Mind. Siege",
         "st_pz_field": "Spalte", "st_pz_groups": "Gruppe(n)", "st_pz_count": "Anzahl",
         "st_pz_exclusive": "nur Spieler ohne früheren Preis",

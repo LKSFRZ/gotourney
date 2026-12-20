@@ -39,6 +39,7 @@
     <td><input name="pz_title_{{ i }}" value="{{ p.title if p else '' }}"></td>
     <td><input name="pz_places_{{ i }}" value="{{ p.places|join(', ') if p and p.places else '' }}" size="7"></td>
     <td><input name="pz_min_wins_{{ i }}" value="{{ '%g'|format(p.min_wins) if p and p.min_wins else '' }}" size="4"></td>
+    <td><input name="pz_min_games_{{ i }}" value="{{ p.min_games if p and p.min_games else '' }}" size="4"></td>
     <td><select name="pz_field_{{ i }}"><option value=""></option>
       {% for f in rule_fields %}<option value="{{ f }}" {% if p and p.group_field == f %}selected{% endif %}>{{ field_label(f) }}</option>{% endfor %}
       {% if p and p.group_field and p.group_field not in rule_fields %}<option selected>{{ p.group_field }}</option>{% endif %}
@@ -73,7 +74,12 @@
       <label>{{ t("st_class") }}
         <select name="class">{% for c in "ABCD" %}<option {% if cfg.tournament.klass == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
         <span class="help">{{ t("st_class_help") }}</span></label>
+      {% if cfg.free %}
+      <input type="hidden" name="rounds" value="{{ cfg.tournament.rounds if cfg.tournament.rounds >= 1 else 5 }}">
+      <p class="help">{{ t("st_format_free") }}</p>
+      {% else %}
       {{ field(t("st_rounds"), "rounds", cfg.tournament.rounds, type="number", attrs='min="1" max="20" required') }}
+      {% endif %}
       {{ field(t("st_comment"), "comment", cfg.tournament.comment, t("st_comment_help")) }}
     </div>
   </section>
@@ -179,7 +185,7 @@
     <p class="help">{{ t("st_prizes_help") }}</p>
     <div class="table-scroll">
     <table class="list">
-      <thead><tr><th>{{ t("st_pz_type") }}</th><th>{{ t("st_pz_title") }}</th><th>{{ t("st_pz_places") }}</th><th>{{ t("st_pz_min_wins") }}</th>
+      <thead><tr><th>{{ t("st_pz_type") }}</th><th>{{ t("st_pz_title") }}</th><th>{{ t("st_pz_places") }}</th><th>{{ t("st_pz_min_wins") }}</th><th>{{ t("st_pz_min_games") }}</th>
                  <th>{{ t("st_pz_field") }}</th><th>{{ t("st_pz_groups") }}</th><th>{{ t("st_pz_count") }}</th><th></th><th></th></tr></thead>
       <tbody data-list="prize">{% for p in cfg.awards.prizes %}{{ prize_row(loop.index0, p) }}{% endfor %}</tbody>
     </table>
