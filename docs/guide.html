@@ -93,6 +93,8 @@
   the one with the <i>lower</i> starting GoR ranks higher (the real GoR, not capped at the top bar). If that
   is also equal, a random draw decides.</li>
 </ul>
+<p>For side tournaments there is also <b>free play</b>: no rounds, players choose their opponents and play as many
+games as they like, with the same TGoR rating after every game (see 8.4).</p>
 
 <h2>2. Overview of the workflow</h2>
 <p>Each step reads and writes simple table files (<code>.csv</code>), which open in LibreOffice Calc or Excel.
@@ -245,6 +247,7 @@ gotourney --help</pre>
   <tr><td><code>time</code></td><td>75</td><td>Main thinking time per player in minutes (TM).</td></tr>
   <tr><td><code>comment</code></td><td>"(submitted by …)"</td><td>Comment (CM).</td></tr>
   <tr><td><code>rounds</code></td><td>5</td><td>Number of rounds (also <code>init --rounds</code>).</td></tr>
+  <tr><td><code>format</code></td><td>"rounds"</td><td><code>rounds</code>, or <code>free</code> for free play (see 8.4; also <code>init --free</code>). Cannot be changed later.</td></tr>
   <tr><td colspan="3"><b>[game]</b> (shown on the one-page summary; all optional)</td></tr>
   <tr><td><code>rules</code></td><td>"japanese"</td><td><code>japanese</code>, <code>chinese</code> or <code>aga</code>. Usual komi: 6.5 (Japanese), 7.5 (Chinese, AGA) – set it in <code>[handicap]</code>.</td></tr>
   <tr><td><code>time_system</code></td><td>"byoyomi"</td><td>After the main time (<code>[tournament] time</code>): <code>sudden_death</code>, <code>byoyomi</code>, <code>canadian</code> or <code>fischer</code>.</td></tr>
@@ -752,6 +755,8 @@ places = [3, 2, 1]</pre>
   <code>{ordinal}</code> (1st, 2nd, ... in the output language), <code>{wins}</code>, <code>{games}</code>,
   <code>{group}</code> and <code>{n}</code> (1, 2, ... within the prize), e.g.
   <code>title = "All {games} games won"</code>.</li>
+  <li><b>min_games = 3</b> (any prize) only counts players with at least this many games played; for
+  <code>place</code>, the places are counted among them. Mostly for free play (8.4).</li>
   <li><b>exclusive = true</b> skips players who already received an earlier prize (earlier in the list),
   e.g. so that the tournament winner does not also get the prize for the biggest gain.</li>
   <li>A prize that nobody qualifies for (e.g. nobody won all games) is skipped with a note.</li>
@@ -768,6 +773,33 @@ FR,67SE,Strasbourg - Collège Saint-Étienne
 DE,K,Go-Club Köln</pre>
   Entries there override the built-in list (optional columns: <code>city</code>, <code>region</code>).</li>
 </ul>
+
+<h3>8.4 Free play (side tournaments) <span class="badge now">AVAILABLE</span></h3>
+<pre>gotourney init side_event --name "Side event" --free</pre>
+<p>In free play there are no rounds to pair: players choose their opponents and play as many games as they like,
+e.g. in a side tournament next to the main tournament. Choose the format <i>Free play</i> when you create the
+tournament in the web interface (or use <code>init --free</code>); it is stored as <code>format = "free"</code> in
+<code>[tournament]</code> and cannot be changed later. All other settings work as in the round format;
+<code>rounds</code> is ignored and <code>players.csv</code> has no round columns.</p>
+<p>Everything happens on the page <b>Games</b> of the web interface:</p>
+<ul>
+  <li><b>Looking for a game:</b> players who come to you looking for a game are added to a list. For each of them
+  the program suggests up to three opponents from the list – a close TGoR, no rematch, the pairing rules apply – and,
+  with more than two players waiting, a pairing for everyone. These are only suggestions.</li>
+  <li><b>Starting a game:</b> from a suggestion, or with any two players (rematches are allowed). Handicap, komi
+  and colours are set from their current TGoR, as in 6.5. Both players leave the list.</li>
+  <li><b>Results</b> are entered with the same buttons as on a round page. A game started by mistake can be
+  deleted while it has no result.</li>
+  <li><b>Ranking:</b> by TGoR, which changes after every game. Prizes can require a minimum number of games with
+  <code>min_games</code> (see 8.3; a new free play tournament starts with 3). For place prizes, the places are
+  counted among the players with enough games.</li>
+</ul>
+<p>The games are stored in <code>games.csv</code> (one row per game in starting order: game number, start time,
+players, handicap, komi and the result marks as in a round file), the players looking for a game in
+<code>looking.csv</code>. To rate the games, the program puts each game into the first round after the latest round
+of either player, so nobody has two games in one round and everybody's games keep their order. A player's TGoR
+before a game is then the TGoR after all of their earlier games, and standings, wall list and the <code>.h9</code>
+file are made from these rounds exactly as in the round format.</p>
 
 <h2>9. How the ratings are calculated <span class="badge now">AVAILABLE</span></h2>
 <p>The TGoR update follows the EGF rating system as revised in 2021. For a game between A and B

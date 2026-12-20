@@ -25,6 +25,9 @@ so every step can be checked and edited by hand. Features:
   using the built-in `src/gotourney/data/clubs.csv` (from the
   [EGD club name list](https://info.go361.eu/wiki/EGD-Clubnamen) of the Karlsruher Go-Turnierhandbuch).
   A `clubs.csv` in the tournament folder can add or override clubs.
+- **Free play** for side tournaments: no rounds, players choose their opponents and play as many games as
+  they like. The director keeps a list of players looking for a game, the program suggests opponents, sets
+  handicap and colours, and rates every game with TGoR. Prizes can require a minimum number of games.
 - PDFs in English, German, French or a custom language.
 
 The full documentation is in [`Guide.pdf`](Guide.pdf) (English) and
@@ -172,6 +175,8 @@ tournament, in English or German:
 - **Rounds**: pair, change the pairing before the start (fix boards, swap colours, set handicap,
   pair two players by hand, confirm players typed by name), start the round, pair latecomers, and
   **enter results by clicking**.
+- **Games** (free play only): the list of players looking for a game with suggested opponents, starting
+  games, running and finished games with their results.
 - **Standings & documents**: standings, wall list, EGD file and award slides; list of backups.
 - **Settings**: all settings of `tournament.toml` as a form (comments in the file are kept).
 - **Tournament system**: the TGoR system explained for directors and players, with the values of the

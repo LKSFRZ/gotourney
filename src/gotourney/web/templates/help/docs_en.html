@@ -9,6 +9,7 @@
   <li><a href="#pair">Pairing a round</a></li>
   <li><a href="#round">During the round</a></li>
   <li><a href="#documents">Standings and documents</a></li>
+  <li><a href="#free">Free play (side tournaments)</a></li>
   <li><a href="#files">The files</a></li>
   <li><a href="#cli">Command line</a></li>
   <li><a href="#problems">Problems and solutions</a></li>
@@ -44,8 +45,8 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
     <span class="btnlike">Open tournament folder …</span> and <span class="btnlike">Quit</span>. Closing the window stops
     the program; all data is already saved.</p>
   <ul>
-    <li><b>New tournament:</b> on the page <b>Tournaments</b> enter a name, the number of rounds and the language of the
-      printouts. The program creates a folder in <code>Documents/Go tournaments</code> (German:
+    <li><b>New tournament:</b> on the page <b>Tournaments</b> enter a name, the format (rounds, or
+      <a href="#free">free play</a>), the number of rounds and the language of the printouts. The program creates a folder in <code>Documents/Go tournaments</code> (German:
       <code>Documents/Go-Turniere</code>); you can choose another folder.</li>
     <li><b>Your tournaments</b> lists the tournaments opened recently and all tournaments in that folder.</li>
     <li><b>Elsewhere</b> (USB stick, shared folder): use <span class="btnlike">Open tournament folder …</span> in the
@@ -258,6 +259,33 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
     back: close the program, unpack the backup into the tournament folder (replacing the files) and start again.</p>
 </section>
 
+<section id="free">
+  <h2>Free play (side tournaments)</h2>
+  <p>In free play there are no rounds to pair: players choose their opponents and play as many games as they like.
+    Choose <i>Free play</i> as the format when you create the tournament; it cannot be changed later. Players are
+    registered as usual (without rounds and joker). Everything happens on the page <b>Games</b>:</p>
+  <ul>
+    <li><b>Looking for a game:</b> when players come to you looking for a game, type their name and click
+      <span class="btnlike">Add to the list</span>. For each of them the program suggests up to three opponents from the
+      list: a close TGoR, someone they have not played yet, and the pairing rules from the settings apply. With more
+      than two players waiting, it also suggests pairs for everyone.</li>
+    <li><b>Starting a game:</b> click a suggestion, or enter two players under <i>Start a game</i> (for players who
+      have agreed to play; rematches are allowed). Handicap, komi and colours are set from their current TGoR, as in
+      the round format. Both players leave the list.</li>
+    <li><b>Results:</b> running games are listed with the same result buttons as on a round page. A finished game can
+      still be corrected under <i>Finished games</i>. A game started by mistake can be deleted while it has no result.</li>
+    <li><b>Ranking:</b> by TGoR, which changes after every game. Prizes can require a minimum number of games
+      (<i>Min. games</i> in the prize settings; a new free play tournament starts with 3). For place prizes, the places
+      are counted among the players with enough games.</li>
+    <li><b>At the end</b> (no game running), create the wall list, the EGD file and the award slides on the page
+      <b>Standings</b>, as usual.</li>
+  </ul>
+  <p>Behind the scenes, the program puts each game into the first round after the latest round of either player, so
+    nobody has two games in one round. TGoR, standings, wall list and the <code>.h9</code> file are then made from these
+    rounds, as in the round format. The games are stored in <code>games.csv</code>, the list of players looking for a
+    game in <code>looking.csv</code>.</p>
+</section>
+
 <section id="files">
   <h2>The files</h2>
   <table class="info">
@@ -266,6 +294,7 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
     <tr><td><code>players.csv</code></td><td>Registered players: ID, name, rank, GoR, club, rounds, joker, additional data</td></tr>
     <tr><td><code>round_1.csv</code>, …</td><td>Pairing and results of each round</td></tr>
     <tr><td><code>round_1.pdf</code>, <code>round_1_alphabetical.pdf</code></td><td>Printable pairings</td></tr>
+    <tr><td><code>games.csv</code>, <code>looking.csv</code></td><td>Free play only: all games in starting order, and the players looking for a game</td></tr>
     <tr><td><code>standings.csv</code>, <code>standings.pdf</code></td><td>Standings with TGoR after each round</td></tr>
     <tr><td><code>wall_list.csv</code></td><td>Final wall list (editable)</td></tr>
     <tr><td><code>*.h9</code></td><td>Result file for the EGD</td></tr>

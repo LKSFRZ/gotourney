@@ -9,6 +9,7 @@
   <li><a href="#pair">Eine Runde auslosen</a></li>
   <li><a href="#round">Während der Runde</a></li>
   <li><a href="#documents">Tabelle und Dokumente</a></li>
+  <li><a href="#free">Freies Spiel (Nebenturniere)</a></li>
   <li><a href="#files">Die Dateien</a></li>
   <li><a href="#cli">Kommandozeile</a></li>
   <li><a href="#problems">Probleme und Lösungen</a></li>
@@ -47,7 +48,8 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     <span class="btnlike">Beenden</span>. Wenn Sie das Fenster schließen, endet das Programm; alle Daten sind bereits
     gespeichert.</p>
   <ul>
-    <li><b>Neues Turnier:</b> Auf der Seite <b>Turniere</b> Namen, Rundenzahl und Sprache der Ausdrucke eingeben. Das
+    <li><b>Neues Turnier:</b> Auf der Seite <b>Turniere</b> Namen, Format (Runden oder
+      <a href="#free">freies Spiel</a>), Rundenzahl und Sprache der Ausdrucke eingeben. Das
       Programm legt einen Ordner in <code>Dokumente/Go-Turniere</code> an; Sie können einen anderen Ordner wählen.</li>
     <li><b>Ihre Turniere</b> zeigt die zuletzt geöffneten Turniere und alle Turniere in diesem Ordner.</li>
     <li><b>Woanders</b> (USB-Stick, geteilter Ordner): <span class="btnlike">Turnierordner öffnen …</span> im Fenster, oder
@@ -275,6 +277,35 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     Zurückgehen: Programm beenden, die Sicherung in den Turnierordner entpacken (Dateien ersetzen) und neu starten.</p>
 </section>
 
+<section id="free">
+  <h2>Freies Spiel (Nebenturniere)</h2>
+  <p>Im freien Spiel gibt es keine Runden auszulosen: Die Spieler suchen sich ihre Gegner selbst und spielen so viele
+    Partien, wie sie möchten. Wählen Sie beim Anlegen des Turniers das Format <i>Freies Spiel</i>; es lässt sich später
+    nicht ändern. Die Spieler werden wie gewohnt angemeldet (ohne Runden und Joker). Alles Weitere geschieht auf der
+    Seite <b>Partien</b>:</p>
+  <ul>
+    <li><b>Suchen eine Partie:</b> Wenn Spieler zu Ihnen kommen und eine Partie suchen, geben Sie ihren Namen ein und
+      klicken auf <span class="btnlike">In die Liste</span>. Für jeden schlägt das Programm bis zu drei Gegner aus der
+      Liste vor: mit ähnlicher TGoR, gegen die sie noch nicht gespielt haben, unter Beachtung der Paarungsregeln aus den
+      Einstellungen. Warten mehr als zwei Spieler, schlägt es auch Paarungen für alle vor.</li>
+    <li><b>Partie beginnen:</b> Klicken Sie einen Vorschlag an, oder tragen Sie unter <i>Partie beginnen</i> zwei Spieler
+      ein (für Spieler, die sich verabredet haben; Wiederholungen sind erlaubt). Vorgabe, Komi und Farben ergeben sich
+      wie im Rundenformat aus der aktuellen TGoR. Beide Spieler verlassen die Liste.</li>
+    <li><b>Ergebnisse:</b> Laufende Partien stehen mit denselben Ergebnisknöpfen wie auf einer Rundenseite da. Eine
+      beendete Partie lässt sich unter <i>Beendete Partien</i> noch korrigieren. Eine versehentlich begonnene Partie kann
+      gelöscht werden, solange sie kein Ergebnis hat.</li>
+    <li><b>Wertung:</b> nach TGoR, die sich nach jeder Partie ändert. Für Preise kann eine Mindestzahl an Partien gelten
+      (<i>Mind. Partien</i> in den Preiseinstellungen; ein neues Turnier im freien Spiel beginnt mit 3). Bei Platzpreisen
+      werden die Plätze unter den Spielern mit genug Partien gezählt.</li>
+    <li><b>Am Ende</b> (keine Partie läuft mehr) erstellen Sie wie gewohnt auf der Seite <b>Tabelle</b> die Wandtabelle,
+      die EGD-Datei und die Folien für die Siegerehrung.</li>
+  </ul>
+  <p>Im Hintergrund legt das Programm jede Partie in die erste Runde nach der letzten Runde der beiden Spieler, sodass
+    niemand zwei Partien in einer Runde hat. TGoR, Tabelle, Wandtabelle und <code>.h9</code>-Datei entstehen dann wie im
+    Rundenformat aus diesen Runden. Die Partien stehen in <code>games.csv</code>, die Liste der Spieler, die eine Partie
+    suchen, in <code>looking.csv</code>.</p>
+</section>
+
 <section id="files">
   <h2>Die Dateien</h2>
   <table class="info">
@@ -283,6 +314,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     <tr><td><code>players.csv</code></td><td>Angemeldete Spieler: ID, Name, Rang, GoR, Klub, Runden, Joker, zusätzliche Angaben</td></tr>
     <tr><td><code>round_1.csv</code>, …</td><td>Auslosung und Ergebnisse jeder Runde</td></tr>
     <tr><td><code>round_1.pdf</code>, <code>round_1_alphabetical.pdf</code></td><td>Auslosungen zum Drucken</td></tr>
+    <tr><td><code>games.csv</code>, <code>looking.csv</code></td><td>Nur im freien Spiel: alle Partien in der Reihenfolge ihres Beginns und die Spieler, die eine Partie suchen</td></tr>
     <tr><td><code>standings.csv</code>, <code>standings.pdf</code></td><td>Tabelle mit der TGoR nach jeder Runde</td></tr>
     <tr><td><code>wall_list.csv</code></td><td>Endgültige Wandtabelle (bearbeitbar)</td></tr>
     <tr><td><code>*.h9</code></td><td>Ergebnisdatei für die EGD</td></tr>

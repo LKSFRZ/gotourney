@@ -5,7 +5,9 @@
 with the 2021 EGD formula, with `con` multiplied by `k_factor` and no bonus term. Pairings
 minimise TGoR differences (blossom matching, no rematches), with full handicap by default. The
 winner is the player with the highest final TGoR. This is not a McMahon tournament, so there
-are no MMS columns anywhere.
+are no MMS columns anywhere (a McMahon mode was ruled out). A second format, **free play**
+(`tournament.format = "free"`, for side tournaments), has no paired rounds: players pair themselves
+and the rounds are derived from the game log (`freeplay.py`).
 
 The rules come from `tournament rules.txt` and the answers in `questions.md` and
 `questions_claude.md`. `plan.md` is a **history of decisions** (what was decided, when, why,
@@ -20,7 +22,8 @@ and club in the standings, the switch from `.ods` to `.csv` and the pairing opti
 (`pairing.pair_by`, without the dropped `cross` mode) are done). Added since: the performance
 metric (wins minus expected wins from the real GoR), decimal points in all PDFs, and the players
 page as one editable, sortable table (EGD search and "Add player" add new lines; one save button).
-v1.0.0 is the first major release.
+v1.0.0 is the first major release. Free play (Dec 2026) is meant for a side tournament at the
+January event.
 
 ## How to work here
 
@@ -38,7 +41,7 @@ v1.0.0 is the first major release.
 ## Commands
 
 ```sh
-.venv/bin/pytest -q                       # ~360 tests, ~20 s; must stay green on Linux, Windows, macOS
+.venv/bin/pytest -q                       # ~380 tests, ~20 s; must stay green on Linux, Windows, macOS
 .venv/bin/gotourney --help                # command line (src/gotourney/cli.py, typer)
 .venv/bin/gotourney web -d <folder>       # web interface on 127.0.0.1:8765
 .venv/bin/python packaging/build.py       # PyInstaller program -> dist/ (only for this OS)
@@ -77,7 +80,9 @@ on every push. A `v*` tag also creates a GitHub release. The version is in both
   comments survive), `wall.py` (wall list + `.h9`), `printing.py` / `awards.py` / `summary.py`
   (reportlab PDFs, bundled DejaVu fonts), `egd.py` (EGD API + cached `allworld_lp.zip` in
   `~/.cache/gotourney/`), `clubs.py` (`data/clubs.csv`, can be overridden per folder),
-  `hints.py` / `completion.py` (next-step hints, completing hand-typed players from the EGD).
+  `hints.py` / `completion.py` (next-step hints, completing hand-typed players from the EGD),
+  `freeplay.py` (free play: `games.csv`, `looking.csv`, rounds derived from the games; in free play
+  `Tournament.load` sets `cfg.tournament.rounds` to the derived count and `cfg.round_columns` is 0).
 - **Web:** `web/__init__.py` is the Flask app (served by waitress) with Jinja templates in
   `web/templates/`. It is server-rendered and has no JS build step. UI texts are in
   `web/texts.py`, in English and German. Add every new text in both languages.

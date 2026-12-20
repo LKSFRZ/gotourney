@@ -129,17 +129,19 @@ def init(
     rounds: int = typer.Option(5, "--rounds", "-r", min=1, help="Number of rounds."),
     language: str = typer.Option("en", "--language", "-l",
                                  help="Language of the PDFs: en, de or fr (custom: edit tournament.toml)."),
+    free: bool = typer.Option(False, "--free",
+                              help="Free play: players pair themselves (games are started in the web interface)."),
 ) -> None:
     """Create a new tournament: tournament.toml, an empty players.csv and translation.toml."""
     from . import workflow
     from .i18n import TRANSLATION_FILE
 
     try:
-        cfg = workflow.create_tournament(directory, name, rounds, language)
+        cfg = workflow.create_tournament(directory, name, rounds, language, "free" if free else "rounds")
     except workflow.Problem as e:
         fail(str(e))
     typer.echo(f"Created {directory / CONFIG_FILE}, {directory / PLAYERS_FILE} and "
-               f"{directory / TRANSLATION_FILE} ({cfg.tournament.rounds} rounds, "
+               f"{directory / TRANSLATION_FILE} ({'free play' if cfg.free else f'{cfg.tournament.rounds} rounds'}, "
                f"language {cfg.output.language}).")
     hints.show([
         f"Open {directory / CONFIG_FILE} in a text editor and fill in the tournament data: place, dates,\n"

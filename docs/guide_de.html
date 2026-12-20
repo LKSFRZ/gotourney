@@ -96,6 +96,8 @@
   liegt der mit dem <i>niedrigeren</i> Start-GoR vorne (der echte GoR, nicht durch die Obergrenze begrenzt).
   Ist auch dieser gleich, entscheidet das Los.</li>
 </ul>
+<p>Für Nebenturniere gibt es außerdem das <b>freie Spiel</b>: keine Runden, die Spieler suchen sich ihre Gegner
+selbst und spielen so viele Partien, wie sie möchten, mit derselben TGoR-Wertung nach jeder Partie (siehe 8.4).</p>
 
 <h2>2. Überblick über den Ablauf</h2>
 <p>Jeder Schritt liest und schreibt einfache Tabellendateien (<code>.csv</code>), die sich in LibreOffice Calc
@@ -253,6 +255,7 @@ anmelden:</p>
   <tr><td><code>time</code></td><td>75</td><td>Grundbedenkzeit pro Spieler in Minuten (TM).</td></tr>
   <tr><td><code>comment</code></td><td>"(eingereicht von …)"</td><td>Kommentar (CM).</td></tr>
   <tr><td><code>rounds</code></td><td>5</td><td>Anzahl der Runden (auch <code>init --rounds</code>).</td></tr>
+  <tr><td><code>format</code></td><td>"rounds"</td><td><code>rounds</code> oder <code>free</code> für freies Spiel (siehe 8.4; auch <code>init --free</code>). Lässt sich später nicht ändern.</td></tr>
   <tr><td colspan="3"><b>[game]</b> (erscheint in der Kurzfassung zum Aushängen; alles freiwillig)</td></tr>
   <tr><td><code>rules</code></td><td>"japanese"</td><td><code>japanese</code>, <code>chinese</code> oder <code>aga</code>. Übliches Komi: 6,5 (japanisch), 7,5 (chinesisch, AGA) – einzustellen in <code>[handicap]</code>.</td></tr>
   <tr><td><code>time_system</code></td><td>"byoyomi"</td><td>Nach der Grundbedenkzeit (<code>[tournament] time</code>): <code>sudden_death</code>, <code>byoyomi</code>, <code>canadian</code> oder <code>fischer</code>.</td></tr>
@@ -783,6 +786,8 @@ places = [3, 2, 1]</pre>
   (1., 2., … in der Ausgabesprache), <code>{wins}</code>, <code>{games}</code>, <code>{group}</code> und
   <code>{n}</code> (1, 2, … innerhalb des Preises) enthalten, z. B.
   <code>title = "Alle {games} Partien gewonnen"</code>.</li>
+  <li><b>min_games = 3</b> (bei jedem Preis) zählt nur Spieler mit mindestens so vielen gespielten Partien;
+  bei <code>place</code> werden die Plätze unter ihnen gezählt. Vor allem für freies Spiel (8.4).</li>
   <li><b>exclusive = true</b> überspringt Spieler, die schon einen früheren Preis (weiter oben in der Liste)
   bekommen haben, damit zum Beispiel der Turniersieger nicht auch noch den Preis für den größten Zuwachs
   erhält.</li>
@@ -802,6 +807,34 @@ DE,K,Go-Club Köln</pre>
   Einträge dort haben Vorrang vor der mitgelieferten Liste (optionale Spalten: <code>city</code>,
   <code>region</code>).</li>
 </ul>
+
+<h3>8.4 Freies Spiel (Nebenturniere)</h3>
+<pre>gotourney init nebenturnier --name "Nebenturnier" --free</pre>
+<p>Im freien Spiel gibt es keine Runden auszulosen: Die Spieler suchen sich ihre Gegner selbst und spielen so viele
+Partien, wie sie möchten, z. B. in einem Nebenturnier neben dem Hauptturnier. Wählen Sie beim Anlegen des Turniers
+in der Weboberfläche das Format <i>Freies Spiel</i> (oder <code>init --free</code>); es steht als
+<code>format = "free"</code> in <code>[tournament]</code> und lässt sich später nicht ändern. Alle anderen
+Einstellungen gelten wie im Rundenformat; <code>rounds</code> wird nicht beachtet, und <code>players.csv</code> hat
+keine Rundenspalten.</p>
+<p>Alles geschieht auf der Seite <b>Partien</b> der Weboberfläche:</p>
+<ul>
+  <li><b>Suchen eine Partie:</b> Spieler, die zu Ihnen kommen und eine Partie suchen, kommen in eine Liste. Für jeden
+  schlägt das Programm bis zu drei Gegner aus der Liste vor – ähnliche TGoR, keine Wiederholung, die Paarungsregeln
+  gelten – und, wenn mehr als zwei Spieler warten, eine Paarung für alle. Das sind nur Vorschläge.</li>
+  <li><b>Partie beginnen:</b> über einen Vorschlag oder mit zwei beliebigen Spielern (Wiederholungen sind erlaubt).
+  Vorgabe, Komi und Farben ergeben sich wie in 6.5 aus der aktuellen TGoR. Beide Spieler verlassen die Liste.</li>
+  <li><b>Ergebnisse</b> werden mit denselben Knöpfen wie auf einer Rundenseite eingetragen. Eine versehentlich
+  begonnene Partie kann gelöscht werden, solange sie kein Ergebnis hat.</li>
+  <li><b>Wertung:</b> nach TGoR, die sich nach jeder Partie ändert. Preise können mit <code>min_games</code> eine
+  Mindestzahl an Partien verlangen (siehe 8.3; ein neues Turnier im freien Spiel beginnt mit 3). Bei Platzpreisen
+  werden die Plätze unter den Spielern mit genug Partien gezählt.</li>
+</ul>
+<p>Die Partien stehen in <code>games.csv</code> (eine Zeile pro Partie in der Reihenfolge ihres Beginns:
+Partienummer, Beginn, Spieler, Vorgabe, Komi und die Ergebnismarken wie in einer Rundendatei), die Spieler, die eine
+Partie suchen, in <code>looking.csv</code>. Zur Wertung legt das Programm jede Partie in die erste Runde nach der
+letzten Runde der beiden Spieler, sodass niemand zwei Partien in einer Runde hat und die Partien jedes Spielers ihre
+Reihenfolge behalten. Die TGoR eines Spielers vor einer Partie ist dann die TGoR nach allen seinen früheren Partien,
+und Tabelle, Wandtabelle und <code>.h9</code>-Datei entstehen aus diesen Runden genau wie im Rundenformat.</p>
 
 <h2>9. So wird die Wertung berechnet</h2>
 <p>Die TGoR-Aktualisierung folgt dem 2021 überarbeiteten Wertungssystem der EGF. Für eine Partie zwischen A und
