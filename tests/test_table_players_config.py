@@ -21,7 +21,7 @@ def test_table_roundtrip(tmp_path):
     assert len(sheet.rows) == 3
     assert sheet.rows[0].get("a") == "1" and sheet.rows[0].text("A") == "1"
     assert sheet.rows[0].text("B") == "two  spaces" and sheet.rows[0].get("C") is None
-    assert sheet.rows[1].text("B") == "2,5"                       # decimal comma for German Excel
+    assert sheet.rows[1].text("B") == "2.5"                       # decimal point in every language
     assert number(sheet.rows[1].text("B")) == 2.5 and number("2.5") == 2.5
     assert sheet.rows[1].text("C") == "multi\nline; with separator"
     assert sheet.rows[1].line == 3

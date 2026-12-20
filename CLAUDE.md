@@ -53,8 +53,8 @@ on every push. A `v*` tag also creates a GitHub release. The version is in both
   on every load (`tournament.py: Tournament.load` → `_compute`). Directors may edit any `.csv` in
   LibreOffice or Excel between steps, so parsing must tolerate hand edits and errors must name the
   file and row.
-- **CSV format** (`table.py`): written with `;`, UTF-8 with BOM and a decimal comma (`6,5`), so a
-  double-click opens it correctly in German Excel. Reading accepts `;`/`,`/tab, UTF-8 or
+- **CSV format** (`table.py`): written with `;`, UTF-8 with BOM and a decimal point (`6.5`) in every
+  language (the user's decision). Reading accepts `;`/`,`/tab, UTF-8 or
   Windows-1252, and `6,5` or `6.5`: always parse numbers with `table.number`. One table per
   file. Nothing may live only in the file that the program needs back, except what the director
   enters (e.g. the sitting-out joker is recomputed by `workflow.joker_sitting_out`). `.ods` is not

@@ -87,7 +87,7 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
 - Python command line tools, with ~~LibreOffice `.ods` files~~ **CSV files** (Dec 2026) as the only
   record. Every file can be edited by hand between steps (first session, Q21).
 - **CSV instead of `.ods`** (Dec 2026, feedback from another organizer: simpler, also opens in
-  Excel): `;` as separator, UTF-8 with BOM, decimal comma (German Excel turns `6.5` into a date).
+  Excel): `;` as separator, UTF-8 with BOM, decimal point regardless of language (user's decision).
   Reading is tolerant of either separator, encoding and decimal mark. `.ods` support was dropped
   completely, since no real tournament had used it. The extra sheets were dropped too ("Not
   playing" and "Participants" in round files, "TGoR history" in the wall list). The sitting-out

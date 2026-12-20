@@ -2,9 +2,8 @@
 
 A table is a header row followed by one record per non-empty row.
 
-Written so that a double-click opens it correctly in German Excel and in LibreOffice:
-``;`` as separator, UTF-8 with a byte order mark (otherwise Excel garbles umlauts) and a
-decimal comma (``6,5``; Excel in German turns ``6.5`` into a date).
+Written with ``;`` as separator, UTF-8 with a byte order mark (otherwise Excel garbles umlauts)
+and a decimal point (``6.5``) in every language.
 
 Reading is tolerant of hand edits in either program: the separator (``;``, ``,`` or tab) is taken
 from the header row, files saved by Excel without UTF-8 are read as Windows-1252, extra columns
@@ -111,7 +110,7 @@ def _cell(value: Any) -> str:
     if value is True:
         return "x"
     if isinstance(value, float):
-        return str(int(value)) if value.is_integer() else repr(value).replace(".", ",")
+        return str(int(value)) if value.is_integer() else repr(value)
     return str(value)
 
 

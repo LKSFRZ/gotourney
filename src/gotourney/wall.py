@@ -151,7 +151,7 @@ def read_wall_list(directory: Path) -> tuple[list[WallLine], list[str]]:
             results.append(cell)
         wins = row.text("Wins")
         try:
-            wins = format_wins(number(wins))          # "2,5" (decimal comma) -> "2.5" in the .h9
+            wins = format_wins(number(wins))          # also "2,5" typed by hand -> "2.5" in the .h9
         except ValueError:
             pass
         lines.append(WallLine(
