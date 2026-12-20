@@ -112,3 +112,21 @@ def test_cli_awards_pdf(finished):
     pdf = (finished / "awards.pdf").read_bytes()
     assert pdf.startswith(b"%PDF")
     assert "Wrote" in r.output and "6 slides" in r.output     # title + 5 awards
+
+
+def test_performance_prize_and_slide(finished):
+    set_awards(finished, '''[awards]
+title_slide = false
+
+[[awards.prizes]]
+type  = "performance"
+count = 2
+''')
+    t = Tournament.load(finished)
+    awards, _ = compute_awards(t)
+    perf = {pid: t.performance(pid) for pid in t.players}
+    best = sorted(perf, key=lambda p: -perf[p])[:2]
+    assert [a.player for a in awards] == best
+    assert awards[0].title == "Best performance" and awards[0].performance == pytest.approx(perf[best[0]])
+    r = runner.invoke(app, ["awards", "-d", str(finished)])
+    assert r.exit_code == 0, r.output

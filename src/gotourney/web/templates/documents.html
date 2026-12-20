@@ -76,12 +76,14 @@
     <div class="table-scroll">
     <table class="standings">
       <thead><tr><th>{{ t("doc_col_place") }}</th><th>{{ t("doc_col_name") }}</th><th>{{ t("doc_col_rank") }}</th>
-                 <th>{{ t("doc_col_country") }}</th><th>{{ t("doc_col_club") }}</th><th class="num">{{ t("doc_col_tgor") }}</th><th class="num">{{ t("doc_col_wins") }}</th></tr></thead>
+                 <th>{{ t("doc_col_country") }}</th><th>{{ t("doc_col_club") }}</th><th class="num">{{ t("doc_col_tgor") }}</th><th class="num">{{ t("doc_col_wins") }}</th>
+                 <th class="num" title="{{ t('doc_col_perf_help') }}">{{ t("doc_col_perf") }}</th></tr></thead>
       <tbody>
       {% for s in standings %}
         <tr><td>{{ s.place }}</td><td>{{ s.name }}</td><td>{{ s.rank }}</td><td>{{ s.country }}</td><td>{{ s.club }}</td>
             <td class="num">{{ s.tgor }} <span class="{{ 'up' if s.change > 0 else 'down' if s.change < 0 else 'muted' }}">({{ "%+d"|format(s.change) }})</span></td>
-            <td class="num">{{ "%g"|format(s.wins) }} / {{ s.games }}</td></tr>
+            <td class="num">{{ "%g"|format(s.wins) }} / {{ s.games }}</td>
+            <td class="num {{ 'up' if s.performance > 0.005 else 'down' if s.performance < -0.005 else 'muted' }}">{{ "%+.2f"|format(s.performance) }}</td></tr>
       {% endfor %}
       </tbody>
     </table>

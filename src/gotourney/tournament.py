@@ -9,7 +9,7 @@ from .config import Config, load_config
 from .models import Game, Player
 from .table import TableError
 from .players import load_players, starting_rating
-from .rating import RatedGame, rate_round
+from .rating import RatedGame, expected_score, rate_round
 from .rounds import RoundGames, load_round, round_file
 
 
@@ -177,3 +177,21 @@ class Tournament:
 
     def wins(self, pid: int) -> float:
         return sum(h.score for h in self.history[pid] if h.counts_as_played and h.score is not None)
+
+    def performance(self, pid: int, after_round: int | None = None) -> float:
+        """Wins minus expected wins, over the games actually played (up to ``after_round``).
+
+        The expected result of a game comes from both players' real starting GoR (the GoR column,
+        not capped at the top bar) and the handicap played, with the EGD formula. So it measures
+        results against the players' established strength: neither the top bar nor the luck of
+        earlier rounds changes the expectation.
+        """
+        last = self.last_round if after_round is None else after_round
+        total = 0.0
+        for h in self.history[pid]:
+            if h.round > last or not h.counts_as_played or h.score is None:
+                continue
+            mine, theirs = self.start_gor[pid], self.start_gor[h.opponent]
+            received, given = (h.handicap, 0) if h.colour == "b" else (0, h.handicap)
+            total += h.score - expected_score(mine, theirs, received, given)
+        return total

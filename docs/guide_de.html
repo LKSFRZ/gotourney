@@ -678,6 +678,15 @@ angemeldet sind, und (als Warnung) Wiederholungspaarungen.</p>
 gotourney standings --round 2  # nach Runde 2</pre>
 <p>Berechnet die TGoR jedes Spielers nach jeder Runde und schreibt <code>standings.csv</code>, zur Kontrolle
 und zum Bekanntgeben des Zwischenstands. Zusätzliche Spielerangaben (5.6) stehen in eigenen Spalten.</p>
+<p>Die Spalte <b>Performance</b> (auf der Tabellenseite im Browser <i>Leist.</i>, Leistung) ist die Summe aus
+<i>tatsächlichem minus erwartetem Ergebnis</i> über alle gespielten Partien: Siege minus erwartete Siege. Das erwartete
+Ergebnis einer Partie ergibt sich aus der EGD-Formel mit der <b>echten Start-GoR</b> beider Spieler (der GoR-Spalte
+in <code>players.csv</code>, nicht durch die Obergrenze begrenzt) und der gespielten Vorgabe; kampflose Partien
+zählen nicht. Beispiel: +1.2 heißt 1,2 Siege mehr als erwartet. Sie misst die Ergebnisse an der bekannten Stärke
+der Spieler: Weder die Obergrenze noch das Glück früherer Runden ändern die Erwartung, und anders als der
+TGoR-Zuwachs bevorzugt sie keine schwächeren Spieler (deren Wertung sich schneller bewegt). Ein Spieler über der
+Obergrenze, der ohne Vorgabe gegen Spieler an der Obergrenze spielt, muss deutlich mehr als 0,5 holen; ein Sieg
+bringt ihm wenig, eine Niederlage kostet viel.</p>
 <p>Außerdem entsteht <code>standings.pdf</code> zum Drucken oder Aushängen, in der Sprache aus
 <code>[output]</code> (A4 quer): Platz, Name, Rang, Land, Klub, TGoR mit Veränderung seit dem Start und eine Spalte pro
 Runde, die zeigt, gegen wen der Spieler gespielt hat. Eine Rundenzelle wie <code>○12+</code> bedeutet „mit
@@ -758,6 +767,7 @@ places = [3, 2, 1]</pre>
   <tr><td><code>wins</code></td><td>Alle mit mindestens so vielen Siegen (Jigo = ½), nach Platz geordnet.</td><td><code>min_wins = 4</code></td></tr>
   <tr><td><code>best_in_group</code></td><td>Der oder die bestplatzierten Spieler einer Gruppe, z. B. das stärkste Kind. Mit <code>groups</code> ein Preis pro Gruppe.</td><td><code>field</code>, <code>values = [...]</code> (eine Gruppe) oder <code>groups = [[...], [...]]</code>, <code>count = 1</code></td></tr>
   <tr><td><code>rating_gain</code></td><td>Der größte TGoR-Zuwachs (End-TGoR minus Start-TGoR).</td><td><code>count = 1</code></td></tr>
+  <tr><td><code>performance</code></td><td>Die beste Leistung: Siege minus erwartete Siege (siehe 7). Die Folie zeigt auch die Leistung.</td><td><code>count = 1</code></td></tr>
 </table>
 <ul>
   <li><b>title</b> ist die Folienüberschrift. Ohne Titel wird ein Standardtitel in der Ausgabesprache

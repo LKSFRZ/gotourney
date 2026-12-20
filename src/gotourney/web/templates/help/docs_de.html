@@ -129,6 +129,9 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     <tr><td>Bester einer Gruppe</td><td>Die besten <i>Anzahl</i> Spieler, deren <i>Spalte</i> in der Gruppe liegt, z. B.
       Age group <code>U7, U11, U15</code> – „bestes Kind“. Mehrere Gruppen: ein Preis pro Gruppe.</td></tr>
     <tr><td>Größter TGoR-Zuwachs</td><td>Die <i>Anzahl</i> Spieler mit dem größten Gewinn seit dem Start.</td></tr>
+    <tr><td>Beste Leistung</td><td>Die <i>Anzahl</i> Spieler mit den meisten Siegen über der Erwartung (Spalte
+      <i>Leist.</i> in der Tabelle): Siege minus erwartete Siege, erwartet nach der echten GoR beider Spieler (nicht durch die
+      Obergrenze begrenzt) und der gespielten Vorgabe. Anders als der TGoR-Zuwachs bevorzugt sie keine schwächeren Spieler, deren Wertung sich schneller bewegt.</td></tr>
   </table>
   <p>Leerer Titel = Standardtext in der Sprache der PDFs. Platzhalter in Titeln: <code>{place}</code>
     <code>{ordinal}</code> <code>{wins}</code> <code>{games}</code> <code>{group}</code> <code>{n}</code>.
@@ -236,7 +239,8 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <p>Die Seite <b>Tabelle</b> zeigt den aktuellen Stand und alles, was Sie am Ende brauchen:</p>
   <ul>
     <li><b>Tabelle</b> – <code>standings.pdf</code> (zum Aushängen: Name, Rang, TGoR mit Änderung, Gegner pro Runde) und
-      <code>standings.csv</code> (mit allen Spalten, auch den zusätzlichen Angaben). Immer mit den neuesten Ergebnissen.</li>
+      <code>standings.csv</code> (mit allen Spalten, auch den zusätzlichen Angaben). Immer mit den neuesten Ergebnissen. Die
+      Spalte <b>Leist.</b> (Leistung) ist Siege minus erwartete Siege; mit der Maus darüber erscheint die Erklärung.</li>
     <li><b>Wandtabelle</b> – die Endplätze in <code>wall_list.csv</code>. Nach der letzten Runde
       <span class="btnlike">Erstellen</span>; danach können Sie Namen darin von Hand korrigieren.</li>
     <li><b>EGD-Ergebnisdatei</b> – die <code>.h9</code>-Datei, aus der Wandtabelle erstellt. Schicken Sie sie an den

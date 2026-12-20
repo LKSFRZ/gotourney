@@ -46,7 +46,7 @@ def standings_rows(t: Tournament, after_round: int) -> tuple[list[str], list[lis
     order = ranking(t, after_round)
     cols = ["Place", "ID", "Name", "Rank", "Country", "Club", "GoR", "Start TGoR"]
     cols += [f"after R{r}" for r in range(1, after_round + 1)]
-    cols += ["Games", "Wins", "TGoR"] + list(t.extra_fields)
+    cols += ["Games", "Wins", "Performance", "TGoR"] + list(t.extra_fields)
     rows = []
     for place, pid in enumerate(order, start=1):
         p = t.players[pid]
@@ -56,7 +56,7 @@ def standings_rows(t: Tournament, after_round: int) -> tuple[list[str], list[lis
         rows.append([place, pid, p.name, str(p.rank or ""), p.country, p.club, round(t.start_gor[pid]),
                      round(t.start[pid])]
                     + [round(t.ratings[r][pid]) for r in range(1, after_round + 1)]
-                    + [games, wins, round(t.ratings[after_round][pid])]
+                    + [games, wins, round(t.performance(pid, after_round), 2), round(t.ratings[after_round][pid])]
                     + [extra_value(p, f) for f in t.extra_fields])
     return cols, rows
 

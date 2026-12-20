@@ -122,6 +122,9 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
     <tr><td>best of a group</td><td>The best <i>Number</i> players whose <i>Column</i> is in the group, e.g. Age group
       <code>U7, U11, U15</code> – “best child”. Several groups: one prize per group.</td></tr>
     <tr><td>biggest TGoR gain</td><td>The <i>Number</i> players with the biggest gain since the start.</td></tr>
+    <tr><td>best performance</td><td>The <i>Number</i> players with the most wins above expectation (column <i>Perf.</i>
+      in the standings): wins minus expected wins, with the expectation from both players' real GoR (not capped at
+      the top bar) and the handicap played. Unlike the TGoR gain, it does not favour weaker players, whose ratings move faster.</td></tr>
   </table>
   <p>Empty title = default text in the language of the PDFs. Placeholders in titles: <code>{place}</code>
     <code>{ordinal}</code> <code>{wins}</code> <code>{games}</code> <code>{group}</code> <code>{n}</code>.
@@ -224,7 +227,8 @@ How ratings, pairing and handicap work is explained on the page <a href="{{ url_
   <p>The page <b>Standings</b> shows the current table and everything you need at the end:</p>
   <ul>
     <li><b>Standings</b> – <code>standings.pdf</code> (to put up: name, rank, TGoR with change, opponents per round) and
-      <code>standings.csv</code> (with all columns, including additional data). Always with the latest results.</li>
+      <code>standings.csv</code> (with all columns, including additional data). Always with the latest results. The column
+      <b>Perf.</b> (performance) is wins minus expected wins; hover over it for the explanation.</li>
     <li><b>Wall list</b> – the final places in <code>wall_list.csv</code>. <span class="btnlike">Create</span> it after the
       last round; you may then correct names in it by hand.</li>
     <li><b>EGD result file</b> – the <code>.h9</code> file made from the wall list. Send it to your national rating

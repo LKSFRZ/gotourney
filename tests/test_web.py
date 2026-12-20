@@ -404,6 +404,8 @@ def test_documents_page(make_tournament):
     assert "Standings after round 1" in page(r) and "Needs all results" in page(r)
     assert "before_pairing_round_1" in page(r)                        # automatic backup
     finish(d, 1)
+    html = page(c.get("/documents"))
+    assert "Perf." in html and "+0." in html and "-0." in html          # performance column
     r = c.get("/dashboard")
     assert "Standings &amp; documents" in page(r)
     for action, expect in [("standings", "standings.pdf"), ("wall", "wall_list.csv"), ("h9", ".h9"),

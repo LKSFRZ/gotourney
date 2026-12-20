@@ -48,6 +48,7 @@ class Award:
     gain: float
     group: str = ""          # value of the group field (best_in_group)
     prize_type: str = ""
+    performance: float = 0.0  # wins minus expected wins
 
 
 def ordinal(n: int) -> str:
@@ -82,7 +83,7 @@ def compute_awards(t: Tournament, tr: Translator | None = None) -> tuple[list[Aw
                   "wins": format_wins(t.wins(pid)), "games": games(pid), "group": group_label, "n": n}
         title = prize.title.format(**values) if prize.title else tr.t(f"prize_{prize.type}", **values)
         return Award(title, pid, place_of[pid], t.wins(pid), games(pid),
-                     final[pid] - t.start[pid], group, prize.type)
+                     final[pid] - t.start[pid], group, prize.type, t.performance(pid))
 
     def eligible(prize: Prize, pid: int) -> bool:
         return not (prize.exclusive and pid in awarded)
@@ -100,6 +101,13 @@ def compute_awards(t: Tournament, tr: Translator | None = None) -> tuple[list[Aw
         elif prize.type == "rating_gain":
             by_gain = sorted(order, key=lambda pid: (-(final[pid] - t.start[pid]), place_of[pid]))
             for pid in by_gain:
+                if len(found) >= prize.count:
+                    break
+                if games(pid) and eligible(prize, pid):
+                    found.append(make(prize, pid, len(found) + 1))
+        elif prize.type == "performance":
+            perf = {pid: t.performance(pid) for pid in order}
+            for pid in sorted(order, key=lambda pid: (-round(perf[pid], 9), place_of[pid])):
                 if len(found) >= prize.count:
                     break
                 if games(pid) and eligible(prize, pid):
@@ -238,6 +246,10 @@ def _award_slide(c, t: Tournament, tr: Translator, a: Award, number: int, total:
     stats = [tr.t("award_place", place=a.place),
              tr.t("award_games", wins=format_wins(a.wins), games=a.games),
              tr.t("award_tgor", tgor=f"{t.final_ratings()[a.player]:.0f}", change=f"{a.gain:+.0f}")]
+    if a.prize_type == "performance":
+        value = f"{a.performance:+.2f}"
+        stats.append(tr.t("award_performance",
+                          performance=value.replace(".", ",") if tr.language in ("de", "fr") else value))
     if a.group:
         stats.insert(0, a.group)
     c.setFillColor(TEXT_MUTED)

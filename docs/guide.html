@@ -650,6 +650,14 @@ gotourney standings --round 2  # after round 2</pre>
 <p>Calculates the TGoR of every player after each round and writes <code>standings.csv</code>, for checking
 and for announcing the standings between rounds. Additional player data (5.6) is included as extra
 columns.</p>
+<p>The column <b>Performance</b> (also on the standings page in the browser, <i>Perf.</i>) is the sum of
+<i>actual minus expected result</i> over all games played: wins minus expected wins. The expected result of a game
+comes from the EGD formula with both players' <b>real starting GoR</b> (the GoR column of <code>players.csv</code>,
+not capped at the top bar) and the handicap played; forfeits do not count. Example: +1.2 means 1.2 wins more than
+expected. It measures results against the players' established strength: the top bar and the luck of earlier
+rounds do not change the expectation, and it does not favour weaker players the way the TGoR gain does (their
+ratings move faster). A player above the top bar who plays even games against players at the bar is expected to
+score well over 0.5, so for them winning brings little and losing costs a lot.</p>
 <p>It also writes <code>standings.pdf</code> for printing or posting, in the language set in
 <code>[output]</code> (landscape A4): place, name, rank, country, club, TGoR with its change since the start, and one column
 per round showing whom the player played. A round cell such as <code>○12+</code> means "white against the
@@ -727,6 +735,7 @@ places = [3, 2, 1]</pre>
   <tr><td><code>wins</code></td><td>Everybody with at least this many wins (jigo = ½), in order of place.</td><td><code>min_wins = 4</code></td></tr>
   <tr><td><code>best_in_group</code></td><td>The best placed player(s) of a group, e.g. the strongest child. With <code>groups</code>, one prize per group.</td><td><code>field</code>, <code>values = [...]</code> (one group) or <code>groups = [[...], [...]]</code>, <code>count = 1</code></td></tr>
   <tr><td><code>rating_gain</code></td><td>The biggest TGoR gain (final TGoR minus starting TGoR).</td><td><code>count = 1</code></td></tr>
+  <tr><td><code>performance</code></td><td>The best performance: wins minus expected wins (see 7). Its slide also shows the performance.</td><td><code>count = 1</code></td></tr>
 </table>
 <ul>
   <li><b>title</b> is the slide heading. Without a title, a default in the output language is used (e.g.

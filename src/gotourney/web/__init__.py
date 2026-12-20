@@ -938,7 +938,7 @@ def settings_from_form(f) -> dict:
                 prize["values"] = groups[0]
             elif groups:
                 prize["groups"] = groups
-        if prize["type"] in ("best_in_group", "rating_gain") and f.get(f"pz_count_{i}", "").strip():
+        if prize["type"] in ("best_in_group", "rating_gain", "performance") and f.get(f"pz_count_{i}", "").strip():
             prize["count"] = num(f"pz_count_{i}", int, f"prize {i + 1}: count")
         if f.get(f"pz_exclusive_{i}"):
             prize["exclusive"] = True
@@ -988,7 +988,7 @@ def standings_preview(t) -> list[dict]:
         games = sum(1 for h in t.history[pid] if h.counts_as_played)
         rows.append({"place": place, "name": p.name, "rank": str(p.rank or ""), "country": p.country, "club": p.club,
                      "tgor": round(ratings[pid]), "change": round(ratings[pid] - t.start[pid]),
-                     "wins": t.wins(pid), "games": games})
+                     "wins": t.wins(pid), "games": games, "performance": t.performance(pid, r)})
     return rows
 
 

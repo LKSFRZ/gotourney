@@ -93,6 +93,13 @@ Superseded decisions are ~~struck through~~, followed by what replaced them.
   empty because the EGD assigns it (Q35).
 - The EGD upload matters (Q19). As of Dec 2026, no `.h9` has been uploaded yet.
 
+- **Performance** (Dec 2026): wins minus expected wins over the games played (forfeits excluded).
+  ~~Expectation from the TGoR before each round~~ → **from both players' real starting GoR** (GoR
+  column, not capped) and the handicap played, so neither the top bar nor earlier rounds' luck
+  change it (user's decision). Shown on the standings page ("Perf." / "Leist.") and in
+  `standings.csv`; prize type `performance` (its slide shows the value). Not a tie-break, not a
+  ranking.
+
 ## Files and interfaces
 
 - Python command line tools, with ~~LibreOffice `.ods` files~~ **CSV files** (Dec 2026) as the only

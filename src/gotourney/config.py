@@ -102,6 +102,7 @@ extra_fields = ["Fee paid", "Age group"]    # additional player data (columns in
 #   "best_in_group"  field = "Age group", values = [...] (one group) or groups = [[...], [...]]
 #                    (one prize per group), count = 1  best placed player(s) of the group
 #   "rating_gain"    count = 1                        biggest TGoR gain (final - start)
+#   "performance"    count = 1                        best performance: wins minus expected wins
 # Optional for every prize:
 #   title     = slide heading; placeholders {{place}} {{ordinal}} {{wins}} {{games}} {{group}} {{n}}
 #               (without a title, a default in the output language is used)
@@ -124,7 +125,7 @@ type   = "place"
 places = [3, 2, 1]
 """
 
-PRIZE_TYPES = ("place", "wins", "best_in_group", "rating_gain")
+PRIZE_TYPES = ("place", "wins", "best_in_group", "rating_gain", "performance")
 PRIZE_PLACEHOLDERS = ("place", "ordinal", "wins", "games", "group", "n")
 
 RULE_TYPES = ("avoid_same", "prefer_same", "forbid_same", "require_same")
