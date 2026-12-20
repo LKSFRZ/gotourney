@@ -200,7 +200,7 @@ def pairing_pdf(t: Tournament, rg: RoundGames, path: Path, tr: Translator | None
     return path
 
 
-REGISTERED, NOT_REGISTERED = "\u2713", "\u2717"      # ✓ / ✗ in the standings for later rounds
+REGISTERED, NOT_REGISTERED = "\u2713", "\u2718"      # ✓ / ✘ in the standings for later rounds
 
 
 def round_cell(t: Tournament, pid: int, r: int, place_of: dict[int, int], game=None) -> str:
@@ -339,6 +339,12 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
         style.append(("FONT", (0, 1), (0, -1), bold, body_size))
     for i in range(2, len(data), 2):
         style.append(("BACKGROUND", (0, i), (-1, i), colors.HexColor("#f3f6f9")))
+    # not registered for a later round: bold cross on a grey cell, to be seen at a glance (also in black and white)
+    for y, row in enumerate(data[1:], start=1):
+        for x, cell in enumerate(row):
+            if cell == NOT_REGISTERED:
+                style += [("BACKGROUND", (x, y), (x, y), colors.HexColor("#c8ccd0")),
+                          ("FONT", (x, y), (x, y), bold, body_size)]
     table.setStyle(TableStyle(style))
 
     name = t.cfg.tournament.name or t.directory.resolve().name

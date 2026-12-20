@@ -109,5 +109,5 @@ def test_standings_show_registration_for_later_rounds(make_tournament):
     pdf = w.make_standings(d).pdf
     text = subprocess.run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"], capture_output=True, text=True,
                           encoding="utf-8").stdout
-    assert "R3" in text and text.count("\u2713") == 8 and text.count("\u2717") == 2   # incl. the legend
+    assert "R3" in text and text.count("\u2713") == 8 and text.count("\u2718") == 2   # incl. the legend
     assert "not registered" in text
