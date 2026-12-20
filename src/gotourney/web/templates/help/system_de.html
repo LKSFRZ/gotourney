@@ -124,6 +124,15 @@ neue Wertung         r'  = r + k · con · (S − SE)
   <p>Genau genommen minimiert das Programm die Summe der <b>quadrierten</b> Unterschiede. Durch das Quadrieren ist ein
     großer Unterschied schlimmer als mehrere kleine: Zwei Paare mit je 50 Punkten sind besser als eines mit 0 und eines
     mit 100.</p>
+  {% if cfg.pairing.pair_by == "gor" %}
+  <p>In diesem Turnier zählt der Unterschied der <b>Start-GoR</b> (der echten GoR bei der Anmeldung), nicht der aktuellen
+    TGoR. Vorgabe, Farben und Brettreihenfolge richten sich weiter nach der aktuellen TGoR.</p>
+  {% elif cfg.pairing.pair_by == "cross" %}
+  <p>In diesem Turnier wird die <b>aktuelle TGoR jedes Spielers mit der Start-GoR des Gegners verglichen</b>: Der
+    Unterschied eines Paares ist √(((TGoR<sub>A</sub> − GoR<sub>B</sub>)² + (TGoR<sub>B</sub> − GoR<sub>A</sub>)²) / 2). In
+    Runde 1 ist das derselbe Wert wie der TGoR-Unterschied. Wer 100 Punkte gewonnen hat, trifft auf Spieler, die
+    100 Punkte höher gestartet sind. Vorgabe, Farben und Brettreihenfolge richten sich weiter nach der aktuellen TGoR.</p>
+  {% endif %}
   {% if cfg.pairing.rules %}
   <h3>Auslosungsregeln dieses Turniers</h3>
   <ul>

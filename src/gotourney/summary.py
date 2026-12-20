@@ -66,7 +66,7 @@ def summary_sections(cfg: Config, tr: Translator) -> list[tuple[str, list[str]]]
         start.append(tr.t("sys_bar", bar=_rating(cfg.rating.top_bar, tr)))
     update = [tr.t("sys_update", k=_number(cfg.rating.k_factor, tr)),
               tr.t("sys_example", rating=_rating(2000, tr), gain=f"{gain:.0f}", loss=f"{-loss:.0f}")]
-    pairing = [tr.t("sys_pairing")]
+    pairing = [tr.t({"gor": "sys_pairing_gor", "cross": "sys_pairing_cross"}.get(cfg.pairing.pair_by, "sys_pairing"))]
     for rule in cfg.pairing.rules:
         pairing.append(tr.t("sys_rule_" + rule.type, field=field_name(rule.field, tr), points=_number(rule.points, tr)))
     h = cfg.handicap

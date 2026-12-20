@@ -108,7 +108,7 @@ def test_settings_form_saves_rules_and_clock(make_tournament):
     version = _re.search(r'name="version" value="([^"]+)"', html).group(1)
     form = {"version": version, "name": "Cup", "class": "A", "time": "45", "rounds": "1", "language": "en",
             "translation_file": "translation.toml", "k_factor": "3", "top_bar": "3d", "reduction": "0", "floor": "20k",
-            "komi_even": "7.5", "komi_handicap": "0.5", "random_seed": "1", "gor_outdated_years": "5",
+            "komi_even": "7.5", "komi_handicap": "0.5", "random_seed": "1", "pair_by": "cross", "gor_outdated_years": "5",
             "rank_gor_tolerance": "300", "rule_field_0": "Club", "rule_type_0": "avoid_same", "rule_points_0": "150",
             "xf_name_0": "Fee paid", "xf_values_0": "yes, no", "xf_name_1": "Age group",
             "xf_values_1": "U7, U11, U15, U19, Ü50",
@@ -120,6 +120,8 @@ def test_settings_form_saves_rules_and_clock(make_tournament):
     assert (cfg.game.rules, cfg.game.time_system, cfg.game.canadian_stones, cfg.game.canadian_minutes) == \
         ("chinese", "canadian", 20, 10)
     assert cfg.tournament.time == 45 and cfg.game.byoyomi_seconds == 30      # empty hidden field: kept default
+    assert cfg.pairing.pair_by == "cross"
+    assert 'pair_by      = "cross"' in (d / "tournament.toml").read_text(encoding="utf-8")   # comment kept
     assert "Chinese rules" in page(c.get("/system"))
 
 
@@ -130,3 +132,16 @@ def test_dashboard_lists_the_summary(make_tournament):
     application, c = client_for(d)
     assert f'href="/file/{SUMMARY_FILE}"' in page(c.get("/dashboard"))      # listed before it exists
     assert c.get(f"/file/{SUMMARY_FILE}").mimetype == "application/pdf"      # and created when opened
+
+
+@pytest.mark.parametrize("pair_by, words", [("tgor", "whose TGoR is closest"), ("gor", "starting GoR is closest"),
+                                            ("cross", "close to your current TGoR")])
+def test_summary_and_settings_page_follow_pair_by(make_tournament, pair_by, words):
+    from gotourney.config import load_config
+    from tests.test_web import client_for, page, post
+    d = make_tournament([(2000,), (1990,)], pair_by=f'"{pair_by}"')
+    assert words in text_of(load_config(d), "en")
+    app, c = client_for(d)
+    html = page(c.get("/settings"))
+    assert f'<option value="{pair_by}" selected>' in html
+    assert ("In this tournament" in page(c.get("/system"))) == (pair_by != "tgor")

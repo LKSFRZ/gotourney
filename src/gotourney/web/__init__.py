@@ -750,11 +750,11 @@ def create_app(directory: Path | None = None) -> Flask:
         except workflow.Problem as e:
             flash(str(e), "error")
             return redirect(url_for("dashboard"))
-        from ..config import GAME_RULES, TIME_SYSTEMS, USUAL_KOMI
+        from ..config import GAME_RULES, PAIR_BY, TIME_SYSTEMS, USUAL_KOMI
         from ..i18n import builtin
         from ..summary import game_lines
         return render_template("settings.html", cfg=cfg, settings_version=version, errors=errors,
-                               game_rules=GAME_RULES, time_systems=TIME_SYSTEMS,
+                               game_rules=GAME_RULES, time_systems=TIME_SYSTEMS, pair_by_modes=PAIR_BY,
                                usual_komi={k: f"{v}" for k, v in USUAL_KOMI.items()},
                                clock_text=" ".join(game_lines(cfg, builtin(lang()))),
                                rule_fields=list(RULE_BUILTIN_FIELDS) + list(cfg.registration.extra_fields),
@@ -888,7 +888,8 @@ def settings_from_form(f) -> dict:
         "handicap": {"reduction": num("reduction", int, "reduction"), "floor": rating_value("floor"),
                      "komi_even": num("komi_even"),
                      "komi_handicap": num("komi_handicap")},
-        "pairing": {"random_seed": num("random_seed", int, "random seed"), "rules": []},
+        "pairing": {"random_seed": num("random_seed", int, "random seed"), "pair_by": f.get("pair_by", "tgor"),
+                    "rules": []},
         "registration": {"gor_outdated_years": num("gor_outdated_years", int),
                          "rank_gor_tolerance": num("rank_gor_tolerance", int),
                          "extra_fields": [], "field_values": {}},

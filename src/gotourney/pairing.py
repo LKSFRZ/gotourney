@@ -43,9 +43,26 @@ def handicap_for(cfg: Config, rating_a: float, rating_b: float) -> int:
     return default_handicap(rating_a - rating_b, cfg.handicap.reduction)
 
 
-def pair_cost(r_a: float, r_b: float, extra_points: float = 0.0) -> float:
-    """Cost of a pair: (TGoR difference + points of the rules that apply) squared."""
-    return (abs(r_a - r_b) + extra_points) ** 2
+def pair_difference(pair_by: str, tgor_a: float, tgor_b: float, gor_a: float, gor_b: float) -> float:
+    """How far apart two players are for the pairing (setting pairing.pair_by).
+
+    tgor:  |TGoR_A - TGoR_B|                       (current tournament ratings)
+    gor:   |GoR_A - GoR_B|                         (real starting GoR, not capped at the top bar)
+    cross: sqrt(((TGoR_A - GoR_B)^2 + (TGoR_B - GoR_A)^2) / 2)
+           each player's current TGoR against the other's starting GoR; in round 1 (TGoR = GoR)
+           the same as tgor.
+    """
+    if pair_by == "gor":
+        return abs(gor_a - gor_b)
+    if pair_by == "cross":
+        return math.sqrt(((tgor_a - gor_b) ** 2 + (tgor_b - gor_a) ** 2) / 2)
+    return abs(tgor_a - tgor_b)
+
+
+def pair_cost(difference: float, extra_points: float = 0.0) -> float:
+    """Cost of a pair: (difference + points of the rules that apply) squared. With pair_by = "cross"
+    and no rule points this is ((TGoR_A - GoR_B)^2 + (TGoR_B - GoR_A)^2) / 2."""
+    return (difference + extra_points) ** 2
 
 
 def _norm(value: str) -> str:
@@ -195,7 +212,8 @@ def pair_round(t: Tournament, round_no: int, finalized_games: list[Game] | None 
             points, forbidden, _ = pair_rules(t, a, b)
             if forbidden:
                 continue
-            costs[(a, b)] = pair_cost(ratings[a], ratings[b], points)
+            diff = pair_difference(cfg.pairing.pair_by, ratings[a], ratings[b], t.start_gor[a], t.start_gor[b])
+            costs[(a, b)] = pair_cost(diff, points)
     big = max(costs.values(), default=0.0) + 1.0
     for (a, b), c in costs.items():
         graph.add_edge(a, b, weight=big - c)

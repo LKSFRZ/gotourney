@@ -49,6 +49,9 @@ komi_handicap = 0.5
 
 [pairing]
 random_seed  = 12345         # colour choice and random tie-breaks
+pair_by      = "tgor"        # what "closest opponent" means: "tgor" = current TGoR difference,
+                             # "gor" = difference of the real starting GoR,
+                             # "cross" = each one's TGoR against the other's starting GoR (see the guide)
 
 # Pairing rules: each rule makes some pairs more expensive (or impossible) for the pairing.
 #   field  = a player column: "Club", "Country", "Rank" or an additional field (e.g. "Age group")
@@ -126,6 +129,7 @@ PRIZE_TYPES = ("place", "wins", "best_in_group", "rating_gain")
 PRIZE_PLACEHOLDERS = ("place", "ordinal", "wins", "games", "group", "n")
 
 RULE_TYPES = ("avoid_same", "prefer_same", "forbid_same", "require_same")
+PAIR_BY = ("tgor", "gor", "cross")
 RULE_BUILTIN_FIELDS = ("Club", "Country", "Rank")
 DEFAULT_CLUB_PENALTY = 150.0
 
@@ -215,6 +219,7 @@ def default_rules() -> list[PairingRule]:
 @dataclass
 class PairingSettings:
     random_seed: int = 12345
+    pair_by: str = "tgor"              # one of PAIR_BY: what the pairing minimises (see pairing.pair_difference)
     rules: list[PairingRule] = field(default_factory=default_rules)
 
 
@@ -491,6 +496,7 @@ def parse_config(data: dict) -> Config:
         ),
         pairing=PairingSettings(
             random_seed=_get(p, "random_seed", int, 12345, "pairing"),
+            pair_by=_pair_by(p),
             rules=_rules(p),
         ),
         registration=RegistrationSettings(
@@ -505,6 +511,13 @@ def parse_config(data: dict) -> Config:
     )
     _validate(cfg)
     return cfg
+
+
+def _pair_by(p: dict) -> str:
+    value = _get(p, "pair_by", str, "tgor", "pairing").strip().lower()
+    if value not in PAIR_BY:
+        raise ConfigError(f"pairing.pair_by: {value!r} is not one of {', '.join(PAIR_BY)}")
+    return value
 
 
 def _game(g: dict) -> GameSettings:

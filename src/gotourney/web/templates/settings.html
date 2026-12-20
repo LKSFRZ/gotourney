@@ -139,6 +139,11 @@
   <section class="card">
     <h2>{{ t("st_sec_pairing") }}</h2>
     <div class="fields">
+      <label>{{ t("st_pair_by") }}
+        <select name="pair_by">
+          {% for m in pair_by_modes %}<option value="{{ m }}" {% if cfg.pairing.pair_by == m %}selected{% endif %}>{{ t("st_pb_" ~ m) }}</option>{% endfor %}
+        </select>
+        <span class="help">{{ t("st_pair_by_help") }}</span></label>
       {{ field(t("st_random_seed"), "random_seed", cfg.pairing.random_seed, t("st_seed_help"), type="number", attrs="required") }}
     </div>
     <h3>{{ t("st_rules") }}</h3>

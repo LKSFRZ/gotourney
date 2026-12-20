@@ -272,6 +272,7 @@ anmelden:</p>
   <tr><td><code>komi_handicap</code></td><td>0.5</td><td>Komi in Vorgabepartien.</td></tr>
   <tr><td colspan="3"><b>[pairing]</b></td></tr>
   <tr><td><code>[[pairing.rules]]</code></td><td>Club, avoid_same, 150</td><td>Auslosungsregeln (siehe 6.4). Standardmäßig ist nur die Klubregel aktiv: Paarungen aus demselben Klub zählen, als wäre ihr TGoR-Unterschied 150 Punkte größer.</td></tr>
+  <tr><td><code>pair_by</code></td><td>"tgor"</td><td>Was „nächster Gegner“ bei der Auslosung bedeutet (siehe 6.3): <code>tgor</code> = aktuelle TGoR, <code>gor</code> = echte Start-GoR, <code>cross</code> = TGoR jedes Spielers gegen die Start-GoR des Gegners. Kann zwischen den Runden geändert werden.</td></tr>
   <tr><td><code>random_seed</code></td><td>12345</td><td>Startwert für Zufallsentscheidungen (Farben, Wahl des Jokers, Losentscheid am Ende). Derselbe Startwert ergibt immer dasselbe Ergebnis.</td></tr>
   <tr><td colspan="3"><b>[registration]</b></td></tr>
   <tr><td><code>gor_outdated_years</code></td><td>5</td><td>Warnen, wenn das letzte EGD-Turnier eines Spielers länger her ist.</td></tr>
@@ -547,8 +548,19 @@ Joker oder paaren Sie einen Nachzügler von Hand gegen einen Spieler, der noch n
   gespielten Partien</b>, bei Gleichstand ausgelost. Ist kein Joker vorhanden, bricht das Werkzeug ab und
   bittet Sie, einen zu bestimmen.</li>
   <li><b>Kosten einer Paarung:</b> Jede mögliche Paarung bekommt die Kosten
-  <code>(|TGoR-Unterschied| + Punkte der zutreffenden Auslosungsregeln)²</code> (siehe 6.4; standardmäßig
-  150 Punkte für zwei Spieler desselben Klubs). Paarungen, die in diesem Turnier schon gespielt haben (auch
+  <code>(Unterschied + Punkte der zutreffenden Auslosungsregeln)²</code> (siehe 6.4; standardmäßig
+  150 Punkte für zwei Spieler desselben Klubs). Der Unterschied hängt von der Einstellung <code>pair_by</code> ab:
+  <ul>
+    <li><code>tgor</code> (Standard): <code>|TGoR<sub>A</sub> − TGoR<sub>B</sub>|</code>, die aktuellen Turnierwertungen.</li>
+    <li><code>gor</code>: <code>|GoR<sub>A</sub> − GoR<sub>B</sub>|</code>, die echte Start-GoR (nicht an der Obergrenze
+    gekappt). Ergebnisse ändern nicht, wer wem nahe ist; nur das Verbot von Wiederholungspaarungen.</li>
+    <li><code>cross</code>: <code>√(((TGoR<sub>A</sub> − GoR<sub>B</sub>)² + (TGoR<sub>B</sub> − GoR<sub>A</sub>)²) / 2)</code>,
+    die aktuelle TGoR jedes Spielers gegen die Start-GoR des Gegners. Ohne Regelpunkte sind die Kosten
+    <code>((TGoR<sub>A</sub> − GoR<sub>B</sub>)² + (TGoR<sub>B</sub> − GoR<sub>A</sub>)²) / 2</code>. In Runde 1 ist das
+    dasselbe wie <code>tgor</code>. Beispiel: A ist bei 2000 gestartet und steht jetzt bei 2100, B ist bei 2100
+    gestartet und steht jetzt bei 2000: Unterschied 0, eine ideale Paarung.</li>
+  </ul>
+  Vorgabe, Farben und Brettreihenfolge richten sich immer nach der aktuellen TGoR. Paarungen, die in diesem Turnier schon gespielt haben (auch
   kampflos), und durch eine Regel verbotene Paarungen sind ausgeschlossen.</li>
   <li><b>Optimale Auslosung:</b> Der Blossom-Algorithmus (Maximum Weight Matching) wählt die Auslosung mit
   den kleinsten Gesamtkosten. Durch das Quadrieren werden mehrere mittlere Unterschiede einer einzelnen sehr

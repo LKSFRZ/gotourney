@@ -1,7 +1,7 @@
 import pytest
 
 from gotourney.models import Game, Result
-from gotourney.pairing import (PairingError, default_handicap, full_handicap, pair_cost,
+from gotourney.pairing import (PairingError, default_handicap, full_handicap, pair_cost, pair_difference,
                                pair_round)
 from gotourney.rounds import load_round, save_round
 from gotourney.tournament import Tournament
@@ -22,8 +22,19 @@ def test_default_handicap_reduction_and_cap():
 
 
 def test_pair_cost():
-    assert pair_cost(2000, 1900) == 100 ** 2
-    assert pair_cost(2000, 1900, 150) == 250 ** 2
+    assert pair_cost(100) == 100 ** 2
+    assert pair_cost(100, 150) == 250 ** 2
+
+
+def test_pair_difference():
+    # A started at 2000 and is now 2100, B started at 2100 and is now 2000
+    assert pair_difference("tgor", 2100, 2000, 2000, 2100) == 100
+    assert pair_difference("gor", 2100, 2000, 2000, 2100) == 100
+    assert pair_difference("cross", 2100, 2000, 2000, 2100) == 0
+    # cross: ((TGoR_A - GoR_B)^2 + (TGoR_B - GoR_A)^2) / 2, squared by pair_cost
+    assert pair_cost(pair_difference("cross", 2050, 1900, 2000, 2000)) == pytest.approx((50 ** 2 + 100 ** 2) / 2)
+    # round 1 (TGoR = GoR): all three are the same
+    assert {pair_difference(m, 2000, 1880, 2000, 1880) for m in ("tgor", "gor", "cross")} == {120}
 
 
 def write_results(t, r, games, results):
@@ -162,3 +173,53 @@ def test_pairing_applies_the_floor(make_tournament, floor, stones):
     assert len(games) == 1 and games[0].handicap == stones
     if stones:
         assert games[0].white == 2                                 # the stronger player takes white
+
+
+def _matchings(players):
+    if not players:
+        yield []
+        return
+    a, rest = players[0], players[1:]
+    for i, b in enumerate(rest):
+        for m in _matchings(rest[:i] + rest[i + 1:]):
+            yield [(a, b)] + m
+
+
+@pytest.mark.parametrize("pair_by", ["tgor", "gor", "cross"])
+def test_pair_by_minimises_its_own_cost(make_tournament, pair_by):
+    d = make_tournament([(2000,), (1960,), (1900,), (1850,), (1800,), (1700,)], rounds=2,
+                        k_factor=6, pair_by=f'"{pair_by}"')
+    t = Tournament.load(d)
+    games = pair_round(t, 1).games
+    # upsets: the weaker player of each board wins, so TGoR and GoR order differ in round 2
+    write_results(t, 1, games, [Result.BLACK_WINS if t.start[g.white] > t.start[g.black] else Result.WHITE_WINS
+                                for g in games])
+    t = Tournament.load(d)
+    res = pair_round(t, 2)
+    played = t.played_pairs(before_round=2)
+    tgor = t.rating_before(2)
+
+    def cost(m):
+        return sum(pair_cost(pair_difference(pair_by, tgor[a], tgor[b], t.start_gor[a], t.start_gor[b]))
+                   for a, b in m)
+    best = min(cost(m) for m in _matchings(sorted(t.players)) if all(frozenset(p) not in played for p in m))
+    assert res.total_cost == pytest.approx(best)
+
+
+def test_pair_by_changes_the_pairing(make_tournament):
+    def round_2(pair_by):
+        d = make_tournament([(2000,), (1960,), (1900,), (1850,), (1800,), (1700,)], rounds=2,
+                            k_factor=6, pair_by=f'"{pair_by}"')
+        t = Tournament.load(d)
+        games = pair_round(t, 1).games
+        write_results(t, 1, games, [Result.BLACK_WINS if t.start[g.white] > t.start[g.black]
+                                    else Result.WHITE_WINS for g in games])
+        return {frozenset(g.players()) for g in pair_round(Tournament.load(d), 2).games}
+    assert len({frozenset(round_2(m)) for m in ("tgor", "gor", "cross")}) >= 2
+
+
+def test_pair_by_setting_is_checked(make_tournament):
+    from gotourney.config import ConfigError
+    d = make_tournament([(2000,), (1900,)], pair_by='"elo"')
+    with pytest.raises(ConfigError, match="pair_by"):
+        Tournament.load(d)
