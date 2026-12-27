@@ -149,8 +149,7 @@ new rating        r'  = r + k · con · (S − SE)
 <section id="handicap">
   <h2>Handicap and komi</h2>
   <p>The handicap is <b>one stone per full 100 points</b> of rating difference (always rounded down)
-    {% if cfg.handicap.reduction %}, minus {{ cfg.handicap.reduction }}{% endif %}, at most 9. Players may agree on another handicap
-    before the game; the handicap that was actually played is used for the rating.</p>
+    {% if cfg.handicap.reduction %}, minus {{ cfg.handicap.reduction }}{% endif %}, at most 9.</p>
   {% if cfg.handicap.floor is not none %}
   <p><b>Handicap floor:</b> for the handicap, ratings below {{ "%g"|format(cfg.handicap.floor) }}
     ({{ rank_of(cfg.handicap.floor) }}) count as {{ "%g"|format(cfg.handicap.floor) }}. Ratings of beginners are often far
