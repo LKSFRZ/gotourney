@@ -551,6 +551,7 @@ def make_awards(directory: Path, output: Path | None = None) -> AwardsOutcome:
 def make_summary(directory: Path, output: Path | None = None) -> tuple[Path, list[str]]:
     """The one-page summary of the tournament system (tournament_system.pdf). Needs only the settings."""
     from .config import load_config
+    from .logo import load_logo
     from .printing import PrintError
     from .summary import SUMMARY_FILE, system_summary_pdf
 
@@ -563,7 +564,7 @@ def make_summary(directory: Path, output: Path | None = None) -> tuple[Path, lis
         raise Problem("translation", str(e)) from None
     path = Path(output) if output else Path(directory) / SUMMARY_FILE
     try:
-        system_summary_pdf(cfg, path, tr)
+        system_summary_pdf(cfg, path, tr, load_logo(directory))
     except (PrintError, OSError) as e:
         raise Problem("pdf", f"PDF not written: {e}") from None
     return path, warnings
@@ -1037,10 +1038,12 @@ def backup(directory: Path, reason: str) -> Path | None:
     import datetime as dt
     import zipfile
 
+    from .logo import LOGO_FILES
+
     directory = Path(directory)
     try:
         files = [p for p in directory.iterdir()
-                 if p.is_file() and p.suffix.lower() in BACKUP_SUFFIXES and not p.name.startswith(".~lock")]
+                 if p.is_file() and (p.suffix.lower() in BACKUP_SUFFIXES or p.name in LOGO_FILES) and not p.name.startswith(".~lock")]
         if not files:
             return None
         folder = directory / BACKUP_DIR
@@ -1061,6 +1064,25 @@ def backup(directory: Path, reason: str) -> Path | None:
         return target
     except OSError:
         return None
+
+
+def set_logo(directory: Path, png: bytes | None) -> None:
+    """Store the logo (made by logo.convert_upload), or remove it if None. An existing logo is backed up first."""
+    from .logo import LOGO_FILE, LOGO_FILES
+
+    directory = Path(directory)
+    try:
+        if any((directory / name).is_file() for name in LOGO_FILES):
+            backup(directory, "logo")
+        if png is None:
+            for name in LOGO_FILES:
+                (directory / name).unlink(missing_ok=True)
+            return
+        tmp = directory / (LOGO_FILE + ".tmp")
+        tmp.write_bytes(png)
+        tmp.replace(directory / LOGO_FILE)
+    except OSError as e:
+        raise Problem("logo", f"The logo could not be saved: {e}") from None
 
 
 def list_backups(directory: Path) -> list[dict]:

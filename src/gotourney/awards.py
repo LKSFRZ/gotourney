@@ -6,12 +6,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from reportlab.lib import colors
+from reportlab.lib.utils import ImageReader, simpleSplit
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfgen import canvas as pdfcanvas
 
 from .clubs import ClubList, ClubsError
 from .config import Prize
 from .i18n import Translator, builtin
+from .logo import Logo, load_logo
 from .players import field_value
 from .printing import _register_fonts, star_symbol
 from .rank import Rank
@@ -190,6 +192,34 @@ def _header(c, t: Tournament, tr: Translator, regular: str) -> None:
     c.line(40, SLIDE_H - 52, SLIDE_W - 40, SLIDE_H - 52)
 
 
+def _logo_panel(c, logo: Logo, x: float, top: float, max_w: float, max_h: float) -> tuple[float, float]:
+    """The logo on a white panel (dark logos would vanish on the dark slide). Returns the panel's width and height."""
+    pad = 8
+    w, h = logo.fit(max_w - 2 * pad, max_h - 2 * pad)
+    c.setFillColor(colors.white)
+    c.roundRect(x, top - h - 2 * pad, w + 2 * pad, h + 2 * pad, 8, stroke=0, fill=1)
+    c.drawImage(ImageReader(logo.file()), x + pad, top - h - pad, w, h, mask="auto")
+    return w + 2 * pad, h + 2 * pad
+
+
+def _club_lines(club: str, font: str, size: float, width: float, lines: int = 3) -> tuple[list[str], float]:
+    """The club name broken into at most ``lines`` lines, with the font size that fits."""
+    while True:
+        split = simpleSplit(club, font, size, width)
+        if size <= 9 or (len(split) <= lines and all(pdfmetrics.stringWidth(s, font, size) <= width for s in split)):
+            return split[:lines], size
+        size -= 1
+
+
+def _club_text(c, lines: list[str], font: str, size: float, x: float, middle: float) -> None:
+    c.setFillColor(TEXT_SOFT)
+    c.setFont(font, size)
+    y = middle + (len(lines) - 1) * size * 0.6 - size * 0.35
+    for line in lines:
+        c.drawString(x, y, line)
+        y -= size * 1.2
+
+
 def _medal(c, cx: float, cy: float, award: Award, bold: str) -> None:
     if award.prize_type == "place" and award.place in MEDAL:
         colour, label, size = MEDAL[award.place], str(award.place), 30
@@ -204,9 +234,10 @@ def _medal(c, cx: float, cy: float, award: Award, bold: str) -> None:
     c.drawCentredString(cx, cy - size * 0.36, label)
 
 
-def _title_slide(c, t: Tournament, tr: Translator, regular: str, bold: str) -> None:
+def _title_slide(c, t: Tournament, tr: Translator, regular: str, bold: str, logo: Logo | None = None) -> None:
     _background(c, large=True)
     info = t.cfg.tournament
+    info_club = t.cfg.output.club_name
     name = info.name or t.directory.resolve().name
     size = _fit_size(name, bold, 46, SLIDE_W - 120)
     c.setFillColor(TEXT)
@@ -220,12 +251,35 @@ def _title_slide(c, t: Tournament, tr: Translator, regular: str, bold: str) -> N
         c.setFillColor(TEXT_SOFT)
         c.setFont(regular, 20)
         c.drawCentredString(SLIDE_W / 2, SLIDE_H / 2 - 55, details)
+    # logo and club name side by side, centred above the tournament name
+    top, height, gap = SLIDE_H - 34, 136, 24
+    panel = 0.0
+    if logo:
+        w, h = logo.fit(300 - 16, height - 16)
+        panel = w + 16
+        top -= (height - h - 16) / 2
+    lines, size = _club_lines(info_club, bold, 30, SLIDE_W - 160 - panel - gap) if info_club else ([], 0)
+    text_w = max((pdfmetrics.stringWidth(s, bold, size) for s in lines), default=0)
+    x = (SLIDE_W - panel - text_w - (gap if panel and lines else 0)) / 2
+    if logo:
+        _logo_panel(c, logo, x, top, 300, height)
+        x += panel + gap
+    if lines:
+        _club_text(c, lines, bold, size, x, SLIDE_H - 34 - height / 2)
 
 
 def _award_slide(c, t: Tournament, tr: Translator, a: Award, number: int, total: int,
-                 regular: str, bold: str, clubs: ClubList | None = None) -> None:
+                 regular: str, bold: str, clubs: ClubList | None = None, logo: Logo | None = None) -> None:
     _background(c)
     _header(c, t, tr, regular)
+    # logo and club name in the upper left corner, left of the medal
+    x, top, height = 40.0, SLIDE_H - 66, 88
+    if logo:
+        w, h = _logo_panel(c, logo, x, top, 200, height)
+        x, height = x + w + 14, h
+    if t.cfg.output.club_name:
+        lines, size = _club_lines(t.cfg.output.club_name, bold, 18, SLIDE_W / 2 - 50 - x)
+        _club_text(c, lines, bold, size, x, top - (height if logo else 20) / 2)
     p = t.players[a.player]
     cx = SLIDE_W / 2
     _medal(c, cx, SLIDE_H - 118, a, bold)
@@ -273,14 +327,15 @@ def awards_pdf(t: Tournament, awards: list[Award], path: Path, tr: Translator | 
         clubs = ClubList.load(t.directory)
     except (ClubsError, OSError):
         clubs = None                    # fall back to the club codes
+    logo = load_logo(t.directory)
     if t.cfg.awards.title_slide:
-        _title_slide(c, t, tr, regular, bold)
+        _title_slide(c, t, tr, regular, bold, logo)
         c.showPage()
     for i, a in enumerate(awards, start=1):
-        _award_slide(c, t, tr, a, i, len(awards), regular, bold, clubs)
+        _award_slide(c, t, tr, a, i, len(awards), regular, bold, clubs, logo)
         c.showPage()
     if not awards and not t.cfg.awards.title_slide:
-        _title_slide(c, t, tr, regular, bold)
+        _title_slide(c, t, tr, regular, bold, logo)
         c.showPage()
     c.save()
     return path

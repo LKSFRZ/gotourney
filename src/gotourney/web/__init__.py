@@ -933,6 +933,7 @@ def create_app(directory: Path | None = None) -> Flask:
     def settings_page():
         from .. import settings as st
         from ..config import RULE_BUILTIN_FIELDS, RULE_TYPES, PRIZE_TYPES
+        from ..logo import MAX_UPLOAD, LogoError, convert_upload, load_logo, logo_path
         d = tdir()
         if d is None:
             return redirect(url_for("home", choose=1))
@@ -940,8 +941,12 @@ def create_app(directory: Path | None = None) -> Flask:
         if request.method == "POST":
             try:
                 changes = settings_from_form(request.form)
+                upload = request.files.get("logo")
+                png = convert_upload(upload.read(MAX_UPLOAD + 1)) if upload and upload.filename else None
                 old_fields = st.read_settings(d)[0].registration.extra_fields
                 cfg = st.save_settings(d, changes, request.form.get("version", ""))
+                if png or request.form.get("logo_remove"):
+                    workflow.set_logo(d, png)
                 say("success", "st_saved")
                 if cfg.registration.extra_fields != old_fields:
                     try:
@@ -950,6 +955,8 @@ def create_app(directory: Path | None = None) -> Flask:
                     except workflow.Problem as e:
                         flash(str(e), "error")
                 return redirect(url_for("settings_page"))
+            except LogoError:
+                errors.append(text(lang(), "st_logo_bad"))
             except ValueError as e:
                 errors.append(str(e))
             except workflow.Problem as e:
@@ -962,7 +969,10 @@ def create_app(directory: Path | None = None) -> Flask:
         from ..config import GAME_RULES, PAIR_BY, TIME_SYSTEMS, USUAL_KOMI
         from ..i18n import builtin
         from ..summary import game_lines
-        return render_template("settings.html", cfg=cfg, settings_version=version, errors=errors,
+        logo = logo_path(d)
+        return render_template("settings.html", cfg=cfg, logo_name=logo.name if logo else "",
+                               logo_ok=load_logo(d) is not None, logo_version=logo.stat().st_mtime_ns if logo else 0,
+                               settings_version=version, errors=errors,
                                game_rules=GAME_RULES, time_systems=TIME_SYSTEMS, pair_by_modes=PAIR_BY,
                                usual_komi={k: f"{v}" for k, v in USUAL_KOMI.items()},
                                clock_text=" ".join(game_lines(cfg, builtin(lang()))),
@@ -970,6 +980,15 @@ def create_app(directory: Path | None = None) -> Flask:
                                rule_types=RULE_TYPES,
                                prize_types=PRIZE_TYPES, groups_text=groups_text,
                                standings_columns=standings_column_choices(cfg, lang())), (422 if errors else 200)
+
+    @app.get("/logo")
+    def logo_image():
+        from ..logo import load_logo
+        d = tdir()
+        logo = load_logo(d) if d else None
+        if logo is None:
+            abort(404)
+        return app.response_class(logo.png, mimetype="image/png", headers={"Cache-Control": "no-store"})
 
     # ------------------------------------------------------------ actions
 
@@ -1168,6 +1187,8 @@ def settings_from_form(f) -> dict:
     # a column of an additional field that was just removed goes away from the standings PDF too
     from ..config import STANDINGS_COLUMNS
     fields = {x.lower() for x in changes["registration"]["extra_fields"]}
+    if "club_name" in f:
+        changes["output"]["club_name"] = f.get("club_name", "").strip()
     if f.get("standings_cols_shown"):                       # the form has the column list
         changes["output"]["standings_columns"] = [c for c in f.getlist("standings_col")
                                                   if c in STANDINGS_COLUMNS or c.lower() in fields]

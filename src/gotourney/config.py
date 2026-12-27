@@ -36,6 +36,7 @@ fischer_max      = 0          # ... with at most this many minutes on the clock 
 [output]
 language = "{language}"            # language of the PDFs (pairing, award ceremony): en, de, fr or custom
 translation_file = "translation.toml"   # texts for language = "custom" (example: German)
+club_name = ""               # organising club, printed next to the logo (logo.png or logo.jpg in this folder)
 # Columns of standings.pdf, in this order: "place", "name", "rank", "country", "club",
 # "tgor" (with the change since the start), "start" (starting TGoR), "wins", "performance",
 # "rounds" (the results of each round; in free play each player's games), or an additional field
@@ -290,6 +291,7 @@ class OutputSettings:
     language: str = "en"                        # en, de, fr or custom
     translation_file: str = "translation.toml"
     standings_columns: list[str] = field(default_factory=lambda: list(DEFAULT_STANDINGS_COLUMNS))
+    club_name: str = ""                         # organising club, printed next to the logo
 
 
 @dataclass
@@ -487,7 +489,7 @@ def _output(o: dict) -> OutputSettings:
                if c.strip()]
     if not columns:
         raise ConfigError("output.standings_columns: give at least one column, e.g. [\"place\", \"name\", \"tgor\"]")
-    return OutputSettings(lang, file, columns)
+    return OutputSettings(lang, file, columns, _get(o, "club_name", str, "", "output").strip())
 
 
 def _field_values(g: dict) -> dict[str, list[str]]:

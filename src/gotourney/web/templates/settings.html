@@ -60,7 +60,7 @@
   <div class="msg error"><strong>{{ t("st_errors") }}</strong>{% for e in errors %}<br>{{ e }}{% endfor %}</div>
 {% endif %}
 
-<form method="post" action="{{ url_for('settings_page') }}" class="settings">
+<form method="post" action="{{ url_for('settings_page') }}" class="settings" enctype="multipart/form-data">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <input type="hidden" name="version" value="{{ settings_version }}">
 
@@ -125,6 +125,22 @@
         </select></label>
       {{ field(t("st_translation_file"), "translation_file", cfg.output.translation_file, t("st_translation_help")) }}
     </div>
+    <h3>{{ t("st_logo") }}</h3>
+    <p class="help">{{ t("st_logo_help") }}</p>
+    {% if logo_name and logo_ok %}
+    <div class="logo-now"><img src="{{ url_for('logo_image', v=logo_version) }}" alt="{{ t('st_logo') }}"></div>
+    {% elif logo_name %}
+    <p class="msg warning">{{ t("st_logo_broken", name=logo_name) }}</p>
+    {% endif %}
+    <div class="fields">
+      <label>{{ t("st_logo_replace" if logo_name else "st_logo_choose") }}
+        <input type="file" name="logo" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+        <span class="help">{{ t("st_logo_file_help") }}</span></label>
+      {{ field(t("st_club_name"), "club_name", cfg.output.club_name, t("st_club_name_help")) }}
+    </div>
+    {% if logo_name %}
+    <label class="check"><input type="checkbox" name="logo_remove" value="1"> {{ t("st_logo_remove") }}</label>
+    {% endif %}
     <h3>{{ t("st_standings_columns") }}</h3>
     <p class="help">{{ t("st_standings_columns_help") }}</p>
     <input type="hidden" name="standings_cols_shown" value="1">

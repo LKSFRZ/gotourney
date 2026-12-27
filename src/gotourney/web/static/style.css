@@ -295,6 +295,8 @@ form.settings label { display: flex; flex-direction: column; gap: 3px; font-size
 form.settings label.check { flex-direction: row; align-items: center; gap: 8px; font-weight: normal; font-size: 14px; }
 form.settings input, form.settings select { font-weight: normal; }
 form.settings input[type=checkbox] { width: auto; }
+.logo-now { display: inline-block; padding: 8px; margin: 4px 0 10px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.logo-now img { display: block; max-width: 220px; max-height: 110px; }
 form.settings h3 { margin: 18px 0 4px; font-size: 16px; }
 .help { font-size: 12px; font-weight: normal; color: var(--muted); }
 p.help { margin: 0 0 8px; }

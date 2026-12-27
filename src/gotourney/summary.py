@@ -8,10 +8,12 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate
+from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from .config import Config
 from .i18n import Translator, builtin
+from .logo import Logo
 from .printing import _esc, _register_fonts
 from .rank import Rank
 
@@ -19,6 +21,7 @@ SUMMARY_FILE = "tournament_system.pdf"
 ACCENT = colors.HexColor("#1f4e79")
 MUTED = colors.HexColor("#5f6b76")
 MARGIN = 16 * mm
+WIDTH = A4[0] - 2 * MARGIN - 12           # 12: frame padding
 DASH = "–"
 
 
@@ -96,11 +99,17 @@ def summary_sections(cfg: Config, tr: Translator) -> list[tuple[str, list[str]]]
     ]
 
 
-def _blocks(cfg: Config, tr: Translator, scale: float) -> list[list]:
+def _blocks(cfg: Config, tr: Translator, scale: float, logo: Logo | None = None) -> list[list]:
     """The page as blocks of paragraphs; each section is one block, kept together."""
     regular, bold = _register_fonts()
     size = 13 * scale
-    title = ParagraphStyle("t", fontName=bold, fontSize=30 * scale, leading=35 * scale)
+    title_text, title_size = tr.t("sys_title", tournament=cfg.tournament.name), 30 * scale
+    if logo:                                            # less room: rather a smaller title than a second line
+        logo_w, logo_h = logo.fit(50 * mm * scale, 26 * mm * scale)
+        gap = 14 * scale
+        while title_size > 18 * scale and stringWidth(title_text, bold, title_size) > WIDTH - logo_w - gap:
+            title_size -= 0.5
+    title = ParagraphStyle("t", fontName=bold, fontSize=title_size, leading=title_size * 35 / 30)
     subtitle = ParagraphStyle("s", fontName=regular, fontSize=16 * scale, leading=20 * scale, textColor=MUTED,
                               spaceAfter=10 * scale)
     intro = ParagraphStyle("i", fontName=bold, fontSize=size + 1, leading=(size + 1) * 1.35, spaceAfter=6 * scale)
@@ -108,8 +117,19 @@ def _blocks(cfg: Config, tr: Translator, scale: float) -> list[list]:
                              spaceBefore=11 * scale, spaceAfter=3 * scale)
     body = ParagraphStyle("b", fontName=regular, fontSize=size, leading=size * 1.35, leftIndent=12 * scale,
                           bulletIndent=0, bulletFontName=regular, spaceAfter=3 * scale)
-    blocks = [[Paragraph(_esc(tr.t("sys_title", tournament=cfg.tournament.name)), title),
-               Paragraph(_esc(tr.t("sys_subtitle")), subtitle),
+    head = [Paragraph(_esc(title_text), title),
+            Paragraph(_esc(tr.t("sys_subtitle")), subtitle)]
+    if cfg.output.club_name:
+        club = ParagraphStyle("c", fontName=bold, fontSize=14 * scale, leading=18 * scale, textColor=ACCENT)
+        head.insert(0, Paragraph(_esc(cfg.output.club_name), club))
+    if logo:
+        table = Table([[Image(logo.file(), logo_w, logo_h), head]],
+                      colWidths=[logo_w + gap, WIDTH - logo_w - gap], hAlign="LEFT")
+        table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]
+                                  + [(f"{side}PADDING", (0, 0), (-1, -1), 0)
+                                     for side in ("LEFT", "RIGHT", "TOP", "BOTTOM")]))
+        head = [table, Spacer(1, 10 * scale)]
+    blocks = [[*head,
                Paragraph(_esc(tr.t("sys_free_intro" if cfg.free else "sys_intro")), intro)]]
     for head, paragraphs in summary_sections(cfg, tr):
         blocks.append([Paragraph(_esc(head), heading)]
@@ -125,15 +145,15 @@ def _height(blocks: list[list], width: float) -> float:
     return total
 
 
-def system_summary_pdf(cfg: Config, path: Path, tr: Translator | None = None) -> Path:
+def system_summary_pdf(cfg: Config, path: Path, tr: Translator | None = None, logo: Logo | None = None) -> Path:
     """Write the one-page summary. The text shrinks if many rules would not fit on the page."""
     tr = tr or builtin("en")
     width, height = A4[0] - 2 * MARGIN, A4[1] - 2 * MARGIN
     scale = 1.0
-    blocks = _blocks(cfg, tr, scale)
+    blocks = _blocks(cfg, tr, scale, logo)
     while scale > 0.6 and _height(blocks, width) > height - 8 * mm:
         scale -= 0.05
-        blocks = _blocks(cfg, tr, scale)
+        blocks = _blocks(cfg, tr, scale, logo)
     doc = SimpleDocTemplate(str(path), pagesize=A4, leftMargin=MARGIN, rightMargin=MARGIN, topMargin=MARGIN,
                             bottomMargin=MARGIN, title=tr.t("sys_subtitle"), author="gotourney")
     doc.build([KeepTogether(block) for block in blocks])

@@ -12,14 +12,19 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from reportlab.lib.styles import ParagraphStyle
 
 from .i18n import Translator, builtin
+from .logo import load_logo
 from .rounds import BLACK_STONE, MARKS, WHITE_STONE, RoundGames, player_label
 from .tournament import Tournament
 
 FONT_ENV = "GOTOURNEY_FONT"
+MUTED = colors.HexColor("#5f6b76")
+ACCENT = colors.HexColor("#1f4e79")
+LOGO_H, LOGO_MAX_W = 16 * mm, 45 * mm                  # largest size of the logo on a printout
+MIN_TOP = 7 * mm                                        # printers cannot print closer to the edge
 REQUIRED_CHARS = "\u25cb\u25cf\u2212\u2013\u00b7"     # ○ ● − – ·
 STAR = "\u2605"                                         # ★ (award slides; optional)
 
@@ -103,6 +108,43 @@ def star_symbol() -> str:
     return STAR if _FONTS.get("star") else "*"
 
 
+def _letterhead(directory: Path, cfg, title: str, subtitle: str, width: float, sub_size: float) -> tuple[list, float]:
+    """Title and subtitle of a printout, with the logo and the club name to the left of / above them.
+
+    Returns the flowables and how much higher they are than title and subtitle alone, so that the page can
+    start that much higher and the table keeps its place."""
+    regular, bold = _register_fonts()
+    logo, club = load_logo(directory), cfg.output.club_name
+    logo_w, logo_h = logo.fit(LOGO_MAX_W, LOGO_H) if logo else (0, 0)
+    gap = 10 if logo else 0
+    width -= logo_w + gap
+    title_size = 16.0
+    while title_size > 11 and pdfmetrics.stringWidth(title, bold, title_size) > width:
+        title_size -= 0.5
+    title_style = ParagraphStyle("title", fontName=bold, fontSize=title_size, leading=title_size + 4,
+                                 spaceAfter=2)
+    sub_style = ParagraphStyle("sub", fontName=regular, fontSize=sub_size, leading=sub_size + 3, textColor=MUTED)
+    lines = [Paragraph(_esc(title), title_style)] + ([Paragraph(_esc(subtitle), sub_style)] if subtitle else [])
+    if not logo and not club:
+        return lines, 0.0
+    plain = title_size + 4 + (2 + sub_size + 3 if subtitle else 0)
+    if club:
+        club_size = 10.0
+        while club_size > 7 and pdfmetrics.stringWidth(club, bold, club_size) > width:
+            club_size -= 0.5
+        lines.insert(0, Paragraph(_esc(club), ParagraphStyle("club", fontName=bold, fontSize=club_size,
+                                                             leading=club_size + 3, textColor=ACCENT)))
+        plain_club = club_size + 3
+    else:
+        plain_club = 0.0
+    if not logo:
+        return lines, plain_club
+    head = Table([[Image(logo.file(), logo_w, logo_h), lines]], colWidths=[logo_w + gap, width], hAlign="LEFT")
+    head.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")]
+                             + [(f"{side}PADDING", (0, 0), (-1, -1), 0) for side in ("LEFT", "RIGHT", "TOP", "BOTTOM")]))
+    return [head], max(logo_h, plain + plain_club) - plain
+
+
 def pairing_pdf(t: Tournament, rg: RoundGames, path: Path, tr: Translator | None = None) -> Path:
     tr = tr or builtin("en")
     regular, bold = _register_fonts()
@@ -172,16 +214,10 @@ def pairing_pdf(t: Tournament, rg: RoundGames, path: Path, tr: Translator | None
 
     name = t.cfg.tournament.name or t.directory.resolve().name
     title_text = tr.t("pairing_title", tournament=name, round=rg.number)
-    title_size = 16.0
-    while title_size > 11 and pdfmetrics.stringWidth(title_text, bold, title_size) > usable - 14:  # frame padding
-        title_size -= 0.5
-    title_style = ParagraphStyle("title", fontName=bold, fontSize=title_size, leading=title_size + 4,
-                                 spaceAfter=2)
-    sub_style = ParagraphStyle("sub", fontName=regular, fontSize=10, leading=13,
-                               textColor=colors.HexColor("#5f6b76"))
+    head, extra = _letterhead(t.directory, t.cfg, title_text, tr.t("pairing_boards", n=len(games)),
+                              usable - 14, 10)                                                    # 14: frame padding
     story = [
-        Paragraph(_esc(title_text), title_style),
-        Paragraph(_esc(tr.t("pairing_boards", n=len(games))), sub_style),
+        *head,
         Spacer(1, 6 * mm),
         table,
     ]
@@ -194,7 +230,7 @@ def pairing_pdf(t: Tournament, rg: RoundGames, path: Path, tr: Translator | None
         canvas.restoreState()
 
     doc = SimpleDocTemplate(str(path), pagesize=A4, leftMargin=margin, rightMargin=margin,
-                            topMargin=margin, bottomMargin=18 * mm,
+                            topMargin=max(margin - extra, MIN_TOP), bottomMargin=18 * mm,
                             title=tr.t("pairing_title", tournament=name, round=rg.number))
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
     return path
@@ -354,17 +390,10 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
     else:
         title_text = (tr.t("standings_title", tournament=name, round=after_round) if after_round
                       else tr.t("standings_start", tournament=name))
-    title_size = 16.0
-    while title_size > 11 and pdfmetrics.stringWidth(title_text, bold, title_size) > usable:
-        title_size -= 0.5
-    title_style = ParagraphStyle("title", fontName=bold, fontSize=title_size, leading=title_size + 4,
-                                 spaceAfter=2)
-    sub_style = ParagraphStyle("sub", fontName=regular, fontSize=9, leading=12,
-                               textColor=colors.HexColor("#5f6b76"))
     dates = tr.date_range(t.cfg.tournament.dates)
-    story = [Paragraph(_esc(title_text), title_style)]
-    if dates or t.cfg.tournament.place:
-        story.append(Paragraph(_esc("  ·  ".join(x for x in [t.cfg.tournament.place, dates] if x)), sub_style))
+    story, extra = _letterhead(t.directory, t.cfg, title_text,
+                               "  ·  ".join(x for x in [t.cfg.tournament.place, dates] if x), usable, 9)
+    sub_style = ParagraphStyle("sub", fontName=regular, fontSize=9, leading=12, textColor=MUTED)
     story += [Spacer(1, 4 * mm), table, Spacer(1, 3 * mm),
               Paragraph(_esc(tr.t("standings_free_legend" if t.cfg.free else "standings_legend")
                              + (" · " + tr.t("standings_legend_registered") if rounds and not t.cfg.free
@@ -378,7 +407,7 @@ def standings_pdf(t: Tournament, after_round: int, path: Path, tr: Translator | 
         canvas.restoreState()
 
     doc = SimpleDocTemplate(str(path), pagesize=(page_w, page_h), leftMargin=margin, rightMargin=margin,
-                            topMargin=margin, bottomMargin=14 * mm, title=title_text)
+                            topMargin=max(margin - extra, MIN_TOP), bottomMargin=14 * mm, title=title_text)
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
     return path
 
@@ -488,15 +517,8 @@ def alphabetical_pdf(t: Tournament, rg: RoundGames, path: Path, tr: Translator |
 
     name = t.cfg.tournament.name or t.directory.resolve().name
     title_text = tr.t("alpha_title", tournament=name, round=rg.number)
-    title_size = 16.0
-    while title_size > 11 and pdfmetrics.stringWidth(title_text, bold, title_size) > usable:
-        title_size -= 0.5
-    title_style = ParagraphStyle("title", fontName=bold, fontSize=title_size, leading=title_size + 4,
-                                 spaceAfter=2)
-    sub_style = ParagraphStyle("sub", fontName=regular, fontSize=10, leading=13,
-                               textColor=colors.HexColor("#5f6b76"))
-    story = [Paragraph(_esc(title_text), title_style),
-             Paragraph(_esc(tr.t("pairing_boards", n=len(rg.games))), sub_style),
+    head, extra = _letterhead(t.directory, t.cfg, title_text, tr.t("pairing_boards", n=len(rg.games)), usable, 10)
+    story = [*head,
              Spacer(1, 4 * mm), table]
 
     def footer(canvas, doc):
@@ -507,6 +529,6 @@ def alphabetical_pdf(t: Tournament, rg: RoundGames, path: Path, tr: Translator |
         canvas.restoreState()
 
     doc = SimpleDocTemplate(str(path), pagesize=A4, leftMargin=margin, rightMargin=margin,
-                            topMargin=12 * mm, bottomMargin=14 * mm, title=title_text)
+                            topMargin=max(12 * mm - extra, MIN_TOP), bottomMargin=14 * mm, title=title_text)
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
     return path

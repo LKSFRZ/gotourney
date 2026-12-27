@@ -29,7 +29,7 @@ so every step can be checked and edited by hand. Features:
 - **Free play** for side tournaments: no rounds, players choose their opponents and play as many games as
   they like. The director keeps a list of players looking for a game, the program suggests opponents, sets
   handicap and colours, and rates every game with TGoR. Prizes can require a minimum number of games.
-- PDFs in English, German, French or a custom language.
+- PDFs in English, German, French or a custom language, with your logo and club name if you like.
 
 The full documentation is in [`Guide.pdf`](Guide.pdf) (English) and
 [`Anleitung.pdf`](Anleitung.pdf) (German). Directors who use the program (not the command line) need only
