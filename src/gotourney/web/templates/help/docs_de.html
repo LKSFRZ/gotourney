@@ -21,37 +21,37 @@
 
 {% block article %}
 <h1>Dokumentation</h1>
-<p class="lead">Alles, was Sie brauchen, um mit diesem Programm ein Turnier auszurichten – vom Anlegen bis zur
+<p class="lead">Alles, was du brauchst, um mit diesem Programm ein Turnier auszurichten – vom Anlegen bis zur
 EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt die Seite
 <a href="{{ url_for('system_page') }}">Turniersystem</a>.</p>
 
 <section id="how">
   <h2>So funktioniert das Programm</h2>
   <ul>
-    <li><b>Browser:</b> Das Programm läuft auf Ihrem Computer und wird in Ihrem Webbrowser angezeigt. Niemand sonst kann
+    <li><b>Browser:</b> Das Programm läuft auf deinem Computer und wird in deinem Webbrowser angezeigt. Niemand sonst kann
       darauf zugreifen; das Internet braucht es nur für die Spielersuche in der EGD.</li>
     <li><b>Dateien:</b> Jedes Turnier ist ein Ordner mit wenigen Dateien – Einstellungen, Spieler, eine Datei pro Runde.
       Diese Dateien sind die einzige Aufzeichnung: Es gibt keine versteckte Datenbank. Jede Seite liest sie neu, jeder
       Knopf schreibt sie.</li>
-    <li><b>LibreOffice oder Excel:</b> Spieler- und Rundendateien sind Tabellen (<code>.csv</code>). Sie können sie
+    <li><b>LibreOffice oder Excel:</b> Spieler- und Rundendateien sind Tabellen (<code>.csv</code>). Du kannst sie
       jederzeit in LibreOffice Calc oder Excel öffnen, prüfen, ändern und speichern – die Browserseite aktualisiert sich
-      nach wenigen Sekunden. Browser und Tabellenprogramm sind gleichwertig: Nehmen Sie für jeden Schritt, was bequemer ist.</li>
+      nach wenigen Sekunden. Browser und Tabellenprogramm sind gleichwertig: Nimm für jeden Schritt, was bequemer ist.</li>
     <li><b>Nächster Schritt:</b> Die <b>Übersicht</b> zeigt immer, was als Nächstes zu tun ist, mit den passenden Knöpfen.</li>
   </ul>
 </section>
 
 <section id="start">
   <h2>Start und Turniere</h2>
-  <p>Starten Sie das Programm (<code>GoTournament</code> oder <code>gotourney web</code> auf der Kommandozeile). Ein kleines
+  <p>Starte das Programm (<code>GoTournament</code> oder <code>gotourney web</code> auf der Kommandozeile). Ein kleines
     Fenster erscheint und der Browser öffnet sich. Das Fenster hat <span class="btnlike">Im Browser öffnen</span> (falls
-    Sie den Tab geschlossen haben), <span class="btnlike">Turnierordner öffnen …</span> und
-    <span class="btnlike">Beenden</span>. Wenn Sie das Fenster schließen, endet das Programm; alle Daten sind bereits
+    du den Tab geschlossen hast), <span class="btnlike">Turnierordner öffnen …</span> und
+    <span class="btnlike">Beenden</span>. Wenn du das Fenster schließt, endet das Programm; alle Daten sind bereits
     gespeichert.</p>
   <ul>
     <li><b>Neues Turnier:</b> Auf der Seite <b>Turniere</b> Namen, Format (Runden oder
       <a href="#free">freies Spiel</a>), Rundenzahl und Sprache der Ausdrucke eingeben. Das
-      Programm legt einen Ordner in <code>Dokumente/Go-Turniere</code> an; Sie können einen anderen Ordner wählen.</li>
-    <li><b>Ihre Turniere</b> zeigt die zuletzt geöffneten Turniere und alle Turniere in diesem Ordner.</li>
+      Programm legt einen Ordner in <code>Dokumente/Go-Turniere</code> an; du kannst einen anderen Ordner wählen.</li>
+    <li><b>Deine Turniere</b> zeigt die zuletzt geöffneten Turniere und alle Turniere in diesem Ordner.</li>
     <li><b>Woanders</b> (USB-Stick, geteilter Ordner): <span class="btnlike">Turnierordner öffnen …</span> im Fenster, oder
       den Pfad unter <i>Turnier öffnen</i> eingeben.</li>
     <li><b>Sprache:</b> <b>EN / DE</b> oben rechts wechselt die Seiten. Die Sprache der PDFs ist eine Einstellung.</li>
@@ -62,14 +62,14 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <h2>Einstellungen</h2>
   <p>Die Seite <b>Einstellungen</b> bearbeitet <code>tournament.toml</code> im Turnierordner. Jede Änderung wird vor dem
     Speichern geprüft; ist etwas falsch, wird nichts gespeichert und das Problem erklärt. Erklärungen und Kommentare in
-    der Datei bleiben erhalten, Sie können sie also auch in einem Texteditor bearbeiten.</p>
+    der Datei bleiben erhalten, du kannst sie also auch in einem Texteditor bearbeiten.</p>
   <h3>Turnier</h3>
   <p>Name, Ort (<code>DE, Musterstadt</code>), Daten, EGD-Klasse (A–D) und ein Kommentar für die EGD – das alles
     kommt in die EGD-Ergebnisdatei. Die <b>Rundenzahl</b> lässt sich später ändern, aber nicht unter die Zahl der schon
     ausgelosten Runden.</p>
   <h3>Regeln und Bedenkzeit</h3>
   <p><b>Regeln:</b> japanisch, chinesisch oder AGA (oder nicht angegeben). Die Wahl setzt das übliche Komi für Partien
-    ohne Vorgabe (japanisch 6,5, chinesisch und AGA 7,5); Sie können es danach ändern. Die <b>Grundbedenkzeit</b> ist die
+    ohne Vorgabe (japanisch 6,5, chinesisch und AGA 7,5); du kannst es danach ändern. Die <b>Grundbedenkzeit</b> ist die
     Zeit pro Spieler in Minuten (steht auch in der EGD-Ergebnisdatei). <b>Nach der Grundbedenkzeit:</b></p>
   <table class="info">
     <tr><td><b>nichts (Sudden Death)</b></td><td>Wer die Zeit überschreitet, verliert.</td></tr>
@@ -84,8 +84,8 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <h3>Ausdrucke</h3>
   <p>Sprache aller PDFs: Englisch, Deutsch, Französisch oder <i>eigene</i>. Bei <i>eigene</i> kommen die Texte aus einer
     Übersetzungsdatei im Turnierordner (<code>translation.toml</code>, mit einem deutschen Beispiel angelegt).</p>
-  <p><b>Spalten der Tabelle (PDF):</b> Kreuzen Sie die Spalten an, die gedruckt werden sollen, und ordnen Sie sie mit den
-    Pfeilen. Neben Platz, Name, Rang, Land, Klub und TGoR gibt es die Start-TGoR, die Siege, die Leistung und Ihre
+  <p><b>Spalten der Tabelle (PDF):</b> Kreuze die Spalten an, die gedruckt werden sollen, und ordne sie mit den
+    Pfeilen. Neben Platz, Name, Rang, Land, Klub und TGoR gibt es die Start-TGoR, die Siege, die Leistung und deine
     zusätzlichen Spielerangaben. <i>Ergebnisse jeder Runde</i> sind die Spalten der Kreuztabelle (im freien Spiel: die
     Partien jedes Spielers der Reihe nach).</p>
   <h3>Wertung, Vorgabe und Komi</h3>
@@ -101,7 +101,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   </table>
   <h3>Auslosung</h3>
   <p><b>Nächster Gegner nach</b> legt fest, was die Auslosung klein hält: die aktuelle TGoR (Standard) oder die Start-TGoR (siehe <a href="{{ url_for('system_page') }}#pairing">Turniersystem</a>).
-    Vorgabe, Farben und Brettreihenfolge richten sich immer nach der aktuellen TGoR. Sie können es zwischen den Runden ändern.</p>
+    Vorgabe, Farben und Brettreihenfolge richten sich immer nach der aktuellen TGoR. Du kannst es zwischen den Runden ändern.</p>
   <p>Der <b>Zufallsstartwert</b> legt alle Zufallsentscheidungen fest (Farben, Joker, Gleichstände): Gleicher Wert ergibt
     gleiche Auslosung.</p>
   <p><b>Auslosungsregeln</b> beziehen sich auf eine Spalte – Klub, Land, Rang oder eine zusätzliche Angabe – und wirken
@@ -123,7 +123,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <p><b>Zusätzliche Spielerangaben</b> sind eigene Spalten, z. B. <i>Fee paid</i> (Startgeld bezahlt) oder <i>Age group</i>
     (Altersklasse). Mit Werten (<code>yes, no</code>) wird das Feld eine Auswahlliste, ohne ist es freier Text. Es gibt nur
     die Felder, die hier stehen: Sie erscheinen im Anmeldeformular, in <code>players.csv</code> und in der Tabelle.
-    Entfernen Sie ein Feld, verschwindet es (seine Spalte in <code>players.csv</code> bleibt nur, wenn noch Daten darin
+    Entfernst du ein Feld, verschwindet es (seine Spalte in <code>players.csv</code> bleibt nur, wenn noch Daten darin
     stehen). Eine Regel oder ein Preis, der ein Feld nutzt, muss vorher entfernt werden.</p>
   <h3>Siegerehrung</h3>
   <p>Preise werden als Folien gezeigt, eine pro Preisträger, in der Reihenfolge der Liste (den 1. Platz ans Ende setzen,
@@ -148,16 +148,16 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <h2>Spieler anmelden</h2>
   <p>Die Spielerseite ist eine Tabelle aller Spieler mit allen Angaben. Darüber stehen die EGD-Suche und
     <span class="btnlike">Spieler hinzufügen</span>. Gespeichert wird erst mit <span class="btnlike">Änderungen
-    speichern</span> unter der Tabelle – Sie können also viele Spieler hinzufügen und andere korrigieren, bevor Sie
-    speichern.</p>
+    speichern</span> unter der Tabelle – du kannst also viele Spieler hinzufügen und andere korrigieren, bevor du
+    speicherst.</p>
   <ol>
     <li><b>In der EGD suchen:</b> einen Teil des Namens ins Suchfeld tippen, Vor- und Nachname in beliebiger
-      Reihenfolge (<code>becker a</code>, <code>anna beck</code>), oder die EGD-PIN. Umlaute können Sie als
+      Reihenfolge (<code>becker a</code>, <code>anna beck</code>), oder die EGD-PIN. Umlaute kannst du als
       <code>ue</code>, <code>u</code> oder <code>ü</code> tippen. Spieler mit der Maus oder den Pfeiltasten und Enter
       wählen – oben in der Tabelle kommt eine ausgefüllte Zeile hinzu, mit der aktuellen GoR aus der EGD, und das
-      Suchfeld ist frei für den nächsten Spieler. Ein schon angemeldeter Spieler ist markiert; wählen Sie ihn, springt
+      Suchfeld ist frei für den nächsten Spieler. Ein schon angemeldeter Spieler ist markiert; wählst du ihn, springt
       die Seite zu seiner Zeile.</li>
-    <li><b>Prüfen</b> Sie Rang, GoR und Klub in den neuen Zeilen. Ein Hinweis über der Tabelle sagt, wenn eine GoR
+    <li><b>Prüfe</b> Rang, GoR und Klub in den neuen Zeilen. Ein Hinweis über der Tabelle sagt, wenn eine GoR
       veraltet sein könnte.</li>
     <li><b>Runden:</b> die Runden abwählen, die der Spieler verpasst (R1, R2, …). <b>Joker:</b> ankreuzen, wenn der
       Spieler bei ungerader Spielerzahl aussetzen darf.</li>
@@ -167,10 +167,10 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <ul>
     <li><b>Nicht in der EGD:</b> <span class="btnlike">Spieler hinzufügen</span> fügt eine leere Zeile ein; die
       Angaben dort eintragen. Name und Rang genügen; eine leere GoR wird aus dem Rang genommen.</li>
-    <li><b>Ohne Internet:</b> Die EGD-Spielerliste liegt auf Ihrem Computer, die Suche funktioniert also auch im
+    <li><b>Ohne Internet:</b> Die EGD-Spielerliste liegt auf deinem Computer, die Suche funktioniert also auch im
       Spiellokal ohne Internet. Beim Start lädt das Programm eine neue Liste, wenn die gespeicherte älter als einen Tag ist
       (solange das Programm geschlossen ist, passiert nichts, und ein laufendes Programm behält die Liste vom Start).
-      <span class="btnlike">EGD-Liste aktualisieren</span> lädt sie sofort. Tipp: Starten Sie das Programm am Tag vor dem
+      <span class="btnlike">EGD-Liste aktualisieren</span> lädt sie sofort. Tipp: Starte das Programm am Tag vor dem
       Turnier einmal mit Internet.</li>
     <li><b>Spieler ändern:</b> beliebige Werte direkt in der Tabelle ändern (Name, Rang, GoR, Klub, Runden, Joker,
       Notizen, zusätzliche Angaben – bei beliebig vielen Spielern), dann auf <span class="btnlike">Änderungen
@@ -184,8 +184,8 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     <li>Alles steht in <code>players.csv</code>. Jeder Spieler hat eine feste <b>ID</b>, die die Rundendateien verwenden.</li>
   </ul>
   <h3>Spieler von Hand in players.csv eintragen</h3>
-  <p>Sie können Spieler auch direkt in LibreOffice oder Excel in <code>players.csv</code> eintragen – etwa von einer Papierliste.
-    Lassen Sie die <b>ID</b> leer und tragen Sie nur ein, was Sie haben: eine <b>EGD-PIN</b> oder einen <b>Namen</b>
+  <p>Du kannst Spieler auch direkt in LibreOffice oder Excel in <code>players.csv</code> eintragen – etwa von einer Papierliste.
+    Lass die <b>ID</b> leer und trage nur ein, was du hast: eine <b>EGD-PIN</b> oder einen <b>Namen</b>
     (Nachname, am besten auch Vorname). Leere Rundenzellen bedeuten „spielt mit“; <code>-</code> heißt: diese Runde nicht.</p>
   <p>Solche Spieler erscheinen sofort in der Spielerliste (markiert mit <i>aus players.csv</i>) und werden wie alle
     anderen ausgelost; ihre IDs kommen bei der nächsten Änderung in die Datei, spätestens beim Auslosen der nächsten Runde.</p>
@@ -193,11 +193,11 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     <li>Der Kasten <i>Von Hand in players.csv eingetragene Spieler: bitte prüfen</i> oben auf der Seite zeigt jede
       solche Zeile. <b>Eine PIN, die die EGD kennt</b>: zeigt den EGD-Spieler, dessen Daten ergänzt werden – Name in
       EGD-Schreibweise, Land, Klub, Rang, GoR. <b>Ein Name</b>: den EGD-Spieler aus der Liste ähnlicher Namen wählen;
-      nichts wird übernommen, ohne dass Sie es sehen. Ein einzelner EGD-Spieler mit genau diesem Namen ist vorgewählt,
+      nichts wird übernommen, ohne dass du es siehst. Ein einzelner EGD-Spieler mit genau diesem Namen ist vorgewählt,
       außer das Eingetragene (Land, Klub oder ein weit abweichender Rang) passt nicht zu ihm. <b>Ein Name oder eine PIN,
       die die EGD nicht kennt</b>, kann ein Tippfehler sein: in <code>players.csv</code> korrigieren oder mit
       <i>nicht in der EGD</i> bestätigen (dann braucht die Zeile einen Rang).
-      <span class="btnlike">Spieler vervollständigen</span> erledigt das für alle Zeilen; Ihre Eingaben bleiben erhalten.</li>
+      <span class="btnlike">Spieler vervollständigen</span> erledigt das für alle Zeilen; deine Eingaben bleiben erhalten.</li>
     <li><b>Alles andere</b> (z. B. ein fehlender Rang): in der Zeile des Spielers in der Tabelle eintragen und auf
       <span class="btnlike">Änderungen speichern</span> klicken.</li>
     <li><b>Rang fehlt:</b> Solche Spieler sind in der Liste und in der Übersicht markiert. Ohne Rang (oder GoR) können sie
@@ -217,16 +217,16 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <ul>
     <li><b>Brett festhalten</b> 📌 – das Brett bleibt beim erneuten Auslosen erhalten. <b>Brett freigeben</b> macht das
       rückgängig.</li>
-    <li><b>Farben tauschen</b>, <b>Vorgabe setzen</b> (mit Steinen nimmt immer der schwächere Spieler Schwarz). Halten Sie
+    <li><b>Farben tauschen</b>, <b>Vorgabe setzen</b> (mit Steinen nimmt immer der schwächere Spieler Schwarz). Halte
       das Brett zusätzlich fest, wenn die Änderung ein erneutes Auslosen überstehen soll.</li>
     <li><b>Brett auflösen</b> – beide Spieler sind wieder frei; <span class="btnlike">Neu auslosen</span> gibt ihnen neue Gegner.</li>
   </ul>
   <p><b>Zwei Spieler von Hand paaren:</b> Weiß, Schwarz und wahlweise die Vorgabe wählen. Sie bekommen ein festes Brett;
     ihre bisherigen Gegner werden neu ausgelost.</p>
   <p><b>Neu auslosen</b> ersetzt alle Bretter, die nicht festgehalten sind – nützlich nach einer späten Absage oder Anmeldung.</p>
-  <p>In LibreOffice oder Excel können Sie eine Paarung auch selbst in <code>round_N.csv</code> eintragen: Spieler-IDs oder einfach
+  <p>In LibreOffice oder Excel kannst du eine Paarung auch selbst in <code>round_N.csv</code> eintragen: Spieler-IDs oder einfach
     Namen (<code>Becker</code>, <code>becker a</code>). Namen werden den Spielern zugeordnet und zur Bestätigung angezeigt;
-    markieren Sie solche Bretter in der Spalte <i>Finalized</i>, damit sie erhalten bleiben.</p>
+    markiere solche Bretter in der Spalte <i>Finalized</i>, damit sie erhalten bleiben.</p>
   <div class="box warn">Eine Runde kann erst ausgelost werden, wenn alle Ergebnisse der vorigen Runden eingetragen sind.
     Eine Partie, die nicht gespielt wird, wird als kampflos eingetragen.</div>
 </section>
@@ -252,7 +252,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     <tr><td>Weiß gewinnt kampflos</td><td>x!</td><td></td><td></td></tr>
     <tr><td>Beide verlieren kampflos</td><td>!</td><td></td><td>!</td></tr>
   </table>
-  <p>Die Spalten <b>Handicap</b> und <b>Komi</b> dürfen Sie ändern, wenn die Spieler etwas anderes vereinbart haben.
+  <p>Die Spalten <b>Handicap</b> und <b>Komi</b> darfst du ändern, wenn die Spieler etwas anderes vereinbart haben.
     <span class="btnlike">Ergebnisse prüfen</span> zeigt fehlende oder ungültige Einträge.</p>
   <p>Sind alle Ergebnisse da, bietet die Übersicht die Tabelle und die nächste Runde an. Ein Ergebnis einer früheren Runde
     lässt sich auch später noch korrigieren: Die Wertungen werden neu berechnet, die Auslosungen späterer Runden bleiben,
@@ -261,15 +261,15 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
 
 <section id="documents">
   <h2>Tabelle und Dokumente</h2>
-  <p>Die Seite <b>Tabelle</b> zeigt den aktuellen Stand und alles, was Sie am Ende brauchen:</p>
+  <p>Die Seite <b>Tabelle</b> zeigt den aktuellen Stand und alles, was du am Ende brauchst:</p>
   <ul>
     <li><b>Tabelle</b> – <code>standings.pdf</code> (zum Aushängen: Name, Rang, TGoR mit Änderung, Gegner pro Runde und ✓ / ✘ für angemeldet / nicht angemeldet in den kommenden Runden) und
       <code>standings.csv</code> (mit allen Spalten, auch den zusätzlichen Angaben). Immer mit den neuesten Ergebnissen. Die
       Spalte <b>Leist.</b> (Leistung) ist Siege minus erwartete Siege; mit der Maus darüber erscheint die Erklärung.</li>
     <li><b>Wandtabelle</b> – die Endplätze in <code>wall_list.csv</code>. Nach der letzten Runde
-      <span class="btnlike">Erstellen</span>; danach können Sie Namen darin von Hand korrigieren.</li>
-    <li><b>EGD-Ergebnisdatei</b> – die <code>.h9</code>-Datei, aus der Wandtabelle erstellt. Schicken Sie sie an den
-      Ratingverantwortlichen Ihres Landesverbands. Eine Vorschau des Inhalts steht auf der Seite.</li>
+      <span class="btnlike">Erstellen</span>; danach kannst du Namen darin von Hand korrigieren.</li>
+    <li><b>EGD-Ergebnisdatei</b> – die <code>.h9</code>-Datei, aus der Wandtabelle erstellt. Schicke sie an den
+      Ratingverantwortlichen deines Landesverbands. Eine Vorschau des Inhalts steht auf der Seite.</li>
     <li><b>Turniersystem (1 Seite)</b> – <code>tournament_system.pdf</code>: die Regeln dieses Turniers in Kürze, mit
       seinen Einstellungen, zum Aushängen neben der Auslosung. Auch auf der Seite <i>Turniersystem</i>.</li>
     <li><b>Siegerehrung</b> – <code>awards.pdf</code>, Folien im Format 16:9 mit den Preisträgern. Öffnen und im Vollbild
@@ -284,28 +284,28 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
 <section id="free">
   <h2>Freies Spiel (Nebenturniere)</h2>
   <p>Im freien Spiel gibt es keine Runden auszulosen: Die Spieler suchen sich ihre Gegner selbst und spielen so viele
-    Partien, wie sie möchten. Wählen Sie beim Anlegen des Turniers das Format <i>Freies Spiel</i>; es lässt sich später
+    Partien, wie sie möchten. Wähle beim Anlegen des Turniers das Format <i>Freies Spiel</i>; es lässt sich später
     nicht ändern. Die Spieler werden wie gewohnt angemeldet (ohne Runden und Joker). Alles Weitere geschieht auf der
     Seite <b>Partien</b>:</p>
   <ul>
-    <li><b>Suchen eine Partie:</b> Wenn Spieler zu Ihnen kommen und eine Partie suchen, geben Sie ihren Namen ein und
-      klicken auf <span class="btnlike">In die Liste</span>. Für jeden schlägt das Programm bis zu drei Gegner aus der
+    <li><b>Suchen eine Partie:</b> Wenn Spieler zu dir kommen und eine Partie suchen, gib ihren Namen ein und
+      klicke auf <span class="btnlike">In die Liste</span>. Für jeden schlägt das Programm bis zu drei Gegner aus der
       Liste vor: mit ähnlicher TGoR, gegen die sie noch nicht gespielt haben, unter Beachtung der Paarungsregeln aus den
       Einstellungen. Warten mehr als zwei Spieler, schlägt es auch Paarungen für alle vor.</li>
-    <li><b>Partie beginnen:</b> Klicken Sie einen Vorschlag an, oder tragen Sie unter <i>Partie beginnen</i> zwei Spieler
+    <li><b>Partie beginnen:</b> Klicke einen Vorschlag an, oder trage unter <i>Partie beginnen</i> zwei Spieler
       ein (für Spieler, die sich verabredet haben; Wiederholungen sind erlaubt). Vorgabe, Komi und Farben ergeben sich
-      wie im Rundenformat aus der aktuellen TGoR; vereinbaren die Spieler eine andere Vorgabe, wählen Sie sie vor dem
+      wie im Rundenformat aus der aktuellen TGoR; vereinbaren die Spieler eine andere Vorgabe, wähle sie vor dem
       Beginn unter <i>Vorgabe</i>. Beide Spieler verlassen die Liste.</li>
     <li><b>Vorgabe ändern:</b> Jede laufende Partie hat in ihrer Zeile eine Auswahl <i>Vorgabe</i> (das Komi passt sich
       an; mit Steinen nimmt der Schwächere Schwarz) und <span class="btnlike">Farben tauschen</span>. Hat die Partie
-      schon ein Ergebnis, löschen Sie es zuerst.</li>
+      schon ein Ergebnis, lösche es zuerst.</li>
     <li><b>Ergebnisse:</b> Laufende Partien stehen mit denselben Ergebnisknöpfen wie auf einer Rundenseite da. Eine
       beendete Partie lässt sich unter <i>Beendete Partien</i> noch korrigieren. Eine versehentlich begonnene Partie kann
       gelöscht werden, solange sie kein Ergebnis hat.</li>
     <li><b>Wertung:</b> nach TGoR, die sich nach jeder Partie ändert. Für Preise kann eine Mindestzahl an Partien gelten
       (<i>Mind. Partien</i> in den Preiseinstellungen; ein neues Turnier im freien Spiel beginnt mit 3). Bei Platzpreisen
       werden die Plätze unter den Spielern mit genug Partien gezählt.</li>
-    <li><b>Am Ende</b> (keine Partie läuft mehr) erstellen Sie wie gewohnt auf der Seite <b>Tabelle</b> die Wandtabelle,
+    <li><b>Am Ende</b> (keine Partie läuft mehr) erstellst du wie gewohnt auf der Seite <b>Tabelle</b> die Wandtabelle,
       die EGD-Datei und die Folien für die Siegerehrung.</li>
   </ul>
   <p>Im Hintergrund legt das Programm jede Partie in die erste Runde nach der letzten Runde der beiden Spieler, sodass
@@ -331,7 +331,7 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
     <tr><td><code>clubs.csv</code> (freiwillig)</td><td>Zusätzliche oder korrigierte Klubnamen: <code>Kürzel,Name</code></td></tr>
     <tr><td><code>backups/</code></td><td>Automatische Sicherungen</td></tr>
   </table>
-  <p>Wenn Sie eine Datei in LibreOffice oder Excel ändern: beim Speichern das <b>CSV-Format behalten</b> und die Datei
+  <p>Wenn du eine Datei in LibreOffice oder Excel änderst: beim Speichern das <b>CSV-Format behalten</b> und die Datei
     danach <b>schließen</b>. Solange eine Datei dort offen ist (🔒), ändert das Programm sie nicht.</p>
 </section>
 
@@ -347,18 +347,18 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <h2>Probleme und Lösungen</h2>
   <h3>„… ist in einem anderen Programm geöffnet“</h3>
   <p>Datei in LibreOffice oder Excel speichern (CSV-Format behalten), schließen und erneut klicken. Ist LibreOffice abgestürzt, liegt
-    vielleicht noch eine Sperrdatei <code>.~lock.…#</code> im Ordner; löschen Sie sie.</p>
+    vielleicht noch eine Sperrdatei <code>.~lock.…#</code> im Ordner; lösche sie.</p>
   <h3>„Ungerade Spielerzahl und kein Joker“</h3>
-  <p>Markieren Sie auf der Spielerseite einen Spieler als Joker (oder bitten Sie jemanden auszusetzen und wählen für ihn die
+  <p>Markiere auf der Spielerseite einen Spieler als Joker (oder bitte jemanden auszusetzen und wähle für ihn die
     Runde ab), dann erneut auslosen.</p>
   <h3>„Keine vollständige Auslosung ohne Wiederholungen möglich“</h3>
-  <p>Kommt in kleinen Turnieren in späten Runden vor, oder bei strengen Regeln. Paaren Sie einige Spieler von Hand oder
-    lockern Sie eine <i>nie</i>/<i>nur</i>-Regel, dann erneut auslosen.</p>
+  <p>Kommt in kleinen Turnieren in späten Runden vor, oder bei strengen Regeln. Paare einige Spieler von Hand oder
+    lockere eine <i>nie</i>/<i>nur</i>-Regel, dann erneut auslosen.</p>
   <h3>Ein Spieler kommt zu spät</h3>
   <p>Anmelden (oder die Runde ankreuzen). Vor dem Start: <span class="btnlike">Neu auslosen</span>. Nach dem Start:
     <span class="btnlike">Nachzügler auslosen</span>.</p>
   <h3>Ein Spieler verlässt das Turnier</h3>
-  <p>Auf der Spielerseite seine restlichen Runden abwählen. Wird seine Partie der laufenden Runde nicht gespielt, tragen Sie
+  <p>Auf der Spielerseite seine restlichen Runden abwählen. Wird seine Partie der laufenden Runde nicht gespielt, trage
     sie als kampflos ein.</p>
   <h3>Die Einstellungen melden „inzwischen an anderer Stelle geändert“</h3>
   <p><code>tournament.toml</code> wurde zwischendurch geändert (z. B. in einem anderen Tab). Seite neu laden und die
@@ -367,6 +367,6 @@ EGD-Ergebnisdatei. Wie Wertung, Auslosung und Vorgabe funktionieren, erklärt di
   <p>Die Spielerliste konnte nicht geladen werden (kein Internet). Daten von Hand eingeben – Name und Rang genügen – oder
     später <span class="btnlike">EGD-Liste aktualisieren</span> versuchen.</p>
   <h3>Ein PDF kann nicht erstellt werden</h3>
-  <p>Schließen Sie es in Ihrem PDF-Betrachter, falls es dort offen ist, und klicken Sie erneut.</p>
+  <p>Schließe es in deinem PDF-Betrachter, falls es dort offen ist, und klicke erneut.</p>
 </section>
 {% endblock %}

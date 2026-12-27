@@ -31,14 +31,14 @@ TEXTS = {
     "de": {
         "title": "Go-Turnier",
         "running": "Das Turnierprogramm läuft.",
-        "browser_note": "Es wird in Ihrem Webbrowser angezeigt. Falls Sie den Browser-Tab geschlossen haben:",
+        "browser_note": "Es wird in deinem Webbrowser angezeigt. Falls du den Browser-Tab geschlossen hast:",
         "open_browser": "Im Browser öffnen",
         "open_folder": "Turnierordner öffnen …",
         "choose_folder": "Turnierordner wählen (er enthält tournament.toml)",
         "not_tournament": "Dieser Ordner ist kein Turnier: Er enthält keine tournament.toml.",
-        "quit_note": "Wenn Sie dieses Fenster schließen, wird das Programm beendet. Ihre Dateien sind immer gespeichert.",
+        "quit_note": "Wenn du dieses Fenster schließt, wird das Programm beendet. Deine Dateien sind immer gespeichert.",
         "quit": "Beenden",
-        "already": "Das Turnierprogramm läuft bereits – es wurde in Ihrem Browser geöffnet.",
+        "already": "Das Turnierprogramm läuft bereits – es wurde in deinem Browser geöffnet.",
     },
 }
 

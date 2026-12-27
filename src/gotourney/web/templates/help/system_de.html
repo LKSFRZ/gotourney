@@ -37,17 +37,17 @@ höchste TGoR hat, gewinnt.</p>
   <ol>
     <li>Jeder beginnt mit seiner <b>EGD-Wertung (GoR)</b>{% if cfg.rating.top_bar is not none %}, aber höchstens mit
       {{ "%g"|format(cfg.rating.top_bar) }} ({{ rank_of(cfg.rating.top_bar) }}){% endif %}.</li>
-    <li>In jeder Runde spielen Sie gegen jemanden mit einer <b>möglichst ähnlichen Wertung</b> – nie zweimal gegen denselben Gegner.</li>
+    <li>In jeder Runde spielst du gegen jemanden mit einer <b>möglichst ähnlichen Wertung</b> – nie zweimal gegen denselben Gegner.</li>
     <li>Gespielt wird mit <b>{% if cfg.handicap.reduction %}Vorgabe (volle Vorgabe minus {{ cfg.handicap.reduction }}){% else %}voller Vorgabe{% endif %}</b>,
       jede Partie ist also ein fairer Kampf.</li>
-    <li>Nach der Runde hebt ein Sieg Ihre Wertung, eine Niederlage senkt sie – umso mehr, je überraschender das Ergebnis war.</li>
+    <li>Nach der Runde hebt ein Sieg deine Wertung, eine Niederlage senkt sie – umso mehr, je überraschender das Ergebnis war.</li>
     <li>Wer <b>nach der letzten Runde die höchste Wertung</b> hat, gewinnt das Turnier.</li>
   </ol>
 </section>
 
 <section id="start">
   <h2>Die Startwertung</h2>
-  <p>Ihre Start-TGoR ist Ihre <b>aktuelle EGD-Wertung (GoR)</b> am Tag der Anmeldung. Spieler ohne EGD-Wertung beginnen
+  <p>Deine Start-TGoR ist deine <b>aktuelle EGD-Wertung (GoR)</b> am Tag der Anmeldung. Spieler ohne EGD-Wertung beginnen
     mit dem Wert ihres Rangs: <b>1k = 2000, 1d = 2100</b> und 100 Punkte pro Rang (5k = 1600, 10k = 1100, 3d = 2300).
     Die Turnierleitung darf eine Startwertung korrigieren, die offensichtlich veraltet ist – etwa bei jemandem, der seit
     Jahren kein gewertetes Turnier gespielt hat.</p>
@@ -68,7 +68,7 @@ höchste TGoR hat, gewinnt.</p>
   <p>Sind alle Ergebnisse einer Runde da, wird die TGoR jedes Spielers mit der Formel des EGD-Wertungssystems (Fassung
     2021) neu berechnet. Die Idee: Für jede Partie gibt es aus den beiden Wertungen und der Vorgabe ein <b>erwartetes
     Ergebnis</b>. Wer besser abschneidet als erwartet, steigt; wer schlechter abschneidet, fällt.</p>
-  <div class="formula">erwartetes Ergebnis  SE  = 1 / (1 + e^(β(Gegner) − β(Sie)))
+  <div class="formula">erwartetes Ergebnis  SE  = 1 / (1 + e^(β(Gegner) − β(du)))
                      β(r) = −7 · ln(3300 − r − h)
 neue Wertung         r'  = r + k · con · (S − SE)
                      con = ((3300 − r) / 200)^1,6</div>
@@ -206,7 +206,7 @@ neue Wertung         r'  = r + k · con · (S − SE)
 <section id="why">
   <h2>Warum dieses System?</h2>
   <ul>
-    <li><b>Jede Partie ist knapp.</b> Sie spielen immer gegen jemanden Ihrer aktuellen Stärke, mit Vorgabe – keine
+    <li><b>Jede Partie ist knapp.</b> Du spielst immer gegen jemanden deiner aktuellen Stärke, mit Vorgabe – keine
       aussichtslosen Partien in den ersten Runden wie bei McMahon-Grenzen.</li>
     <li><b>Überraschungen zählen.</b> Ein Sieg gegen einen Stärkeren (oder mit weniger Steinen) bewegt die Wertung mehr als
       ein erwarteter Sieg.</li>

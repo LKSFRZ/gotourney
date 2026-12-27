@@ -438,8 +438,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "help_docs": "Dokumentation des Programms",
         "home_intro": "Ein Goturnier mit Turnierwertung (TGoR) ausrichten: Anmeldung, Auslosung, Ergebnisse, "
                       "Tabelle, Wandtabelle, EGD-Datei und Siegerehrung – Schritt für Schritt.",
-        "recent": "Ihre Turniere",
-        "no_recent": "Noch keine Turniere. Legen Sie rechts eines an.",
+        "recent": "Deine Turniere",
+        "no_recent": "Noch keine Turniere. Lege rechts eines an.",
         "open_title": "Turnier öffnen",
         "open_text": "Ordner eines vorhandenen Turniers (enthält tournament.toml):",
         "open_button": "Öffnen",
@@ -453,7 +453,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "fp_title": "Freies Spiel",
         "fp_summary": "{players} Spieler · {games} Partien · {running} laufen",
         "fp_looking_title": "Suchen eine Partie",
-        "fp_looking_help": "Tragen Sie Spieler ein, die zu Ihnen kommen und eine Partie suchen. Das Programm schlägt Gegner mit ähnlicher TGoR vor, gegen die sie noch nicht gespielt haben. Wenn eine Partie beginnt, verlassen beide Spieler die Liste.",
+        "fp_looking_help": "Trage Spieler ein, die zu dir kommen und eine Partie suchen. Das Programm schlägt Gegner mit ähnlicher TGoR vor, gegen die sie noch nicht gespielt haben. Wenn eine Partie beginnt, verlassen beide Spieler die Liste.",
         "fp_player_placeholder": "Namen eingeben…",
         "fp_add_looking": "In die Liste",
         "fp_since": "Seit",
@@ -480,11 +480,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "fp_delete": "Partie löschen (versehentlich begonnen)",
         "fp_none_running": "Keine Partie läuft.",
         "fp_finished_title": "Beendete Partien",
-        "fp_pick_player": "Wählen Sie einen Spieler aus der Namensliste.",
-        "fp_pick_two": "Wählen Sie zwei Spieler aus der Namensliste.",
-        "fp_playing": "{name} spielt noch Partie {game}. Tragen Sie zuerst deren Ergebnis ein.",
-        "fp_same_player": "Wählen Sie zwei verschiedene Spieler.",
-        "fp_game_has_result": "Partie {game} hat ein Ergebnis. Löschen Sie zuerst das Ergebnis.",
+        "fp_pick_player": "Wähle einen Spieler aus der Namensliste.",
+        "fp_pick_two": "Wähle zwei Spieler aus der Namensliste.",
+        "fp_playing": "{name} spielt noch Partie {game}. Trage zuerst deren Ergebnis ein.",
+        "fp_same_player": "Wähle zwei verschiedene Spieler.",
+        "fp_game_has_result": "Partie {game} hat ein Ergebnis. Lösche zuerst das Ergebnis.",
         "fp_game_started": "Partie {game} begonnen: {white} (Weiß) – {black} (Schwarz), Vorgabe {handicap}, Komi {komi}.",
         "fp_rematch": "{a} und {b} haben schon gegeneinander gespielt.",
         "fp_deleted": "Partie {game} gelöscht.",
@@ -495,10 +495,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "fp_game_changed": "Partie {game}: Vorgabe {handicap}, Komi {komi}.",
         "games_count": "{n} Partien",
         "ph_free_ready_title": "Freies Spiel: Spieler anmelden",
-        "ph_free_ready_text": "{n} Spieler sind angemeldet. Spieler können jederzeit dazukommen. Wenn die ersten Spieler eine Partie suchen, öffnen Sie die Seite Partien.",
+        "ph_free_ready_text": "{n} Spieler sind angemeldet. Spieler können jederzeit dazukommen. Wenn die ersten Spieler eine Partie suchen, öffne die Seite Partien.",
         "ph_free_title": "Das freie Spiel läuft",
-        "ph_free_text": "Bisher {games} Partien, {running} laufen. Auf der Seite Partien tragen Sie Spieler ein, die eine Partie suchen, beginnen Partien und tragen Ergebnisse ein.",
-        "ph_free_done_text": "Wenn die letzte Partie beendet ist, erstellen Sie die Wandtabelle, die Ergebnisdatei für die EGD und die Folien für die Siegerehrung.",
+        "ph_free_text": "Bisher {games} Partien, {running} laufen. Auf der Seite Partien trägst du Spieler ein, die eine Partie suchen, beginnst Partien und trägst Ergebnisse ein.",
+        "ph_free_done_text": "Wenn die letzte Partie beendet ist, erstelle die Wandtabelle, die Ergebnisdatei für die EGD und die Folien für die Siegerehrung.",
         "act_free": "Seite Partien öffnen",
         "create_language": "Sprache der Ausdrucke",
         "create_folder": "Ordner (wird bei Bedarf angelegt)",
@@ -527,27 +527,27 @@ TEXTS: dict[str, dict[str, str]] = {
         "updated_on_disk": "Eine Datei wurde außerhalb dieser Seite geändert – die Seite wurde aktualisiert.",
         "locked_note": "{name} ist in einem anderen Programm (LibreOffice, Excel) geöffnet.",
         "ph_no_players_title": "Spieler anmelden",
-        "ph_no_players_text": "Melden Sie die Spieler auf der Spielerseite an: in der EGD nach Namen suchen oder auf „Spieler hinzufügen“ klicken, die neuen Zeilen prüfen und auf „Änderungen speichern“ klicken.",
+        "ph_no_players_text": "Melde die Spieler auf der Spielerseite an: in der EGD nach Namen suchen oder auf „Spieler hinzufügen“ klicken, die neuen Zeilen prüfen und auf „Änderungen speichern“ klicken.",
         "ph_registration_title": "Anmeldung",
-        "ph_registration_text": "{n} Spieler sind angemeldet. Melden Sie bei Bedarf weitere an. Wenn die Anmeldung "
-                                "abgeschlossen ist, prüfen Sie sie und losen Sie Runde 1 aus.",
+        "ph_registration_text": "{n} Spieler sind angemeldet. Melde bei Bedarf weitere an. Wenn die Anmeldung "
+                                "abgeschlossen ist, prüfe sie und lose Runde 1 aus.",
         "ph_names_title": "Runde {r}: Spieler mit Namen bestätigen",
-        "ph_names_text": "Bei einigen Brettern von Runde {r} wurden Spieler mit Namen eingetragen. Bestätigen Sie, wer gemeint ist; dann wird die Runde ausgelost.",
+        "ph_names_text": "Bei einigen Brettern von Runde {r} wurden Spieler mit Namen eingetragen. Bestätige, wer gemeint ist; dann wird die Runde ausgelost.",
         "ph_paired_title": "Runde {r} ist ausgelost",
-        "ph_paired_text": "Drucken Sie die Auslosung (nach Brett und alphabetisch) und hängen Sie sie aus. Wenn die "
-                          "Partien beginnen, starten Sie die Runde – ab dann stehen die Bretter fest.",
+        "ph_paired_text": "Drucke die Auslosung (nach Brett und alphabetisch) und hänge sie aus. Wenn die "
+                          "Partien beginnen, starte die Runde – ab dann stehen die Bretter fest.",
         "ph_running_title": "Runde {r} läuft",
-        "ph_running_text": "{done} von {boards} Ergebnissen eingetragen. Klicken Sie auf „Ergebnisse eintragen“ und dann bei jeder Partie auf den Sieger – jeder Klick wird sofort gespeichert.",
+        "ph_running_text": "{done} von {boards} Ergebnissen eingetragen. Klicke auf „Ergebnisse eintragen“ und dann bei jeder Partie auf den Sieger – jeder Klick wird sofort gespeichert.",
         "ph_running_late": "Nachzügler, die für diese Runde angemeldet, aber nicht gepaart sind: {names}.",
         "ph_complete_title": "Runde {r} ist abgeschlossen",
-        "ph_complete_text": "Zeigen Sie die Tabelle an und losen Sie dann Runde {next} aus.",
+        "ph_complete_text": "Zeige die Tabelle an und lose dann Runde {next} aus.",
         "ph_finished_title": "Das Turnier ist beendet",
-        "ph_finished_text": "Erstellen Sie die Wandtabelle, die Ergebnisdatei für die EGD und die Folien für die "
+        "ph_finished_text": "Erstelle die Wandtabelle, die Ergebnisdatei für die EGD und die Folien für die "
                             "Siegerehrung.",
         "documents_title": "Tabelle & Unterlagen",
         "documents_nav": "Tabelle",
-        "doc_intro": "Die aktuelle Tabelle und alles, was Sie am Ende des Turniers brauchen. Jede Unterlage wird aus "
-                     "den Turnierdateien erstellt; erstellen Sie sie nach Änderungen neu.",
+        "doc_intro": "Die aktuelle Tabelle und alles, was du am Ende des Turniers brauchst. Jede Unterlage wird aus "
+                     "den Turnierdateien erstellt; erstelle sie nach Änderungen neu.",
         "doc_standings_title": "Tabelle nach Runde {r}",
         "doc_free_standings_title": "Tabelle nach {n} Partien",
         "doc_needs_games": "Braucht die Ergebnisse aller Partien (keine darf mehr laufen).",
@@ -565,20 +565,19 @@ TEXTS: dict[str, dict[str, str]] = {
         "doc_needs_wall": "Braucht die Wandtabelle.",
         "doc_standings": "Tabelle", "doc_standings_text": "Druckbare Tabelle (PDF) und standings.csv, immer mit den "
                                                           "neuesten Ergebnissen; auch zwischen den Runden nützlich.",
-        "doc_wall": "Wandtabelle", "doc_wall_text": "Endplätze in wall_list.csv. Sie können sie vor dem Erstellen der "
+        "doc_wall": "Wandtabelle", "doc_wall_text": "Endplätze in wall_list.csv. Du kannst sie vor dem Erstellen der "
                                                     "EGD-Datei von Hand korrigieren (z. B. Schreibweise von Namen).",
-        "doc_h9": "EGD-Ergebnisdatei", "doc_h9_text": "Die .h9-Datei für die EGD, aus der Wandtabelle erstellt. Senden "
-                                                      "Sie sie an Ihren nationalen Wertungsbeauftragten.",
+        "doc_h9": "EGD-Ergebnisdatei", "doc_h9_text": "Die .h9-Datei für die EGD, aus der Wandtabelle erstellt. Sende sie an deinen nationalen Wertungsbeauftragten.",
         "doc_summary": "Turniersystem (1 Seite)", "doc_summary_text": "Die Regeln dieses Turniers in Kürze, mit seinen Einstellungen – ausdrucken und neben die Auslosung hängen.",
         "sys_print": "Kurzfassung drucken (PDF, 1 Seite)",
         "doc_awards": "Siegerehrung", "doc_awards_text": "Folien für die Siegerehrung (PDF, 16:9), immer mit den "
-                                                         "neuesten Ergebnissen. Im Vollbild zeigen. Die Preise stellen "
-                                                         "Sie in den Einstellungen ein.",
+                                                         "neuesten Ergebnissen. Im Vollbild zeigen. Die Preise stellst "
+                                                         "du in den Einstellungen ein.",
         "doc_h9_preview": "Inhalt der EGD-Datei",
         "doc_winners": "Preisträger",
         "doc_backups": "Sicherungen",
         "doc_backups_text": "Vor jeder Auslosung und jedem Rundenstart werden alle Turnierdateien als zip-Datei im "
-                            "Ordner 'backups' gesichert. Zum Zurückgehen entpacken Sie eine Sicherung in den "
+                            "Ordner 'backups' gesichert. Zum Zurückgehen entpacke eine Sicherung in den "
                             "Turnierordner.",
         "doc_backup_now": "Jetzt sichern",
         "doc_backup_done": "Sicherung {name} erstellt.",
@@ -588,7 +587,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "st_intro": "Die Einstellungen stehen in tournament.toml im Turnierordner. Änderungen werden vor dem "
                     "Speichern geprüft; Erklärungen und Kommentare in der Datei bleiben erhalten.",
         "st_saved": "Einstellungen gespeichert.",
-        "st_changed": "tournament.toml wurde inzwischen an anderer Stelle geändert. Laden Sie die Seite neu; Ihre "
+        "st_changed": "tournament.toml wurde inzwischen an anderer Stelle geändert. Lade die Seite neu; deine "
                       "Änderungen wurden nicht gespeichert.",
         "st_save": "Einstellungen speichern",
         "st_errors": "Die Einstellungen wurden nicht gespeichert:",
@@ -653,7 +652,7 @@ TEXTS: dict[str, dict[str, str]] = {
                           "(bei Plätzen werden die Plätze unter ihnen gezählt).",
         "st_pz_min_games": "Mind. Partien",
         "st_standings_columns": "Spalten der Tabelle (PDF)",
-        "st_standings_columns_help": "Kreuzen Sie die Spalten an, die gedruckt werden sollen, und ordnen Sie sie mit den Pfeilen.",
+        "st_standings_columns_help": "Kreuze die Spalten an, die gedruckt werden sollen, und ordne sie mit den Pfeilen.",
         "st_move_up": "Nach oben", "st_move_down": "Nach unten",
         "st_sc_place": "Platz", "st_sc_name": "Name", "st_sc_rank": "Rang", "st_sc_country": "Land",
         "st_sc_club": "Klub", "st_sc_tgor": "TGoR (mit Änderung seit Beginn)", "st_sc_start": "Start-TGoR",
@@ -670,7 +669,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "act_show_boards": "Bretter anzeigen",
         "act_view_results": "Ergebnisse ansehen", "act_confirm_names": "Namen bestätigen",
         "rp_pairing_title": "Auslosung",
-        "rp_pairing_help": "Bevor die Runde beginnt, können Sie die Auslosung noch ändern. Feste Bretter (📌) bleiben "
+        "rp_pairing_help": "Bevor die Runde beginnt, kannst du die Auslosung noch ändern. Feste Bretter (📌) bleiben "
                            "beim Neu-Auslosen erhalten; alle anderen Bretter werden neu gepaart.",
         "rp_sitting_out": "Setzt diese Runde aus (Joker): {names}",
         "rp_pair_again": "Neu auslosen",
@@ -694,14 +693,14 @@ TEXTS: dict[str, dict[str, str]] = {
         "rp_set_handicap": "Vorgabe setzen",
         "rp_dissolve": "Brett auflösen",
         "rp_confirm_dissolve": "Brett {board} auflösen? Beide Spieler werden neu gepaart.",
-        "rp_dissolved": "Brett {board} aufgelöst. Losen Sie neu aus, damit die Spieler neue Gegner bekommen.",
+        "rp_dissolved": "Brett {board} aufgelöst. Lose neu aus, damit die Spieler neue Gegner bekommen.",
         "rp_fixed_badge": "fest",
         "rp_names_title": "Spieler mit Namen bestätigen",
-        "rp_names_help": "Einige Spieler dieser Runde wurden mit Namen eingetragen. Prüfen Sie die Vorschläge und bestätigen Sie; dann wird die Runde ausgelost.",
+        "rp_names_help": "Einige Spieler dieser Runde wurden mit Namen eingetragen. Prüfe die Vorschläge und bestätige; dann wird die Runde ausgelost.",
         "rp_names_submit": "Bestätigen und auslosen",
         "rp_title": "Runde {r}",
         "rp_progress": "{done} von {boards} Ergebnissen eingetragen",
-        "rp_help": "Klicken Sie bei jeder Partie auf den Sieger; das wird sofort gespeichert. Kampflose Partien zählen als nicht gespielt und werden nicht gewertet.",
+        "rp_help": "Klicke bei jeder Partie auf den Sieger; das wird sofort gespeichert. Kampflose Partien zählen als nicht gespielt und werden nicht gewertet.",
         "rp_only_missing": "Nur fehlende Ergebnisse zeigen",
         "rp_filter": "Spieler suchen",
         "rp_board": "Brett",
@@ -731,10 +730,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "players_title": "Spieler",
         "pl_egd_loading": "EGD-Spielerliste wird geladen …",
         "pl_egd_status": "EGD-Liste vom {date}: {n} Spieler",
-        "pl_egd_error": "Die EGD-Spielerliste ist nicht verfügbar ({error}). Sie können die Daten der Spieler trotzdem "
+        "pl_egd_error": "Die EGD-Spielerliste ist nicht verfügbar ({error}). Du kannst die Daten der Spieler trotzdem "
                         "eintippen.",
         "pl_egd_update": "EGD-Liste aktualisieren",
-        "pl_egd_updating": "Die EGD-Spielerliste wird heruntergeladen; suchen Sie gleich noch einmal.",
+        "pl_egd_updating": "Die EGD-Spielerliste wird heruntergeladen; suche gleich noch einmal.",
         "pl_no_results": "Kein Spieler in der EGD gefunden. Nicht in der EGD? Auf „Spieler hinzufügen“ klicken und die Angaben in die neue Zeile tippen.",
         "pl_registered": "schon angemeldet (ID {id})",
         "pl_outdated": "letztes EGD-Turnier vor {years} Jahren – GoR ist vielleicht veraltet",
@@ -759,8 +758,8 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_list_title": "Angemeldete Spieler ({n})",
         "pl_filter": "Filtern",
         "pl_table_help": "Spieler hinzufügen: einen Teil des Namens oder die EGD-PIN ins Suchfeld tippen und den Spieler wählen "
-                         "(Pfeiltasten und Enter oder mit der Maus) – eine ausgefüllte Zeile kommt in die Tabelle, und Sie "
-                         "können gleich den nächsten suchen. Nicht in der EGD? „Spieler hinzufügen“ fügt eine leere Zeile "
+                         "(Pfeiltasten und Enter oder mit der Maus) – eine ausgefüllte Zeile kommt in die Tabelle, und du "
+                         "kannst gleich den nächsten suchen. Nicht in der EGD? „Spieler hinzufügen“ fügt eine leere Zeile "
                          "zum Ausfüllen ein (mindestens Nachname und Rang). Werte angemeldeter Spieler direkt in der Tabelle "
                          "ändern. Gespeichert wird erst mit „Änderungen speichern“ (oder Enter in der Tabelle); neue und "
                          "geänderte Zeilen sind markiert. Ein Klick auf eine Spaltenüberschrift sortiert, ein zweiter Klick "
@@ -779,7 +778,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "pl_table_invalid": "Nichts gespeichert: {n} Zeile(n) haben ein Problem (rot markiert). Bitte korrigieren und "
                             "erneut speichern.",
         "pl_table_changed_elsewhere": "Die Spielerliste wurde inzwischen anderswo geändert (in einem anderen Fenster "
-                                      "oder Programm). Nichts wurde gespeichert. Ihre Änderungen sind auf der aktuellen "
+                                      "oder Programm). Nichts wurde gespeichert. Deine Änderungen sind auf der aktuellen "
                                       "Liste wieder eingetragen: Bitte prüfen und erneut speichern.",
         "pl_locked": "players.csv ist in einem anderen Programm (LibreOffice, Excel) geöffnet. Änderungen können hier erst gespeichert werden, wenn "
                      "die Datei dort gespeichert und geschlossen ist.",
@@ -812,40 +811,40 @@ TEXTS: dict[str, dict[str, str]] = {
         "msg_registration_ok": "Anmeldung geprüft: keine Fehler.",
         "msg_registration_errors": "Anmeldeprüfung: {n} Fehler – bitte vor der Auslosung beheben.",
         "msg_window_opened": "Das Anmeldefenster wurde geöffnet (es erscheint eventuell hinter dem Browser).",
-        "msg_file_opened": "{name} wurde geöffnet. Im CSV-Format speichern und schließen, wenn Sie fertig sind.",
+        "msg_file_opened": "{name} wurde geöffnet. Im CSV-Format speichern und schließen, wenn du fertig bist.",
         "msg_missing_board": "Brett {board}: {white} – {black}",
         "problem": "Nicht möglich",
         "warning": "Hinweis",
         "pr_file_open": "{name} ist in einem anderen Programm (LibreOffice, Excel) geöffnet. Dort speichern und schließen, dann erneut versuchen.",
-        "pr_previous_incomplete": "Runde {next} kann noch nicht ausgelost werden: In Runde {r} fehlen Ergebnisse. Tragen Sie sie auf der Seite von Runde {r} ein. Eine Partie, die nicht gespielt wird, wird als kampflos eingetragen (unter „Mehr“).",
-        "pr_open_results": "Einige Bretter haben schon Ergebnisse, stehen aber nicht fest. Starten Sie die Runde, um "
+        "pr_previous_incomplete": "Runde {next} kann noch nicht ausgelost werden: In Runde {r} fehlen Ergebnisse. Trage sie auf der Seite von Runde {r} ein. Eine Partie, die nicht gespielt wird, wird als kampflos eingetragen (unter „Mehr“).",
+        "pr_open_results": "Einige Bretter haben schon Ergebnisse, stehen aber nicht fest. Starte die Runde, um "
                            "sie zu behalten.",
-        "pr_names_need_confirmation": "In Runde {r} wurden Bretter mit Spielernamen eingetragen. Bestätigen Sie sie auf der Seite von Runde {r}.",
+        "pr_names_need_confirmation": "In Runde {r} wurden Bretter mit Spielernamen eingetragen. Bestätige sie auf der Seite von Runde {r}.",
         "help_title": "Wie läuft ein Turnier ab?",
         "help_steps": "1. Spieler anmelden.|2. Anmeldung prüfen und Runde 1 auslosen.|3. Auslosung drucken und die Runde starten, wenn die Partien beginnen.|4. Ergebnisse eintragen: auf der Rundenseite bei jeder Partie auf den Sieger klicken.|5. Tabelle anzeigen und die nächste Runde auslosen – bis zur letzten Runde.|6. Wandtabelle, EGD-Ergebnisdatei und Folien für die Siegerehrung erstellen.",
-        "help_files": "Alles wird automatisch im Turnierordner gespeichert. Wenn Sie möchten, können Sie die Dateien auch in LibreOffice oder Excel öffnen – diese Seite aktualisiert sich selbst.",
-        "pr_no_complete_pairing": "Runde {r} lässt sich nicht vollständig ohne Wiederholungen oder verbotene Paare auslosen. Noch ohne Gegner: {names}. Paaren Sie einige von ihnen auf der Rundenseite von Hand („Zwei Spieler von Hand paaren“), dann erneut auslosen – oder lockern Sie eine Auslosungsregel in den Einstellungen.",
-        "pr_no_joker": "Runde {r} kann nicht ausgelost werden: {n} Spieler sind angemeldet – eine ungerade Zahl – und keiner ist Joker. Kreuzen Sie auf der Spielerseite bei einem Spieler, der aussetzen darf, „Joker“ an (oder wählen Sie die Runde bei jemandem ab, der nicht spielt), dann erneut auslosen.",
+        "help_files": "Alles wird automatisch im Turnierordner gespeichert. Wenn du möchtest, kannst du die Dateien auch in LibreOffice oder Excel öffnen – diese Seite aktualisiert sich selbst.",
+        "pr_no_complete_pairing": "Runde {r} lässt sich nicht vollständig ohne Wiederholungen oder verbotene Paare auslosen. Noch ohne Gegner: {names}. Paare einige von ihnen auf der Rundenseite von Hand („Zwei Spieler von Hand paaren“), dann erneut auslosen – oder lockere eine Auslosungsregel in den Einstellungen.",
+        "pr_no_joker": "Runde {r} kann nicht ausgelost werden: {n} Spieler sind angemeldet – eine ungerade Zahl – und keiner ist Joker. Kreuze auf der Spielerseite bei einem Spieler, der aussetzen darf, „Joker“ an (oder wähle die Runde bei jemandem ab, der nicht spielt), dann erneut auslosen.",
         "pc_button": "Spieler vervollständigen",
         "pc_choose": "Mehrere EGD-Spieler passen – bitte wählen:",
-        "pc_confirm": "Ein EGD-Spieler hat diesen Namen – prüfen Sie, ob es dieselbe Person ist:",
-        "pc_no_match": "Kein EGD-Spieler hat einen ähnlichen Namen. Prüfen Sie die Schreibweise in players.csv; wenn sie stimmt, bestätigen Sie:",
-        "pc_pin_unknown": "EGD-PIN {pin} steht nicht in der EGD. Prüfen Sie sie in players.csv; wenn sie stimmt, bestätigen Sie:",
+        "pc_confirm": "Ein EGD-Spieler hat diesen Namen – prüfe, ob es dieselbe Person ist:",
+        "pc_no_match": "Kein EGD-Spieler hat einen ähnlichen Namen. Prüfe die Schreibweise in players.csv; wenn sie stimmt, bestätige:",
+        "pc_pin_unknown": "EGD-PIN {pin} steht nicht in der EGD. Prüfe sie in players.csv; wenn sie stimmt, bestätige:",
         "pc_choose_pick": "– wählen –",
         "pc_col_result": "Wird ergänzt zu",
         "pc_col_typed": "Eingetragen",
         "pc_done": "{name} vervollständigt (ID {id}): {changes}",
-        "pc_duplicate": "Schon angemeldet als {other}. Löschen Sie diese Zeile in players.csv.",
-        "pc_intro": "Diese Spieler wurden von Hand in players.csv eingetragen – zum Beispiel nur ein Name oder eine EGD-PIN. Prüfen Sie jede Zeile: Bei einem Spieler, den die EGD kennt, ergänzt das Programm Name in EGD-Schreibweise, Land, Klub, Rang, GoR und EGD-PIN; ein Spieler, der nicht in der EGD steht, behält nur das Eingetragene. Was Sie eingetragen haben (z. B. Rang, Klub, Runden, Zusatzangaben), bleibt erhalten. Alles Weitere lässt sich wie bei jedem Spieler in der Tabelle unten ändern.",
+        "pc_duplicate": "Schon angemeldet als {other}. Lösche diese Zeile in players.csv.",
+        "pc_intro": "Diese Spieler wurden von Hand in players.csv eingetragen – zum Beispiel nur ein Name oder eine EGD-PIN. Prüfe jede Zeile: Bei einem Spieler, den die EGD kennt, ergänzt das Programm Name in EGD-Schreibweise, Land, Klub, Rang, GoR und EGD-PIN; ein Spieler, der nicht in der EGD steht, behält nur das Eingetragene. Was du eingetragen hast (z. B. Rang, Klub, Runden, Zusatzangaben), bleibt erhalten. Alles Weitere lässt sich wie bei jedem Spieler in der Tabelle unten ändern.",
         "pc_left": "{n} von Hand eingetragene Zeile(n) brauchen noch Aufmerksamkeit (siehe Spieler).",
         "pc_not_in_egd": "nicht in der EGD (Rang aus players.csv)",
         "pc_title": "Von Hand in players.csv eingetragene Spieler: bitte prüfen ({n})",
-        "pc_choose_hint": "Sortiert nach dem letzten Turnier. Nicht in der Liste? Tragen Sie in players.csv den Vornamen ein.",
-        "ph_unrated_extra": "Rang fehlt bei: {names}. Tragen Sie ihn auf der Spielerseite ein – ohne Rang können sie nicht ausgelost werden.",
+        "pc_choose_hint": "Sortiert nach dem letzten Turnier. Nicht in der Liste? Trage in players.csv den Vornamen ein.",
+        "ph_unrated_extra": "Rang fehlt bei: {names}. Trage ihn auf der Spielerseite ein – ohne Rang können sie nicht ausgelost werden.",
         "pl_badge_hand": "aus players.csv",
         "pl_badge_hand_help": "Von Hand in players.csv eingetragen; die ID wird bei der nächsten Änderung oder Auslosung gespeichert.",
         "pl_rank_missing": "Rang fehlt",
-        "pr_players_unrated": "Noch nicht ausgelost: {names} haben weder Rang noch GoR. Öffnen Sie sie auf der Spielerseite, tragen Sie den Rang ein (oder wählen Sie sie aus der EGD-Suche), dann erneut auslosen.",
+        "pr_players_unrated": "Noch nicht ausgelost: {names} haben weder Rang noch GoR. Öffne sie auf der Spielerseite, trage den Rang ein (oder wähle sie aus der EGD-Suche), dann erneut auslosen.",
     },
 }
 

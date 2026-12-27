@@ -101,7 +101,7 @@ selbst und spielen so viele Partien, wie sie möchten, mit derselben TGoR-Wertun
 
 <h2>2. Überblick über den Ablauf</h2>
 <p>Jeder Schritt liest und schreibt einfache Tabellendateien (<code>.csv</code>), die sich in LibreOffice Calc
-oder Excel öffnen lassen. Zwischen den Schritten können Sie sie öffnen, prüfen und von Hand ändern. Die Dateien sind die einzige Aufzeichnung des Turniers:
+oder Excel öffnen lassen. Zwischen den Schritten kannst du sie öffnen, prüfen und von Hand ändern. Die Dateien sind die einzige Aufzeichnung des Turniers:
 Es gibt keine versteckte Datenbank.</p>
 
 <div class="flow">
@@ -129,8 +129,8 @@ Es gibt keine versteckte Datenbank.</p>
   awards.pdf          Folien für die Siegerehrung                  (Schritt 5)
   &lt;name&gt;.h9           Ergebnisdatei für die EGD                    (Schritt 6)</pre>
 
-<p>Alle Befehle verstehen die Option <code>-d &lt;Ordner&gt;</code>, mit der Sie den Turnierordner wählen.
-Ohne sie wird der aktuelle Ordner verwendet. Sie können also einmal <code>cd mein_turnier</code> ausführen
+<p>Alle Befehle verstehen die Option <code>-d &lt;Ordner&gt;</code>, mit der du den Turnierordner wählst.
+Ohne sie wird der aktuelle Ordner verwendet. Du kannst also einmal <code>cd mein_turnier</code> ausführen
 oder bei jedem Befehl <code>-d mein_turnier</code> angeben.</p>
 <div class="note"><b>Wie geht es weiter?</b> Jeder Schritt endet mit einer kurzen Liste <i>Next steps</i>, die
 anhand des Turnierstands sagt, was jetzt zu tun ist, zum Beispiel:
@@ -139,8 +139,8 @@ anhand des Turnierstands sagt, was jetzt zu tun ist, zum Beispiel:
   → When the games begin: gotourney start 1
   → Enter the results in round_1.csv: an x under 'White win', 'Draw' or 'Black win'
   → Check them: gotourney results check 1</pre>
-Die vorgeschlagenen Befehle lassen sich direkt kopieren (mit <code>-d</code>, wenn Sie außerhalb des
-Turnierordners arbeiten). Die Hinweise sind englisch. Erfahrene Nutzer schalten sie mit der Umgebungsvariablen
+Die vorgeschlagenen Befehle lassen sich direkt kopieren (mit <code>-d</code>, wenn du außerhalb des
+Turnierordners arbeitest). Die Hinweise sind englisch. Erfahrene Nutzer schalten sie mit der Umgebungsvariablen
 <code>GOTOURNEY_NO_HINTS=1</code> ab.</div>
 
 <div class="note"><b>Weboberfläche.</b> <code>gotourney web</code> öffnet eine Seite im Browser (nur vom
@@ -151,15 +151,15 @@ dem Start (Bretter festhalten, Farben tauschen, Vorgabe setzen, zwei Spieler von
 eingetragene Spieler bestätigen), Starten der Runde, Auslosen von Nachzüglern und <b>Eintragen der Ergebnisse per
 Klick</b>; <i>Tabelle &amp; Unterlagen</i> (Tabelle, Wandtabelle, EGD-Datei, Folien für die Siegerehrung,
 Sicherungen); und <i>Einstellungen</i> als Formular statt <code>tournament.toml</code> von Hand zu bearbeiten.
-LibreOffice oder Excel können Sie für dieselben Dateien weiterhin verwenden; die Seiten aktualisieren sich selbst. Vor jeder
+LibreOffice oder Excel kannst du für dieselben Dateien weiterhin verwenden; die Seiten aktualisieren sich selbst. Vor jeder
 Auslosung und jedem Rundenstart werden alle Turnierdateien als zip-Datei im Ordner <code>backups</code>
 gesichert.</div>
 
 <h2>3. Installation</h2>
 <p><b>Voraussetzungen auf jedem System:</b> Python 3.11 oder neuer (mit Tkinter für das Anmeldefenster),
 LibreOffice oder Excel zum Bearbeiten der <code>.csv</code>-Dateien (freiwillig) und der Projektordner <code>TournamentOrgaTool</code>
-auf Ihrem Rechner. Für die Installation und die EGD-Abfragen wird eine Internetverbindung gebraucht. In den
-Beispielen liegt der Projektordner in Ihrem Benutzerordner; passen Sie den Pfad an, wenn er woanders liegt.</p>
+auf deinem Rechner. Für die Installation und die EGD-Abfragen wird eine Internetverbindung gebraucht. In den
+Beispielen liegt der Projektordner in deinem Benutzerordner; passe den Pfad an, wenn er woanders liegt.</p>
 
 <h3>3.1 Linux</h3>
 <p>Ubuntu / Debian:</p>
@@ -175,39 +175,38 @@ gotourney --help</pre>
 
 <h3>3.2 macOS</h3>
 <ol>
-  <li>Installieren Sie <b>Python 3.12</b> (oder neuer) mit dem Installationsprogramm von
+  <li>Installiere <b>Python 3.12</b> (oder neuer) mit dem Installationsprogramm von
   <code>python.org</code>; Tkinter ist enthalten. Das <code>python3</code> aus Apples Entwicklerwerkzeugen ist
   zu alt. Alternativ mit Homebrew: <code>brew install python@3.12 python-tk@3.12</code>.</li>
-  <li>Installieren Sie <b>LibreOffice</b> von <code>libreoffice.org</code> (oder
+  <li>Installiere <b>LibreOffice</b> von <code>libreoffice.org</code> (oder
   <code>brew install --cask libreoffice</code>).</li>
-  <li>Öffnen Sie das Programm <i>Terminal</i> und führen Sie aus:
+  <li>Öffne das Programm <i>Terminal</i> und führe aus:
 <pre>cd ~/TournamentOrgaTool
 python3 -m venv .venv
 .venv/bin/pip install -e .
 source .venv/bin/activate
 gotourney --help</pre></li>
   <li><b>Schriften:</b> Nichts zu tun. Die PDFs verwenden die Schrift DejaVu, wenn sie installiert ist,
-  sonst Arial Unicode bzw. Arial, die macOS mitbringt. Für genau dasselbe Aussehen wie unter Linux installieren
-  Sie DejaVu: <code>brew install --cask font-dejavu</code>.</li>
+  sonst Arial Unicode bzw. Arial, die macOS mitbringt. Für genau dasselbe Aussehen wie unter Linux installiere DejaVu: <code>brew install --cask font-dejavu</code>.</li>
 </ol>
 
 <h3>3.3 Windows</h3>
 <ol>
-  <li>Installieren Sie <b>Python 3.12</b> (oder neuer) mit dem Installationsprogramm von
-  <code>python.org</code>. Kreuzen Sie im ersten Fenster <b>„Add python.exe to PATH“</b> an. Lassen Sie die
+  <li>Installiere <b>Python 3.12</b> (oder neuer) mit dem Installationsprogramm von
+  <code>python.org</code>. Kreuze im ersten Fenster <b>„Add python.exe to PATH“</b> an. Lass die
   Option <i>tcl/tk and IDLE</i> ausgewählt (Standard); sie wird für das Anmeldefenster gebraucht.</li>
-  <li>Installieren Sie <b>LibreOffice</b> von <code>libreoffice.org</code>.</li>
-  <li>Öffnen Sie die <i>PowerShell</i> (oder die Eingabeaufforderung) und führen Sie aus:
+  <li>Installiere <b>LibreOffice</b> von <code>libreoffice.org</code>.</li>
+  <li>Öffne die <i>PowerShell</i> (oder die Eingabeaufforderung) und führe aus:
 <pre>cd $HOME\TournamentOrgaTool          # Eingabeaufforderung: cd %USERPROFILE%\TournamentOrgaTool
 py -m venv .venv
 .venv\Scripts\pip install -e .
 .venv\Scripts\activate
 gotourney --help</pre>
-  Verweigert die PowerShell <code>activate</code> („Ausführung von Skripts ist deaktiviert“), führen Sie
-  einmal <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> aus oder verwenden Sie das Werkzeug
+  Verweigert die PowerShell <code>activate</code> („Ausführung von Skripts ist deaktiviert“), führe
+  einmal <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> aus oder verwende das Werkzeug
   ohne Aktivieren: <code>.venv\Scripts\gotourney --help</code>.</li>
   <li><b>Schriften:</b> Ohne weitere Schritte verwenden die PDFs Arial; der Stern auf den Folien der
-  Siegerehrung wird dann zu <code>*</code>. Für alle Symbole installieren Sie die freien DejaVu-Schriften: von
+  Siegerehrung wird dann zu <code>*</code>. Für alle Symbole installiere die freien DejaVu-Schriften: von
   <code>dejavu-fonts.github.io</code> herunterladen, entpacken, <code>DejaVuSans.ttf</code> und
   <code>DejaVuSans-Bold.ttf</code> mit der rechten Maustaste → <i>Installieren</i>.</li>
   <li>Ordnerpfade verwenden umgekehrte Schrägstriche, z. B.
@@ -216,21 +215,21 @@ gotourney --help</pre>
 
 <h3>3.4 Nach der Installation (alle Systeme)</h3>
 <ul>
-  <li><b>In jedem neuen Terminal</b> aktivieren Sie die Umgebung erneut (<code>source .venv/bin/activate</code>,
-  Windows: <code>.venv\Scripts\activate</code>) oder rufen das Werkzeug mit vollem Pfad auf
+  <li><b>In jedem neuen Terminal</b> aktiviere die Umgebung erneut (<code>source .venv/bin/activate</code>,
+  Windows: <code>.venv\Scripts\activate</code>) oder rufe das Werkzeug mit vollem Pfad auf
   (<code>.venv/bin/gotourney</code>, Windows: <code>.venv\Scripts\gotourney</code>). Bei aktiver Umgebung
   funktioniert auch <code>python -m gotourney</code>.</li>
   <li>Alternativ macht <code>pipx install -e ~/TournamentOrgaTool</code> den Befehl <code>gotourney</code> in jedem
   Terminal ohne Aktivieren verfügbar (vorher <code>pipx</code> installieren, z. B.
   <code>sudo apt install pipx</code>, <code>brew install pipx</code> oder <code>py -m pip install --user pipx</code>).</li>
-  <li>Führen Sie einmal <code>gotourney egd update</code> aus, um die EGD-Spielerliste herunterzuladen. Sie liegt
-  im Ordner <code>.cache/gotourney</code> in Ihrem Benutzerordner (Windows:
+  <li>Führe einmal <code>gotourney egd update</code> aus, um die EGD-Spielerliste herunterzuladen. Sie liegt
+  im Ordner <code>.cache/gotourney</code> in deinem Benutzerordner (Windows:
   <code>C:\Users\&lt;Name&gt;\.cache\gotourney</code>).</li>
-  <li><b>Schrift selbst wählen:</b> Setzen Sie die Umgebungsvariable <code>GOTOURNEY_FONT</code> auf eine
+  <li><b>Schrift selbst wählen:</b> Setze die Umgebungsvariable <code>GOTOURNEY_FONT</code> auf eine
   <code>.ttf</code>-Datei (optional gefolgt vom Pfadtrenner – <code>:</code> unter Linux/macOS, <code>;</code>
   unter Windows – und einer fetten <code>.ttf</code>). Die Schrift muss die Steinsymbole ○ und ● enthalten,
   sonst wird die nächste geeignete Schrift verwendet.</li>
-  <li><b>Aktualisieren:</b> Ersetzen Sie den Projektordner durch die neue Version und führen Sie die Zeile
+  <li><b>Aktualisieren:</b> Ersetze den Projektordner durch die neue Version und führe die Zeile
   <code>pip install -e .</code> erneut aus. Turnierordner sind davon nicht betroffen.</li>
   <li><b>Für Entwickler:</b> <code>pip install -e '.[test]'</code> (Windows: <code>".[test]"</code>) installiert
   die Testwerkzeuge; <code>pytest</code> führt die Tests aus.</li>
@@ -240,9 +239,9 @@ gotourney --help</pre>
 <pre>gotourney init mein_turnier --name "Frühjahrsturnier 2026" --rounds 5 --language de</pre>
 <p>Das legt den Ordner mit <code>tournament.toml</code>, einer leeren <code>players.csv</code> und
 <code>translation.toml</code> an (siehe 4.1). <code>--language</code> (<code>en</code>, <code>de</code> oder
-<code>fr</code>, Standard <code>en</code>) bestimmt die Sprache der PDFs. Öffnen Sie
-<code>tournament.toml</code> in einem Texteditor und tragen Sie die Einstellungen ein, <b>bevor</b> Sie Spieler
-anmelden:</p>
+<code>fr</code>, Standard <code>en</code>) bestimmt die Sprache der PDFs. Öffne
+<code>tournament.toml</code> in einem Texteditor und trage die Einstellungen ein, <b>bevor</b> du Spieler
+anmeldest:</p>
 
 <table>
   <thead><tr><th style="width:24%">Einstellung</th><th style="width:14%">Beispiel</th><th>Bedeutung</th></tr></thead>
@@ -281,13 +280,13 @@ anmelden:</p>
   <tr><td colspan="3"><b>[registration]</b></td></tr>
   <tr><td><code>gor_outdated_years</code></td><td>5</td><td>Warnen, wenn das letzte EGD-Turnier eines Spielers länger her ist.</td></tr>
   <tr><td><code>rank_gor_tolerance</code></td><td>300</td><td>Warnen, wenn angegebener Rang und GoR um mehr als diesen Wert abweichen.</td></tr>
-  <tr><td><code>extra_fields</code></td><td>["Fee paid", "Age group"]</td><td>Zusätzliche Angaben, die Sie für jeden Spieler erfassen möchten (siehe 5.6). Jeder Name wird zu einer Spalte in <code>players.csv</code> und <code>standings.csv</code> und zu einem Feld im Anmeldefenster.</td></tr>
+  <tr><td><code>extra_fields</code></td><td>["Fee paid", "Age group"]</td><td>Zusätzliche Angaben, die du für jeden Spieler erfassen möchtest (siehe 5.6). Jeder Name wird zu einer Spalte in <code>players.csv</code> und <code>standings.csv</code> und zu einem Feld im Anmeldefenster.</td></tr>
   <tr><td><code>[registration.field_values]</code></td><td>"Fee paid" = ["yes", "no"]</td><td>Feste Werte für ein zusätzliches Feld. Ein solches Feld bekommt eine Auswahlliste und nimmt nur diese Werte an (siehe 5.6).</td></tr>
 </table>
 <div class="note">Ungültige Einstellungen werden mit ihrem Namen gemeldet, zum Beispiel
-<code>handicap.komi_even must be one of 6.5, 7.0, 7.5</code>. Sie können Einstellungen später ändern, auch
-<code>rounds</code>. Neue Runden gelten für alle angemeldeten Spieler als gespielt, bis Sie das in
-<code>players.csv</code> ändern. Spalten entfernter Runden werden ignoriert und verschwinden beim nächsten
+<code>handicap.komi_even must be one of 6.5, 7.0, 7.5</code>. Du kannst Einstellungen später ändern, auch
+<code>rounds</code>. Neue Runden gelten für alle angemeldeten Spieler als gespielt, bis du das in
+<code>players.csv</code> änderst. Spalten entfernter Runden werden ignoriert und verschwinden beim nächsten
 Schreiben von <code>players.csv</code>.</div>
 
 <h3>4.1 Sprache der PDFs</h3>
@@ -300,13 +299,13 @@ translation_file = "translation.toml"</pre>
 <ul>
   <li>Das betrifft alle festen Texte: Spaltenüberschriften, „Runde“, „Siegerehrung“, Platz, gewonnene Partien,
   die Standardtitel der Preise, Ordnungszahlen (1st / 1. / 1re) und das Datumsformat (2026-09-26 /
-  26.09.2026 / 26/09/2026). Preistitel, die Sie selbst in <code>[awards]</code> schreiben, werden
+  26.09.2026 / 26/09/2026). Preistitel, die du selbst in <code>[awards]</code> schreibst, werden
   unverändert übernommen.</li>
   <li>Die Ausgaben im Terminal, die <code>.csv</code>-Dateien und die <code>.h9</code>-Datei bleiben
   englisch; das <code>.h9</code>-Format ist von der EGD vorgegeben.</li>
-  <li><b>Eigene Sprache:</b> Setzen Sie <code>language = "custom"</code> und bearbeiten Sie
+  <li><b>Eigene Sprache:</b> Setze <code>language = "custom"</code> und bearbeite
   <code>translation.toml</code>. <code>gotourney init</code> schreibt diese Datei mit den <b>deutschen</b>
-  Texten als Beispiel; jeder Eintrag ist kommentiert. Behalten Sie die Platzhalter in geschweiften Klammern bei,
+  Texten als Beispiel; jeder Eintrag ist kommentiert. Behalte die Platzhalter in geschweiften Klammern bei,
   z. B. <code>{round}</code>; <code>\n</code> ist ein Zeilenumbruch. Ausnahmen für Ordnungszahlen gehören in den
   Abschnitt <code>[ordinals]</code> (z. B. <code>1 = "1re"</code>). Fehlende Einträge werden mit einer
   Warnung aus dem Englischen übernommen.</li>
@@ -331,7 +330,7 @@ gespeichert und diese Zeile rot markiert. Ein Klick auf eine Spaltenüberschrift
   Die Oberfläche ist englisch.</figcaption>
 </figure>
 <ol>
-  <li><b>Suchen:</b> Tippen Sie einen Teil des Namens in das Suchfeld. Namensteile dürfen in beliebiger
+  <li><b>Suchen:</b> Tippe einen Teil des Namens in das Suchfeld. Namensteile dürfen in beliebiger
   Reihenfolge stehen (<i>„anna berg“</i> findet <i>van den Berg Anna</i>), und Umlaut-Schreibweisen werden
   gleich behandelt (<i>„Müller“</i> findet <i>Mueller</i>). Ziffern suchen nach der EGD-PIN. Bereits
   angemeldete Spieler sind mit <i>(registered)</i> markiert.</li>
@@ -346,7 +345,7 @@ gespeichert und diese Zeile rot markiert. Ein Klick auf eine Spaltenüberschrift
     <li>einer PIN, die schon angemeldet ist;</li>
     <li>Rang und GoR, die um mehr als <code>rank_gor_tolerance</code> abweichen;</li>
     <li>einem letzten EGD-Turnier, das länger als <code>gor_outdated_years</code> her ist – der GoR ist dann
-    vielleicht veraltet. Korrigieren Sie das GoR-Feld bei Bedarf.</li>
+    vielleicht veraltet. Korrigiere das GoR-Feld bei Bedarf.</li>
   </ul></li>
   <li><b>Add player</b> (oder Enter in einem Formularfeld) schreibt den Spieler sofort in
   <code>players.csv</code>.</li>
@@ -354,7 +353,7 @@ gespeichert und diese Zeile rot markiert. Ein Klick auf eine Spaltenüberschrift
 <ul>
   <li><b>Spieler, die nicht in der EGD stehen:</b> Daten ohne Suche direkt ins Formular tippen. Ein Rang
   genügt; der GoR wird dann aus dem Rang übernommen.</li>
-  <li><b>Bearbeiten:</b> Klicken Sie einen Spieler in der unteren Tabelle an. Das Formular wechselt zu
+  <li><b>Bearbeiten:</b> Klicke einen Spieler in der unteren Tabelle an. Das Formular wechselt zu
   <i>Edit ID n</i>. Mit <b>Save changes</b> speichern, mit <b>Remove player</b> entfernen; <b>New / clear</b>
   wechselt zurück zum Hinzufügen.</li>
   <li><b>Check registration</b> führt die Anmeldeprüfung aus (siehe 5.4).</li>
@@ -365,8 +364,8 @@ EGD-Spielerliste (etwa 56.500 Spieler). Sie liegt in <code>~/.cache/gotourney/</
 wird – die Weboberfläche startet oder ein Befehl sucht in der EGD – und die gespeicherte Kopie älter als einen Tag
 ist, wird eine neue heruntergeladen. Solange das Programm nicht läuft, passiert nichts, und eine laufende
 Weboberfläche behält die Liste vom Start (<i>EGD-Liste aktualisieren</i> auf der Spielerseite holt eine neue). Gibt
-es am Turnierort kein Internet, wird die zuletzt heruntergeladene Liste verwendet. Führen Sie zur Sicherheit am
-Vorabend <code>gotourney egd update</code> aus (oder starten Sie das Programm einmal mit Internet).</div>
+es am Turnierort kein Internet, wird die zuletzt heruntergeladene Liste verwendet. Führe zur Sicherheit am
+Vorabend <code>gotourney egd update</code> aus (oder starte das Programm einmal mit Internet).</div>
 
 <h3>5.2 Anmelden auf der Kommandozeile</h3>
 <pre>gotourney players add --pin 12345678                       # alles andere aus der EGD
@@ -387,7 +386,7 @@ Vorrang vor den EGD-Daten.</p>
   <tr><td>ID</td><td>Laufende Nummer. Sie kennzeichnet den Spieler in den Rundendateien. Nie ändern oder wiederverwenden.</td></tr>
   <tr><td>Surname, First name</td><td>Nachname, Vorname wie in der EGD.</td></tr>
   <tr><td>Rank</td><td>Angegebener Rang (<code>5k</code>, <code>1d</code>, …).</td></tr>
-  <tr><td>GoR</td><td><b>Start-TGoR.</b> Aus der EGD oder aus dem Rang. Sie dürfen ihn überschreiben.</td></tr>
+  <tr><td>GoR</td><td><b>Start-TGoR.</b> Aus der EGD oder aus dem Rang. Du darfst ihn überschreiben.</td></tr>
   <tr><td>EGD PIN, Country, Club</td><td>EGD-Daten. Der Klub wird für die Klubregel der Auslosung verwendet.</td></tr>
   <tr><td>Joker</td><td><code>x</code> = darf in Runden mit ungerader Spielerzahl aussetzen.</td></tr>
   <tr><td>R1 … Rn</td><td><code>x</code> = spielt diese Runde. Leer = spielt nicht.</td></tr>
@@ -395,7 +394,7 @@ Vorrang vor den EGD-Daten.</p>
   <tr><td><i>Zusätzliche Felder</i></td><td>Eine Spalte pro Eintrag in <code>extra_fields</code> (siehe 5.6).</td></tr>
   <tr><td>Notes</td><td>Freier Text.</td></tr>
 </table>
-<p>Spieler, die später kommen, früher gehen oder eine Runde auslassen: Ändern Sie ihre Rundenspalten. Wer eine
+<p>Spieler, die später kommen, früher gehen oder eine Runde auslassen: Ändere ihre Rundenspalten. Wer eine
 Runde nicht spielt, behält seine TGoR unverändert.</p>
 
 <h3>5.4 Die Anmeldung prüfen</h3>
@@ -406,8 +405,8 @@ Runde nicht spielt, behält seine TGoR unverändert.</p>
   <ul>
     <li>dieselbe PIN zweimal angemeldet;</li>
     <li>ein Spieler ohne GoR und ohne Rang;</li>
-    <li>eine Runde mit ungerader Spielerzahl ohne Joker. Bestimmen Sie einen Joker, indem Sie einen Spieler
-    dieser Runde in der Joker-Spalte markieren.</li>
+    <li>eine Runde mit ungerader Spielerzahl ohne Joker. Bestimme einen Joker, indem du einen Spieler
+    dieser Runde in der Joker-Spalte markierst.</li>
   </ul></li>
   <li><b>Warnungen</b> sollten geprüft werden: Rang und GoR weit auseinander, GoR möglicherweise veraltet,
   ein Spieler für keine Runde angemeldet, zwei Spieler mit gleichem Namen.</li>
@@ -421,7 +420,7 @@ Runde nicht spielt, behält seine TGoR unverändert.</p>
 gotourney players sync --offline    # nur aus der heruntergeladenen Spielerliste</pre>
 <p>Holt die aktuellen EGD-Daten aller angemeldeten Spieler und meldet, was sich geändert hat: Name, Land,
 Klub, EGD-GoR und letztes Turnier. Der angegebene Rang wird nie geändert. Die GoR-Spalte (Start-TGoR) wird
-nur gefüllt, wenn sie leer ist, damit Ihre Korrekturen nie überschrieben werden. Sobald Runde 1 ausgelost
+nur gefüllt, wenn sie leer ist, damit deine Korrekturen nie überschrieben werden. Sobald Runde 1 ausgelost
 ist, stehen die Start-GoRs fest.</p>
 
 <h3>5.5a Spieler von Hand in players.csv eingetragen</h3>
@@ -430,11 +429,11 @@ gotourney players complete --offline    # nur aus der heruntergeladenen Spielerl
 <p>Zeilen, die ohne ID in <code>players.csv</code> eingetragen wurden – etwa nur eine EGD-PIN oder nur ein Name –,
 werden vervollständigt: Zeilen mit einer PIN, die in der EGD steht, bekommen die EGD-Daten (Name in
 EGD-Schreibweise, Land, Klub, Rang, GoR, letztes Turnier). Bei einem Namen zeigt der Befehl die EGD-Spieler mit
-ähnlichem Namen und Sie wählen; nichts wird ohne Nachfrage übernommen. Ein einzelner EGD-Spieler mit genau diesem
+ähnlichem Namen und du wählst; nichts wird ohne Nachfrage übernommen. Ein einzelner EGD-Spieler mit genau diesem
 Nach- und Vornamen ist als Antwort vorgeschlagen (Enter), außer das Eingetragene (Land, Klub oder ein Rang, der mehr
 als drei Stufen abweicht) passt nicht zu ihm. Ein Name ohne ähnlichen EGD-Spieler oder eine PIN, die nicht in der EGD
-steht, kann ein Tippfehler sein: Die Zeile gilt erst als „nicht in der EGD“, wenn Sie das mit <code>0</code>
-bestätigen (dann braucht sie einen Rang). Mit <code>--yes</code> wird nichts gefragt: Nur einzelne genaue Treffer
+steht, kann ein Tippfehler sein: Die Zeile gilt erst als „nicht in der EGD“, wenn du das mit <code>0</code>
+bestätigst (dann braucht sie einen Rang). Mit <code>--yes</code> wird nichts gefragt: Nur einzelne genaue Treffer
 werden übernommen, alle anderen Zeilen, die eine Entscheidung brauchen, bleiben. Nur leere Zellen werden gefüllt. Leere Rundenzellen bedeuten in solchen Zeilen
 „spielt mit“; <code>-</code> heißt: diese Runde nicht. Zeilen ohne ID sind trotzdem Spieler: Sie bekommen die
 nächsten freien IDs (spätestens beim Auslosen der nächsten Runde in die Datei geschrieben) und werden wie alle
@@ -443,7 +442,7 @@ wen es geht. In der Weboberfläche geht das auf der Spielerseite, wo sich alles 
 in der Zeile des Spielers in der Tabelle eintragen lässt.</p>
 
 <h3>5.6 Zusätzliche Spielerangaben</h3>
-<p>Um mehr über jeden Spieler zu erfassen, etwa Startgeld, Altersklasse, E-Mail oder T-Shirt-Größe, tragen Sie
+<p>Um mehr über jeden Spieler zu erfassen, etwa Startgeld, Altersklasse, E-Mail oder T-Shirt-Größe, trage
 die Felder in <code>tournament.toml</code> ein. Ein neues Turnier beginnt mit zwei Feldern, jeweils mit einer
 festen Werteliste:</p>
 <pre>[registration]
@@ -455,10 +454,10 @@ extra_fields = ["Fee paid", "Age group"]
 <ul>
   <li><b>Auswahlliste oder freier Text:</b> Ein Feld, das unter <code>[registration.field_values]</code> steht,
   bekommt im Anmeldefenster eine Auswahlliste und nimmt nur diese Werte an (ein leerer Wert ist immer
-  erlaubt). Ein Feld, das dort nicht steht, ist freier Text. Für ein E-Mail-Feld nehmen Sie zum Beispiel
-  <code>"Email"</code> in <code>extra_fields</code> auf und geben ihm keine Werteliste.</li>
-  <li>Die Feldnamen dürfen Sie frei wählen, auch auf Deutsch, z. B. <code>"Startgeld bezahlt"</code> und
-  <code>"Altersklasse"</code>. Passen Sie dann auch die Namen in <code>field_values</code> und in den
+  erlaubt). Ein Feld, das dort nicht steht, ist freier Text. Für ein E-Mail-Feld nimm zum Beispiel
+  <code>"Email"</code> in <code>extra_fields</code> auf und gib ihm keine Werteliste.</li>
+  <li>Die Feldnamen darfst du frei wählen, auch auf Deutsch, z. B. <code>"Startgeld bezahlt"</code> und
+  <code>"Altersklasse"</code>. Passe dann auch die Namen in <code>field_values</code> und in den
   Auslosungsregeln und Preisen an.</li>
   <li>Das Anmeldefenster zeigt die Felder unter <i>Notes</i>, die Tabelle der angemeldeten Spieler zeigt sie als
   Spalten.</li>
@@ -468,35 +467,35 @@ extra_fields = ["Fee paid", "Age group"]
   <li><code>players check</code> warnt bei Werten, die nicht in der Liste stehen, z. B. von Hand in
   <code>players.csv</code> eingetragen.</li>
   <li><code>players.csv</code> bekommt pro Feld eine Spalte vor <i>Notes</i>.</li>
-  <li><b>Es gibt nur die Felder, die in <code>extra_fields</code> stehen.</b> Fügen Sie in den Einstellungen ein
-  Feld hinzu oder entfernen eines, folgen Formulare, Listen und <code>standings.csv</code>;
+  <li><b>Es gibt nur die Felder, die in <code>extra_fields</code> stehen.</b> Fügst du in den Einstellungen ein
+  Feld hinzu oder entfernst eines, folgen Formulare, Listen und <code>standings.csv</code>;
   <code>players.csv</code> bekommt die neue Spalte sofort. Ein entferntes Feld verschwindet überall; seine
   Spalte in <code>players.csv</code> bleibt nur, wenn noch Daten darin stehen (es geht nichts verloren). Eine
   Auslosungsregel oder ein Preis, der ein entferntes Feld noch nutzt, muss vorher entfernt werden. Ein Turnier
   ohne <code>extra_fields</code> hat keine zusätzlichen Felder.</li>
-  <li><b>Spalten, die Sie von Hand in <code>players.csv</code> ergänzen,</b> bleiben erhalten, wenn die
-  Werkzeuge die Datei neu schreiben, werden aber erst angezeigt und genutzt, wenn Sie sie in
-  <code>extra_fields</code> aufnehmen.</li>
-  <li><code>standings.csv</code> enthält alle zusätzlichen Felder nach der TGoR-Spalte, sodass Sie die Tabelle
-  zum Beispiel nach Altersklasse sortieren oder filtern können.</li>
-  <li>Die Werte beeinflussen nie die Wertung. Die Auslosung beeinflussen sie nur, wenn Sie für das Feld eine
-  Auslosungsregel schreiben (siehe 6.4).</li>
+  <li><b>Spalten, die du von Hand in <code>players.csv</code> ergänzt,</b> bleiben erhalten, wenn die
+  Werkzeuge die Datei neu schreiben, werden aber erst angezeigt und genutzt, wenn du sie in
+  <code>extra_fields</code> aufnimmst.</li>
+  <li><code>standings.csv</code> enthält alle zusätzlichen Felder nach der TGoR-Spalte, sodass du die Tabelle
+  zum Beispiel nach Altersklasse sortieren oder filtern kannst.</li>
+  <li>Die Werte beeinflussen nie die Wertung. Die Auslosung beeinflussen sie nur, wenn du für das Feld eine
+  Auslosungsregel schreibst (siehe 6.4).</li>
 </ul>
 
 <h2>6. Eine Runde auslosen</h2>
 
 <h3>6.1 Ablauf</h3>
 <ol>
-  <li><b>Optional – zuerst einige Bretter selbst paaren.</b> Wenn Sie bestimmte Partien selbst festlegen möchten (zum
-  Beispiel eine Wiederholungspaarung oder Spieler, die früh spielen müssen), führen Sie
-  <code>gotourney pair 3 --template</code> aus. Das legt eine leere <code>round_3.csv</code> an. Tragen Sie
-  diese Bretter mit den beiden Spieler-IDs ein und markieren Sie sie mit <code>x</code> in der Spalte
-  <i>Finalized</i>; eine Brettnummer ist optional. Die Spieler-IDs stehen in <code>players.csv</code>, oder Sie geben die Spieler mit Namen an.
-  Lassen Sie <b>Handicap</b> leer, werden Standard-Vorgabe, Komi und Farben eingetragen (Weiß und Schwarz
-  werden dabei ggf. getauscht, damit der Schwächere Schwarz hat). Tragen Sie eine Vorgabe ein, bleiben Ihre
-  Farben und Ihre Vorgabe unverändert. Solche Bretter dürfen Wiederholungen sein; Sie erhalten eine
+  <li><b>Optional – zuerst einige Bretter selbst paaren.</b> Wenn du bestimmte Partien selbst festlegen möchtest (zum
+  Beispiel eine Wiederholungspaarung oder Spieler, die früh spielen müssen), führe
+  <code>gotourney pair 3 --template</code> aus. Das legt eine leere <code>round_3.csv</code> an. Trage
+  diese Bretter mit den beiden Spieler-IDs ein und markiere sie mit <code>x</code> in der Spalte
+  <i>Finalized</i>; eine Brettnummer ist optional. Die Spieler-IDs stehen in <code>players.csv</code>, oder du gibst die Spieler mit Namen an.
+  Lässt du <b>Handicap</b> leer, werden Standard-Vorgabe, Komi und Farben eingetragen (Weiß und Schwarz
+  werden dabei ggf. getauscht, damit der Schwächere Schwarz hat). Trägst du eine Vorgabe ein, bleiben deine
+  Farben und deine Vorgabe unverändert. Solche Bretter dürfen Wiederholungen sein; du erhältst eine
   Warnung.
-  <br><b>Namen statt IDs:</b> Sie dürfen eine ID leer lassen und stattdessen den Namen des Spielers oder einen
+  <br><b>Namen statt IDs:</b> Du darfst eine ID leer lassen und stattdessen den Namen des Spielers oder einen
   Teil davon in die Spalte <i>White</i> bzw. <i>Black</i> schreiben, z. B. <code>Becker</code>,
   <code>becker a</code>, <code>Müller</code> (findet auch <i>Mueller</i>) oder nur den Vornamen.
   <code>pair</code> sucht den Spieler dann heraus und fragt nach:
@@ -519,14 +518,14 @@ Which player? (1-2, 0 = cancel) [1]: 2</pre>
   <code>round_3_alphabetical.pdf</code>: alle Spieler der Runde nach Nachnamen sortiert, jeweils mit Brett,
   Farbe, Gegner und Vorgabe, damit jeder schnell sein Brett findet; Spieler, die aussetzen (z. B. der Joker),
   stehen mit „setzt diese Runde aus“ in der Liste. Die Spieler dürfen eine andere Vorgabe vereinbaren;
-  ändern Sie dann einfach die Zellen Handicap/Komi dieses Bretts in <code>round_3.csv</code>. Die Werkzeuge
+  ändere dann einfach die Zellen Handicap/Komi dieses Bretts in <code>round_3.csv</code>. Die Werkzeuge
   verwenden immer, was in der Datei steht. Nach Änderungen von Hand aktualisiert
   <code>gotourney pairing-pdf 3</code> beide PDFs.</li>
   <li><b>Runde starten:</b> <code>gotourney start 3</code> finalisiert alle Bretter (siehe 6.2).</li>
 </ol>
 <div class="warn"><code>gotourney pair</code> ändert nie ein <b>finalisiertes</b> Brett, auch nicht mit
 <code>--force</code>. Hat ein <i>nicht</i> finalisiertes Brett schon ein Ergebnis, bricht <code>pair</code> ab;
-führen Sie zuerst <code>gotourney start</code> aus oder verwenden Sie <code>--force</code>, um solche Bretter
+führe zuerst <code>gotourney start</code> aus oder verwende <code>--force</code>, um solche Bretter
 neu auszulosen (ihre Ergebnisse gehen verloren). Eine Runde kann nur ausgelost werden, wenn alle Ergebnisse der
 vorherigen Runden eingetragen sind, und nicht mehr, wenn schon eine spätere Runde existiert.</div>
 
@@ -537,19 +536,19 @@ vorherigen Runden eingetragen sind, und nicht mehr, wenn schon eine spätere Run
 Brettnummern, Farben, Vorgabe und bereits eingetragene Ergebnisse ändern sich nicht mehr.</p>
 <p><b>Spieler, die zu spät kommen,</b> können die Runde trotzdem spielen:</p>
 <ol>
-  <li>Melden Sie sie für Runde 3 an: Runde 3 im Anmeldefenster ankreuzen oder ein <code>x</code> in ihre
+  <li>Melde sie für Runde 3 an: Runde 3 im Anmeldefenster ankreuzen oder ein <code>x</code> in ihre
   Spalte <code>R3</code> in <code>players.csv</code> setzen. <code>gotourney results check 3</code> listet
   angemeldete Spieler auf, die noch nicht gepaart sind.</li>
-  <li>Führen Sie <code>gotourney pair 3</code> aus. Das behält alle finalisierten Bretter und lost nur die
+  <li>Führe <code>gotourney pair 3</code> aus. Das behält alle finalisierten Bretter und lost nur die
   Nachzügler untereinander aus, mit den üblichen Regeln (keine Wiederholungen, Auslosungsregeln, Vorgabe). Die
   neuen Bretter bekommen die nächsten Brettnummern; der Befehl nennt sie, und beide Auslosungs-PDFs werden neu
   geschrieben.</li>
-  <li>Wenn die neuen Partien begonnen haben, führen Sie <code>gotourney start 3</code> noch einmal aus, um auch
+  <li>Wenn die neuen Partien begonnen haben, führe <code>gotourney start 3</code> noch einmal aus, um auch
   sie zu finalisieren.</li>
 </ol>
 <p>Bei einer ungeraden Zahl von Nachzüglern kann einer nicht spielen: Es gilt die Jokerregel (ein als Joker
-markierter Nachzügler setzt aus). Ist keiner von ihnen Joker, bricht das Werkzeug ab; markieren Sie einen als
-Joker oder paaren Sie einen Nachzügler von Hand gegen einen Spieler, der noch nicht angefangen hat.</p>
+markierter Nachzügler setzt aus). Ist keiner von ihnen Joker, bricht das Werkzeug ab; markiere einen als
+Joker oder paare einen Nachzügler von Hand gegen einen Spieler, der noch nicht angefangen hat.</p>
 
 
 <h3>6.3 So funktioniert die automatische Auslosung</h3>
@@ -558,7 +557,7 @@ Joker oder paaren Sie einen Nachzügler von Hand gegen einen Spieler, der noch n
   finalisierten Brett sitzen.</li>
   <li><b>Ungerade Spielerzahl:</b> Ein Joker setzt aus, und zwar der Joker mit den <b>meisten bereits
   gespielten Partien</b>, bei Gleichstand ausgelost. Ist kein Joker vorhanden, bricht das Werkzeug ab und
-  bittet Sie, einen zu bestimmen.</li>
+  bittet dich, einen zu bestimmen.</li>
   <li><b>Kosten einer Paarung:</b> Jede mögliche Paarung bekommt die Kosten
   <code>(Unterschied + Punkte der zutreffenden Auslosungsregeln)²</code> (siehe 6.4; standardmäßig
   150 Punkte für zwei Spieler desselben Klubs). Der Unterschied hängt von der Einstellung <code>pair_by</code> ab:
@@ -573,8 +572,8 @@ Joker oder paaren Sie einen Nachzügler von Hand gegen einen Spieler, der noch n
   den kleinsten Gesamtkosten. Durch das Quadrieren werden mehrere mittlere Unterschiede einer einzelnen sehr
   ungleichen Paarung vorgezogen.</li>
   <li><b>Keine Auslosung möglich:</b> Machen Wiederholungen eine vollständige Auslosung unmöglich (möglich bei
-  sehr wenigen Spielern), bricht das Werkzeug ab. Paaren Sie die betroffenen Spieler von Hand als finalisierte Bretter
-  und starten Sie die Auslosung erneut.</li>
+  sehr wenigen Spielern), bricht das Werkzeug ab. Paare die betroffenen Spieler von Hand als finalisierte Bretter
+  und starte die Auslosung erneut.</li>
 </ul>
 
 <h3>6.4 Auslosungsregeln</h3>
@@ -614,10 +613,10 @@ points = 150
   Kind gegen einen Erwachsenen ist so schlecht wie 200 Punkte Unterschied“. Ein höherer Wert macht die Regel
   stärker, aber die Auslosung nimmt dann größere Wertungsunterschiede in Kauf, um sie zu erfüllen. Ein
   simuliertes Turnier hilft, einen guten Wert zu finden.</li>
-  <li>Um eine Regel abzuschalten, löschen Sie sie oder setzen Sie <code>#</code> vor ihre Zeilen. Ganz ohne
+  <li>Um eine Regel abzuschalten, lösche sie oder setze <code>#</code> vor ihre Zeilen. Ganz ohne
   Regeln richtet sich die Auslosung nur nach dem TGoR-Unterschied.</li>
   <li><code>gotourney pair</code> meldet, auf wie viele Bretter jede Regel zutrifft. Finalisierte Bretter dürfen Regeln
-  verletzen; bei verbotenen Paarungen erhalten Sie eine Warnung.</li>
+  verletzen; bei verbotenen Paarungen erhältst du eine Warnung.</li>
   <li>Zu viele harte Regeln (<code>forbid_same</code>, <code>require_same</code>) können eine vollständige
   Auslosung unmöglich machen; das Werkzeug bricht dann ab und bittet um von Hand gepaarte Bretter.</li>
 </ul>
@@ -660,13 +659,13 @@ points = 150
   nur zum Lesen. Die Werkzeuge erkennen die Spieler an <b>White ID</b> und <b>Black ID</b>.</li>
   <li>Schwarz bekommt immer die Vorgabesteine. Angezeigt wird die TGoR vor der Runde.</li>
   <li><i>Finalized</i>: <code>x</code> = dieses Brett steht fest und wird von <code>pair</code> nie geändert
-  (von Ihnen gesetzt oder von <code>gotourney start</code>).</li>
-  <li>Zum Drucken und Aushängen nehmen Sie die Auslosungs-PDFs (nach Brettern und alphabetisch), nicht die CSV-Datei.</li>
+  (von dir gesetzt oder von <code>gotourney start</code>).</li>
+  <li>Zum Drucken und Aushängen nimm die Auslosungs-PDFs (nach Brettern und alphabetisch), nicht die CSV-Datei.</li>
 </ul>
 
 <h2>7. Ergebnisse und Tabelle</h2>
 <h3>7.1 Ergebnisse</h3>
-<p>Tragen Sie das Ergebnis in <code>round_r.csv</code> mit einem <b>x</b> in eine der drei Spalten zwischen
+<p>Trage das Ergebnis in <code>round_r.csv</code> mit einem <b>x</b> in eine der drei Spalten zwischen
 den Spielernamen ein: <b>White win</b> (Weiß gewinnt), <b>Draw</b> (Jigo) oder <b>Black win</b> (Schwarz
 gewinnt).</p>
 <table>
@@ -716,15 +715,15 @@ gerundet angezeigt.</p>
 <pre>gotourney wall</pre>
 <p>Berechnet die End-TGoR und die Platzierungen und schreibt <code>wall_list.csv</code>. Die Plätze richten
 sich nach der (gerundeten) End-TGoR, dann nach dem niedrigeren echten Start-GoR, dann nach dem Los. Die TGoR
-jedes Spielers nach jeder Runde steht in <code>standings.csv</code>. Sie können die Wandtabelle
+jedes Spielers nach jeder Runde steht in <code>standings.csv</code>. Du kannst die Wandtabelle
 noch von Hand korrigieren, zum Beispiel die Schreibweise eines Namens. Vorher müssen alle Ergebnisse
 eingetragen sein.</p>
 
 <h3>8.2 EGD-Ergebnisdatei</h3>
 <pre>gotourney h9                      # schreibt &lt;Turniercode oder Name&gt;.h9
 gotourney h9 -o fruehjahrsturnier.h9</pre>
-<p>Erzeugt die Ergebnisdatei im <code>.h9</code>-Format der EGD aus <code>wall_list.csv</code>, sodass Ihre
-Korrekturen von Hand enthalten sind. Senden Sie diese Datei an die EGD. Kopf (TC bleibt leer, die EGD trägt
+<p>Erzeugt die Ergebnisdatei im <code>.h9</code>-Format der EGD aus <code>wall_list.csv</code>, sodass deine
+Korrekturen von Hand enthalten sind. Sende diese Datei an die EGD. Kopf (TC bleibt leer, die EGD trägt
 ihn ein):</p>
 <pre>; TC[]
 ; CL[A]
@@ -754,11 +753,11 @@ ihn ein):</p>
 <pre>gotourney awards                 # schreibt awards.pdf
 gotourney awards -o siegerehrung.pdf</pre>
 <p>Erstellt eine Präsentation (PDF im Format 16:9, für einen Beamer) mit einer Titelfolie und einer Folie pro
-Preisträger: der Preis, Name, Rang, Klub und Land des Spielers sowie Platz, Siege und TGoR. Zeigen Sie sie
+Preisträger: der Preis, Name, Rang, Klub und Land des Spielers sowie Platz, Siege und TGoR. Zeige sie
 im Vollbildmodus eines beliebigen PDF-Betrachters. Der Befehl listet die Preisträger auch im Terminal auf.
 Vorher müssen alle Ergebnisse eingetragen sein.</p>
 <p>Die Preise stehen im Abschnitt <code>[awards]</code> von <code>tournament.toml</code>. Die Folien folgen der
-Reihenfolge der Preise; Sie können also von Sonderpreisen zum 3., 2. und 1. Platz gehen. Ein neues Turnier
+Reihenfolge der Preise; du kannst also von Sonderpreisen zum 3., 2. und 1. Platz gehen. Ein neues Turnier
 (hier mit <code>--language de</code> angelegt) beginnt mit diesen Preisen:</p>
 <pre>[awards]
 title_slide = true
@@ -803,7 +802,7 @@ places = [3, 2, 1]</pre>
   <code>BGV1</code>. Die Liste mit etwa 500 Klubs in Deutschland, der Schweiz, Großbritannien und Luxemburg
   wird mit dem Werkzeug geliefert (übernommen aus der Klubnamen-Liste des Karlsruher Go-Turnierhandbuchs,
   <code>info.go361.eu/wiki/EGD-Clubnamen</code>). Unbekannte Klubs behalten ihr Kürzel. Um Klubs zu
-  ergänzen oder zu korrigieren, z. B. französische, legen Sie eine <code>clubs.csv</code> in den Turnierordner:
+  ergänzen oder zu korrigieren, z. B. französische, lege eine <code>clubs.csv</code> in den Turnierordner:
 <pre># meine Klubs
 country,code,name
 FR,67SE,Strasbourg - Collège Saint-Étienne
@@ -815,18 +814,18 @@ DE,K,Go-Club Köln</pre>
 <h3>8.4 Freies Spiel (Nebenturniere)</h3>
 <pre>gotourney init nebenturnier --name "Nebenturnier" --free</pre>
 <p>Im freien Spiel gibt es keine Runden auszulosen: Die Spieler suchen sich ihre Gegner selbst und spielen so viele
-Partien, wie sie möchten, z. B. in einem Nebenturnier neben dem Hauptturnier. Wählen Sie beim Anlegen des Turniers
+Partien, wie sie möchten, z. B. in einem Nebenturnier neben dem Hauptturnier. Wähle beim Anlegen des Turniers
 in der Weboberfläche das Format <i>Freies Spiel</i> (oder <code>init --free</code>); es steht als
 <code>format = "free"</code> in <code>[tournament]</code> und lässt sich später nicht ändern. Alle anderen
 Einstellungen gelten wie im Rundenformat; <code>rounds</code> wird nicht beachtet, und <code>players.csv</code> hat
 keine Rundenspalten.</p>
 <p>Alles geschieht auf der Seite <b>Partien</b> der Weboberfläche:</p>
 <ul>
-  <li><b>Suchen eine Partie:</b> Spieler, die zu Ihnen kommen und eine Partie suchen, kommen in eine Liste. Für jeden
+  <li><b>Suchen eine Partie:</b> Spieler, die zu dir kommen und eine Partie suchen, kommen in eine Liste. Für jeden
   schlägt das Programm bis zu drei Gegner aus der Liste vor – ähnliche TGoR, keine Wiederholung, die Paarungsregeln
   gelten – und, wenn mehr als zwei Spieler warten, eine Paarung für alle. Das sind nur Vorschläge.</li>
   <li><b>Partie beginnen:</b> über einen Vorschlag oder mit zwei beliebigen Spielern (Wiederholungen sind erlaubt).
-  Vorgabe, Komi und Farben ergeben sich wie in 6.5 aus der aktuellen TGoR, außer Sie wählen die Vorgabe, die die
+  Vorgabe, Komi und Farben ergeben sich wie in 6.5 aus der aktuellen TGoR, außer du wählst die Vorgabe, die die
   Spieler vereinbart haben. Die Vorgabe einer laufenden Partie lässt sich in ihrer Zeile noch ändern und die Farben
   tauschen. Beide Spieler verlassen die Liste.</li>
   <li><b>Ergebnisse</b> werden mit denselben Knöpfen wie auf einer Rundenseite eingetragen. Eine versehentlich
@@ -868,19 +867,19 @@ Referenzwerten einer unabhängigen Umsetzung des EGF-Systems geprüft.</p>
 
 <h2>10. Dateien von Hand bearbeiten</h2>
 <ul>
-  <li>Öffnen Sie die <code>.csv</code>-Dateien in LibreOffice Calc oder Excel (ein Doppelklick genügt), ändern Sie,
-  was nötig ist, <b>speichern Sie im CSV-Format</b> (bei der Nachfrage „aktuelles Format beibehalten“) und
-  <b>schließen Sie die Datei</b>.</li>
+  <li>Öffne die <code>.csv</code>-Dateien in LibreOffice Calc oder Excel (ein Doppelklick genügt), ändere,
+  was nötig ist, <b>speichere im CSV-Format</b> (bei der Nachfrage „aktuelles Format beibehalten“) und
+  <b>schließe die Datei</b>.</li>
   <li>Die Werkzeuge schreiben die Dateien mit <code>;</code> zwischen den Spalten, als UTF-8 und mit Dezimalpunkt
   (<code>6.5</code>). Sie lesen, was Excel oder LibreOffice speichert:
   <code>;</code>, <code>,</code> oder Tabulator zwischen den Spalten, UTF-8 oder Windows-Kodierung, <code>6,5</code>
   oder <code>6.5</code>. Auch die PDFs verwenden in jeder Sprache einen Dezimalpunkt.</li>
-  <li>Behalten Sie die Kopfzeile bei. Sie dürfen eigene Spalten ergänzen (sie werden ignoriert) oder Spalten
+  <li>Behalte die Kopfzeile bei. Du darfst eigene Spalten ergänzen (sie werden ignoriert) oder Spalten
   umsortieren. CSV-Dateien speichern keine Formatierung (Spaltenbreiten, Fettdruck).</li>
-  <li><b>Schließen Sie die Datei, bevor Sie einen Befehl ausführen, der sie schreibt.</b> Die Werkzeuge
+  <li><b>Schließe die Datei, bevor du einen Befehl ausführst, der sie schreibt.</b> Die Werkzeuge
   schreiben keine Datei, die in LibreOffice oder Excel geöffnet ist, weil sonst eine der beiden Fassungen verloren
   ginge.</li>
-  <li>Ändern Sie nie die <b>ID</b> eines Spielers, sobald Runden ausgelost sind. Die Rundendateien verweisen
+  <li>Ändere nie die <b>ID</b> eines Spielers, sobald Runden ausgelost sind. Die Rundendateien verweisen
   über die ID auf die Spieler.</li>
   <li>Das Anmeldefenster bemerkt, wenn sich <code>players.csv</code> auf der Festplatte ändert, und lädt die
   Datei innerhalb von zwei Sekunden neu.</li>
@@ -891,18 +890,18 @@ Referenzwerten einer unabhängigen Umsetzung des EGF-Systems geprüft.</p>
 <h2>11. Fehlerbehebung</h2>
 <table>
   <thead><tr><th style="width:38%">Meldung / Problem</th><th>Was tun</th></tr></thead>
-  <tr><td><code>… is open in another program</code></td><td>Datei in LibreOffice oder Excel speichern und schließen, dann den Befehl erneut ausführen. Ist LibreOffice abgestürzt, löschen Sie die übrig gebliebene Sperrdatei <code>.~lock.players.csv#</code> im Turnierordner.</td></tr>
-  <tr><td><code>tournament.toml not found</code></td><td>Sie sind nicht im Turnierordner. Verwenden Sie <code>-d &lt;Ordner&gt;</code> oder wechseln Sie mit <code>cd</code> hinein.</td></tr>
-  <tr><td><code>players given by name, not ID</code></td><td>Eine Rundendatei enthält Bretter mit Namen, die noch nicht nachgeschlagen wurden. Führen Sie <code>gotourney pair r</code> für diese Runde aus.</td></tr>
-  <tr><td><code>round r: … players (odd) and no joker</code></td><td>Markieren Sie einen Spieler dieser Runde als Joker oder ändern Sie, wer diese Runde spielt.</td></tr>
-  <tr><td>EGD list not available</td><td>Kein Internet und noch keine heruntergeladene Liste. Melden Sie Spieler durch Eintippen ihrer Daten an und führen Sie <code>gotourney egd update</code> aus, sobald Sie online sind.</td></tr>
+  <tr><td><code>… is open in another program</code></td><td>Datei in LibreOffice oder Excel speichern und schließen, dann den Befehl erneut ausführen. Ist LibreOffice abgestürzt, lösche die übrig gebliebene Sperrdatei <code>.~lock.players.csv#</code> im Turnierordner.</td></tr>
+  <tr><td><code>tournament.toml not found</code></td><td>Du bist nicht im Turnierordner. Verwende <code>-d &lt;Ordner&gt;</code> oder wechsle mit <code>cd</code> hinein.</td></tr>
+  <tr><td><code>players given by name, not ID</code></td><td>Eine Rundendatei enthält Bretter mit Namen, die noch nicht nachgeschlagen wurden. Führe <code>gotourney pair r</code> für diese Runde aus.</td></tr>
+  <tr><td><code>round r: … players (odd) and no joker</code></td><td>Markiere einen Spieler dieser Runde als Joker oder ändere, wer diese Runde spielt.</td></tr>
+  <tr><td>EGD list not available</td><td>Kein Internet und noch keine heruntergeladene Liste. Melde Spieler durch Eintippen ihrer Daten an und führe <code>gotourney egd update</code> aus, sobald du online bist.</td></tr>
   <tr><td><code>externally-managed-environment</code> bei der Installation</td><td>In die virtuelle Umgebung des Projekts installieren (<code>.venv/bin/pip</code>, Windows: <code>.venv\Scripts\pip</code>), siehe Abschnitt 3. Nicht <code>--break-system-packages</code> verwenden.</td></tr>
   <tr><td><code>no font with the symbols ○ ● found</code></td><td>DejaVu-Schriften installieren (siehe 3.1–3.3) oder <code>GOTOURNEY_FONT</code> setzen (siehe 3.4).</td></tr>
   <tr><td><code>No module named 'tkinter'</code> / <code>_tkinter</code></td><td>Python wurde ohne Tkinter installiert. Linux: <code>sudo apt install python3-tk</code>; macOS mit Homebrew: <code>brew install python-tk@3.12</code>; Windows: das Python-Installationsprogramm erneut starten, <i>Modify</i> wählen und <i>tcl/tk and IDLE</i> auswählen. Danach die <code>.venv</code> neu anlegen.</td></tr>
   <tr><td><code>'gotourney' is not recognized …</code> / <code>command not found</code></td><td>Die Umgebung ist in diesem Terminal nicht aktiv. Aktivieren (3.4) oder den vollen Pfad verwenden: <code>.venv/bin/gotourney</code> (Windows: <code>.venv\Scripts\gotourney</code>).</td></tr>
-  <tr><td><code>UnicodeEncodeError</code> unter Windows</td><td>Tritt auf, wenn die Ausgabe in eine Datei umgeleitet wird. Setzen Sie die Umgebungsvariable <code>PYTHONUTF8=1</code>, z. B. in der PowerShell: <code>$env:PYTHONUTF8 = 1</code>.</td></tr>
+  <tr><td><code>UnicodeEncodeError</code> unter Windows</td><td>Tritt auf, wenn die Ausgabe in eine Datei umgeleitet wird. Setze die Umgebungsvariable <code>PYTHONUTF8=1</code>, z. B. in der PowerShell: <code>$env:PYTHONUTF8 = 1</code>.</td></tr>
   <tr><td>Falsches Ergebnis in einer früheren Runde</td><td>In der betreffenden <code>round_r.csv</code> korrigieren. Tabelle und Wandtabelle werden immer aus allen Rundendateien neu berechnet. Bereits ausgeloste Runden behalten ihre Auslosung.</td></tr>
-  <tr><td><code>translation.toml: '…' missing, using English</code></td><td>Ihre eigene Übersetzungsdatei ist älter als ein neuer Text. Ergänzen Sie den Eintrag oder schreiben Sie die Datei mit <code>gotourney translation-file --force</code> neu (das überschreibt Ihre Änderungen).</td></tr>
+  <tr><td><code>translation.toml: '…' missing, using English</code></td><td>Deine eigene Übersetzungsdatei ist älter als ein neuer Text. Ergänze den Eintrag oder schreibe die Datei mit <code>gotourney translation-file --force</code> neu (das überschreibt deine Änderungen).</td></tr>
 </table>
 
 <h2>12. Befehlsübersicht</h2>
